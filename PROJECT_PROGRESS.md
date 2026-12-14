@@ -27,7 +27,7 @@
 - Firebase has no SHA-1 or SHA-256 certificates registered for the Android app. Add the debug fingerprints and enable Phone to verify the flow with a configured fictional test number. Live SMS also needs Sri Lanka in the SMS policy and Blaze billing.
 - Review and authorize publication of the local rules before end-to-end Firestore tests. Fresh sign-in, OTP, stock contention, request transitions, and interrupted registration need authorized test accounts.
 - Cloud billing is disabled. Product image upload and real SMS are pending Blaze approval. No billing, Storage, or Auth settings were changed.
-- The local repository has no remote. The GitHub URL and first push are pending the owner's direction.
+- The owner authorized publication to udith-dhananjaya/GOVI-HUB. Git history combines the original GitHub README commit with the two local implementation commits.
 
 ## Next development task
 
