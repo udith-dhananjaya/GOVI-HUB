@@ -85,6 +85,19 @@ void main() {
     },
   );
 
+  test('Listing comparison detects a price or availability change', () {
+    final original = product(district: 'Matara');
+    expect(original.hasSameListing(product(district: 'Matara')), isTrue);
+    expect(
+      original.hasSameListing(product(district: 'Matara', price: 10000)),
+      isFalse,
+    );
+    expect(
+      original.hasSameListing(product(district: 'Matara', available: false)),
+      isFalse,
+    );
+  });
+
   test('Fixed precision calculations round purchase totals to LKR cents', () {
     expect(parseDecimal('80.25', 2), 8025);
     expect(parseDecimal('1.125', 3), 1125);

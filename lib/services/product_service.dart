@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 enum ProductCategory { vegetables, fruits, grains, other }
 
@@ -67,6 +68,9 @@ class Product {
   bool get inStock => available && !archived && quantityMilli > 0;
   String get quantityText => '${decimalText(quantityMilli, 3)} ${unit.name}';
   String get priceText => 'Rs. ${decimalText(priceCents, 2)} / ${unit.name}';
+
+  bool hasSameListing(Product other) =>
+      id == other.id && mapEquals(toFields(), other.toFields());
 
   factory Product.fromDocument(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
@@ -179,10 +183,7 @@ class ProductService {
       final snapshot = await transaction.get(document);
       if (original == null) {
         if (snapshot.exists) {
-          final stored = snapshot.data()!;
-          if (product.toFields().entries.every(
-            (entry) => stored[entry.key] == entry.value,
-          )) {
+          if (Product.fromDocument(snapshot).hasSameListing(product)) {
             return;
           }
           throw StateError('Product already exists');
@@ -206,10 +207,11 @@ class ProductService {
       }
       if (!snapshot.exists) throw StateError('Product no longer exists');
       final stored = Product.fromDocument(snapshot);
-      if (stored.ownerUid != currentUid ||
-          stored.archived ||
-          stored.quantityMilli != original.quantityMilli ||
-          stored.unit != original.unit) {
+      if (stored.ownerUid != currentUid || stored.archived) {
+        throw StateError('Product changed. Reopen it and try again.');
+      }
+      if (stored.hasSameListing(product)) return;
+      if (!stored.hasSameListing(original)) {
         throw StateError('Product changed. Reopen it and try again.');
       }
       transaction.update(document, {
