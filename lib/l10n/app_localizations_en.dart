@@ -1,0 +1,572 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'GoviHub';
+
+  @override
+  String get welcome => 'Welcome to GoviHub';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get products => 'Products';
+
+  @override
+  String get requests => 'Requests';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get selectLanguage => 'Select Language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get sinhala => 'Sinhala';
+
+  @override
+  String get tamil => 'Tamil';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get login => 'Login';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get logout => 'Logout';
+
+  @override
+  String get email => 'Email Address';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get farmer => 'Farmer';
+
+  @override
+  String get customer => 'Customer';
+
+  @override
+  String get chooseRole => 'Choose Your Role';
+
+  @override
+  String get farmerDashboard => 'Farmer Dashboard';
+
+  @override
+  String get customerDashboard => 'Customer Dashboard';
+
+  @override
+  String get addProduct => 'Add New Product';
+
+  @override
+  String get myProducts => 'My Products';
+
+  @override
+  String get manageProducts => 'Manage Products';
+
+  @override
+  String get purchaseRequests => 'Purchase Requests';
+
+  @override
+  String get ratingsReviews => 'Ratings & Reviews';
+
+  @override
+  String get browseProducts => 'Browse Products';
+
+  @override
+  String get myRequests => 'My Requests';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get availability => 'Availability';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get unavailable => 'Unavailable';
+
+  @override
+  String get productName => 'Product Name';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get farmerDetails => 'Farmer Details';
+
+  @override
+  String get sendRequest => 'Send Purchase Request';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get approved => 'Approved';
+
+  @override
+  String get helpSupport => 'Help & Support';
+
+  @override
+  String get about => 'About GoviHub';
+
+  @override
+  String get darkMode => 'Dark Mode';
+
+  @override
+  String get enableNotifications => 'Enable Notifications';
+
+  @override
+  String get chooseYourLanguage => 'Choose Your Language';
+
+  @override
+  String get languageDescription =>
+      'Select your preferred language for GoviHub.';
+
+  @override
+  String get welcomeDescription =>
+      'Connect directly with farmers and buy fresh products.';
+
+  @override
+  String get noProducts => 'No products available';
+
+  @override
+  String get noRequests => 'No requests available';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get viewDetails => 'View Details';
+
+  @override
+  String get rateFarmer => 'Rate Farmer';
+
+  @override
+  String get writeReview => 'Write a Review';
+
+  @override
+  String get totalProducts => 'Total Products';
+
+  @override
+  String get totalRequests => 'Total Requests';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to GoviHub';
+
+  @override
+  String get onboardingDescription1 =>
+      'Connect with farmers and discover fresh agricultural products.';
+
+  @override
+  String get onboardingTitle2 => 'Fresh Products Directly';
+
+  @override
+  String get onboardingDescription2 =>
+      'Explore fresh products directly from local farmers without unnecessary intermediaries.';
+
+  @override
+  String get onboardingTitle3 => 'Grow Together';
+
+  @override
+  String get onboardingDescription3 =>
+      'Build trusted connections between farmers and customers.';
+
+  @override
+  String get farmerWelcome => 'Welcome, Farmer!';
+
+  @override
+  String get customerWelcome => 'Welcome!';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get recentRequests => 'Recent Requests';
+
+  @override
+  String get featuredProducts => 'Available Products';
+
+  @override
+  String get viewAll => 'View All';
+
+  @override
+  String get perKg => 'per kg';
+
+  @override
+  String get searchProducts => 'Search products...';
+
+  @override
+  String get requestDate => 'Request Date';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get verifiedFarmer => 'Verified Farmer';
+
+  @override
+  String get emailSupport => 'Email Support';
+
+  @override
+  String get phoneSupport => 'Phone Support';
+
+  @override
+  String get workingHours => 'Working Hours';
+
+  @override
+  String get faq => 'Frequently Asked Questions';
+
+  @override
+  String get accountQuestion => 'How can I create an account?';
+
+  @override
+  String get accountAnswer => 'Select Register and enter your details.';
+
+  @override
+  String get contactFarmerQuestion => 'How can I contact a farmer?';
+
+  @override
+  String get contactFarmerAnswer =>
+      'Open a product and send a purchase request.';
+
+  @override
+  String get onlinePaymentQuestion => 'Can I pay online?';
+
+  @override
+  String get onlinePaymentAnswer =>
+      'Online payments are not supported in this version of GoviHub.';
+
+  @override
+  String get aboutGoviHub => 'About GoviHub';
+
+  @override
+  String get connectingFarmers => 'Connecting Farmers & Customers';
+
+  @override
+  String get directMarketplace => 'Direct Marketplace';
+
+  @override
+  String get directMarketplaceDescription =>
+      'Farmers can list their agricultural products.';
+
+  @override
+  String get purchaseRequestsDescription =>
+      'Customers can send requests directly to farmers.';
+
+  @override
+  String get ratingsReviewsDescription =>
+      'Customers can rate farmers and share feedback.';
+
+  @override
+  String get availabilityUpdates => 'Availability Updates';
+
+  @override
+  String get availabilityUpdatesDescription =>
+      'Farmers can update product quantities and availability.';
+
+  @override
+  String get requestSent => 'Purchase request sent successfully';
+
+  @override
+  String get selectRating => 'Please select a rating';
+
+  @override
+  String get fillAllFields => 'Please fill all fields';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match';
+
+  @override
+  String get registrationSuccess => 'Registration completed';
+
+  @override
+  String get sendSms => 'Send SMS code';
+
+  @override
+  String get resendSms => 'Resend code';
+
+  @override
+  String get smsCode => 'Verification code';
+
+  @override
+  String get verifyPhone => 'Verify phone';
+
+  @override
+  String get validMobile => 'Enter a valid Sri Lankan mobile number';
+
+  @override
+  String get validEmail => 'Enter a valid email address';
+
+  @override
+  String get incorrectCredentials => 'Incorrect email or password';
+
+  @override
+  String get invalidSms => 'The SMS code is incorrect';
+
+  @override
+  String get expiredSms => 'The SMS code expired. Request another code.';
+
+  @override
+  String get checkConnection =>
+      'Please check your internet connection and try again.';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Try again later.';
+
+  @override
+  String get authFailed => 'Could not complete this request. Try again.';
+
+  @override
+  String get emailRegistered =>
+      'This email is already registered. Please sign in.';
+
+  @override
+  String get passwordLength => 'Use at least 6 characters';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetSent =>
+      'If this address has an account, a reset link will be sent.';
+
+  @override
+  String get phoneSignIn => 'Phone sign-in';
+
+  @override
+  String get emailSignIn => 'Email sign-in';
+
+  @override
+  String get completeProfile => 'Complete your profile';
+
+  @override
+  String get missingProfile =>
+      'This account has no GoviHub profile yet. Complete registration to continue.';
+
+  @override
+  String get profileLoadFailed => 'Could not load your profile.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get optionalDistrict => 'District (optional)';
+
+  @override
+  String get optionalEmail => 'Email address (optional)';
+
+  @override
+  String get smsConsent =>
+      'I agree to send my phone number to Google for SMS verification.';
+
+  @override
+  String get phoneRegistered =>
+      'This phone number already has an account. You are signed in.';
+
+  @override
+  String get wrongAccount =>
+      'This action requires the correct GoviHub account.';
+
+  @override
+  String get phoneUnavailable =>
+      'Phone sign-in is unavailable. Use email or try again later.';
+
+  @override
+  String get vegetables => 'Vegetables';
+
+  @override
+  String get fruits => 'Fruits';
+
+  @override
+  String get grains => 'Grains';
+
+  @override
+  String get otherCategory => 'Other';
+
+  @override
+  String get measurementUnit => 'Measurement unit';
+
+  @override
+  String get district => 'District';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get productLoadFailed => 'Could not load products.';
+
+  @override
+  String get validQuantity => 'Enter a valid quantity';
+
+  @override
+  String get validPrice => 'Enter a valid price';
+
+  @override
+  String get deleteProductQuestion =>
+      'Remove this product from the marketplace?';
+
+  @override
+  String get minimumQuantity => 'Minimum quantity';
+
+  @override
+  String get maximumUnitPrice => 'Maximum unit price';
+
+  @override
+  String get minimumUnitPrice => 'Minimum unit price';
+
+  @override
+  String get matchProducts => 'Match products';
+
+  @override
+  String get preferredDistrict => 'Preferred district';
+
+  @override
+  String get matchesOnly => 'Show matches only';
+
+  @override
+  String get estimatedTotal => 'Estimated total';
+
+  @override
+  String get accepted => 'Accepted';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get quantityChanged =>
+      'The quantity or price changed. Open the product again.';
+
+  @override
+  String get markCompleted => 'Mark completed';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get reportProduct => 'Report product';
+
+  @override
+  String get reportUser => 'Report user';
+
+  @override
+  String get reportReason => 'Reason';
+
+  @override
+  String get reportSent => 'Report submitted';
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String get noReviews => 'No reviews yet';
+
+  @override
+  String get noNotifications => 'No notifications yet';
+
+  @override
+  String get markRead => 'Mark as read';
+
+  @override
+  String get unread => 'Unread';
+
+  @override
+  String get productUnavailable => 'This product is no longer available.';
+
+  @override
+  String get reviewExists => 'You already reviewed this purchase.';
+
+  @override
+  String get farmerProfile => 'Farmer profile';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get acceptRequest => 'Accept request';
+
+  @override
+  String get rejectRequest => 'Reject request';
+}

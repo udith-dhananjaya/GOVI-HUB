@@ -1,0 +1,270 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function roleIs(role) {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    function hasProfile() {
+      return roleIs('farmer') || roleIs('customer');
+    }
+
+    function textWithin(value, minimum, maximum) {
+      return value is string && value.size() >= minimum && value.size() <= maximum;
+    }
+
+    function optionalText(data, key, maximum) {
+      return !(key in data) || textWithin(data[key], 0, maximum);
+    }
+
+    function validProfile(data) {
+      return textWithin(data.fullName, 1, 120)
+        && data.name == data.fullName
+        && optionalText(data, 'email', 254)
+        && optionalText(data, 'district', 120);
+    }
+
+    match /users/{uid} {
+      allow get: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'role', 'fullName', 'name', 'phone', 'email', 'district',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && validProfile(request.resource.data)
+        && ((request.resource.data.role == 'farmer'
+            && request.auth.token.firebase.sign_in_provider == 'phone'
+            && request.resource.data.phone == request.auth.token.phone_number
+            && request.resource.data.phone.matches('^[+]947[0-9]{8}$'))
+          || (request.resource.data.role == 'customer'
+            && request.auth.token.firebase.sign_in_provider == 'password'
+            && request.resource.data.email == request.auth.token.email
+            && textWithin(request.resource.data.phone, 10, 10)
+            && request.resource.data.phone.matches('^[0-9]{10}$')));
+
+      allow update: if owns(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.updatedAt == request.time
+        && ((resource.data.role == 'farmer'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'fullName', 'name', 'email', 'district', 'updatedAt'
+            ]))
+          || (resource.data.role == 'customer'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'fullName', 'name', 'phone', 'district', 'updatedAt'
+            ])
+            && textWithin(request.resource.data.phone, 0, 20)));
+    }
+
+    match /farmerProfiles/{uid} {
+      allow get: if hasProfile();
+      allow create, update: if owns(uid)
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.role == 'farmer'
+        && request.resource.data.keys().hasOnly([
+          'fullName', 'district', 'description', 'updatedAt'
+        ])
+        && textWithin(request.resource.data.fullName, 1, 120)
+        && textWithin(request.resource.data.district, 0, 120)
+        && textWithin(request.resource.data.description, 0, 500)
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validQuantity(data) {
+      return data.quantityMilli is int
+        && data.quantityMilli >= 0
+        && data.quantityMilli <= 999999999
+        && data.unit in ['kg', 'gram', 'litre', 'piece']
+        && (data.unit != 'piece' || data.quantityMilli % 1000 == 0);
+    }
+
+    function validProduct(data) {
+      return data.keys().hasOnly([
+        'ownerUid', 'name', 'category', 'unit', 'quantityMilli', 'priceCents',
+        'district', 'location', 'description', 'available', 'archived',
+        'imageUrl', 'stockRequestId', 'createdAt', 'updatedAt'
+      ])
+        && textWithin(data.name, 1, 120)
+        && data.category in ['vegetables', 'fruits', 'grains', 'other']
+        && validQuantity(data)
+        && data.priceCents is int && data.priceCents > 0 && data.priceCents <= 99999999
+        && textWithin(data.district, 1, 120)
+        && textWithin(data.location, 1, 120)
+        && textWithin(data.description, 1, 1000)
+        && optionalText(data, 'imageUrl', 2048)
+        && data.available is bool && data.archived is bool
+        && (!data.archived || !data.available)
+        && data.updatedAt == request.time;
+    }
+
+    function purchasePath(id) {
+      return /databases/$(database)/documents/purchaseRequests/$(id);
+    }
+
+    function productPath(id) {
+      return /databases/$(database)/documents/products/$(id);
+    }
+
+    function isAcceptingStock(productId) {
+      let id = request.resource.data.stockRequestId;
+      let before = get(purchasePath(id)).data;
+      let after = getAfter(purchasePath(id)).data;
+      return before.productId == productId
+        && before.farmerUid == request.auth.uid
+        && before.status == 'pending' && after.status == 'accepted'
+        && request.resource.data.quantityMilli == resource.data.quantityMilli - before.quantityMilli
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'quantityMilli', 'stockRequestId', 'updatedAt'
+        ]);
+    }
+
+    match /products/{id} {
+      allow get, list: if hasProfile();
+      allow create: if roleIs('farmer') && owns(request.resource.data.ownerUid)
+        && validProduct(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && !request.resource.data.archived
+        && !('stockRequestId' in request.resource.data);
+      allow update: if roleIs('farmer') && owns(resource.data.ownerUid)
+        && !resource.data.archived
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validProduct(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['stockRequestId'])
+            || isAcceptingStock(id));
+    }
+
+    function participant(data) {
+      return owns(data.customerUid) || owns(data.farmerUid);
+    }
+
+    function eligiblePurchase(data) {
+      let product = get(productPath(data.productId)).data;
+      return product.ownerUid == data.farmerUid
+        && product.name == data.productName
+        && product.ownerUid != data.customerUid
+        && product.available && !product.archived
+        && product.quantityMilli >= data.quantityMilli
+        && product.priceCents == data.priceCents
+        && product.unit == data.unit;
+    }
+
+    function acceptedWithStock(data, id) {
+      let before = get(productPath(data.productId)).data;
+      let after = getAfter(productPath(data.productId)).data;
+      return before.available && !before.archived
+        && before.ownerUid == data.farmerUid
+        && before.unit == data.unit
+        && before.quantityMilli >= data.quantityMilli
+        && after.quantityMilli == before.quantityMilli - data.quantityMilli
+        && after.stockRequestId == id;
+    }
+
+    function notificationId(id, status) {
+      return id + '_' + status;
+    }
+
+    function hasNotification(id, status) {
+      let eventId = notificationId(id, status);
+      return existsAfter(/databases/$(database)/documents/requestNotifications/$(eventId));
+    }
+
+    match /purchaseRequests/{id} {
+      allow get: if signedIn() && (!exists(purchasePath(id)) || participant(resource.data));
+      allow list: if signedIn() && participant(resource.data);
+
+      allow create: if roleIs('customer')
+        && request.resource.data.keys().hasOnly([
+          'productId', 'productName', 'farmerUid', 'customerUid', 'unit',
+          'quantityMilli', 'priceCents', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && owns(request.resource.data.customerUid)
+        && request.resource.data.status == 'pending'
+        && validQuantity(request.resource.data)
+        && request.resource.data.quantityMilli > 0
+        && eligiblePurchase(request.resource.data)
+        && textWithin(request.resource.data.message, 0, 500)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && hasNotification(id, 'pending');
+
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && hasNotification(id, request.resource.data.status)
+        && ((resource.data.status == 'pending'
+            && ((owns(resource.data.customerUid) && request.resource.data.status == 'cancelled')
+              || (owns(resource.data.farmerUid)
+                && (request.resource.data.status == 'rejected'
+                  || (request.resource.data.status == 'accepted' && acceptedWithStock(resource.data, id))))))
+          || (resource.data.status == 'accepted' && owns(resource.data.farmerUid)
+              && request.resource.data.status == 'completed'));
+    }
+
+    function validNotification(data, eventId) {
+      let purchase = getAfter(purchasePath(data.requestId)).data;
+      return eventId == notificationId(data.requestId, data.status)
+        && purchase.status == data.status
+        && purchase.productName == data.productName
+        && purchase.updatedAt == request.time
+        && ((data.status in ['pending', 'cancelled']
+            && owns(purchase.customerUid) && data.recipientUid == purchase.farmerUid)
+          || (data.status in ['accepted', 'rejected', 'completed']
+            && owns(purchase.farmerUid) && data.recipientUid == purchase.customerUid));
+    }
+
+    match /requestNotifications/{id} {
+      allow get, list: if owns(resource.data.recipientUid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['recipientUid', 'requestId', 'status', 'productName', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && validNotification(request.resource.data, id);
+      allow update: if owns(resource.data.recipientUid)
+        && !('readAt' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
+    }
+
+    function canReview(id, review) {
+      let purchase = get(purchasePath(id)).data;
+      return owns(purchase.customerUid)
+        && purchase.status == 'completed'
+        && purchase.farmerUid == review.farmerUid;
+    }
+
+    match /reviews/{id} {
+      allow get, list: if hasProfile();
+      allow create: if roleIs('customer')
+        && request.resource.data.keys().hasOnly(['farmerUid', 'rating', 'comment', 'createdAt'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && textWithin(request.resource.data.comment, 0, 500)
+        && request.resource.data.createdAt == request.time
+        && canReview(id, request.resource.data);
+    }
+
+    match /reports/{id} {
+      allow create: if hasProfile()
+        && owns(request.resource.data.reporterUid)
+        && request.resource.data.keys().hasOnly(['reporterUid', 'targetType', 'targetId', 'reason', 'createdAt'])
+        && textWithin(request.resource.data.reason, 1, 500)
+        && textWithin(request.resource.data.targetId, 1, 128)
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.targetType == 'product'
+            && exists(productPath(request.resource.data.targetId)))
+          || (request.resource.data.targetType == 'user'
+            && exists(/databases/$(database)/documents/users/$(request.resource.data.targetId))));
+    }
+  }
+}

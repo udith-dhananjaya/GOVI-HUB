@@ -1,0 +1,41 @@
+name: govihub
+description: "GoviHub Farmer Marketplace"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_localizations:
+    sdk: flutter
+
+  shared_preferences: ^2.5.3
+  intl: any
+  cupertino_icons: ^1.0.8
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/images/govihub_splash.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/govihub_icon.png"

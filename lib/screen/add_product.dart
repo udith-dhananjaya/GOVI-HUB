@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/app_localizations.dart';
+import '../services/product_service.dart';
+import 'product_widgets.dart';
+
+class AddProductScreen extends StatefulWidget {
+  const AddProductScreen({super.key, this.product});
+
+  final Product? product;
+
+  @override
+  State<AddProductScreen> createState() => _AddProductScreenState();
+}
+
+class _AddProductScreenState extends State<AddProductScreen> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _price = TextEditingController();
+  final _quantity = TextEditingController();
+  final _description = TextEditingController();
+  final _location = TextEditingController();
+  final _service = ProductService.instance;
+  late final String _id = widget.product?.id ?? _service.newId();
+  ProductCategory _category = ProductCategory.vegetables;
+  ProductUnit _unit = ProductUnit.kg;
+  String? _district;
+  bool _available = true;
+  bool _busy = false;
+  static const _green = Color(0xFF247A3D);
+
+  @override
+  void initState() {
+    super.initState();
+    final product = widget.product;
+    if (product == null) return;
+    _name.text = product.name;
+    _price.text = decimalText(product.priceCents, 2);
+    _quantity.text = decimalText(product.quantityMilli, 3);
+    _description.text = product.description;
+    _location.text = product.location;
+    _category = product.category;
+    _unit = product.unit;
+    _district = product.district;
+    _available = product.available;
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _name,
+      _price,
+      _quantity,
+      _description,
+      _location,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
+    final original = widget.product;
+    setState(() => _busy = true);
+    try {
+      await _service.save(
+        Product(
+          id: _id,
+          ownerUid: _service.currentUid,
+          name: _name.text.trim(),
+          category: _category,
+          unit: _unit,
+          quantityMilli: parseDecimal(_quantity.text, 3)!,
+          priceCents: parseDecimal(_price.text, 2)!,
+          district: _district!,
+          location: _location.text.trim(),
+          description: _description.text.trim(),
+          available: _available,
+          imageUrl: original?.imageUrl,
+        ),
+        original: original,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is StateError ? l10n.quantityChanged : l10n.authFailed,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _textField(
+    TextEditingController controller,
+    String title,
+    IconData icon, {
+    int? decimals,
+    String? invalid,
+    int maxLines = 1,
+    int maxLength = 120,
+    bool zeroAllowed = false,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return TextFormField(
+      controller: controller,
+      enabled: !_busy,
+      maxLines: maxLines,
+      maxLength: maxLength,
+      keyboardType: decimals == null
+          ? null
+          : const TextInputType.numberWithOptions(decimal: true),
+      decoration: _decoration(title, icon).copyWith(counterText: ''),
+      validator: (value) {
+        if (decimals == null) {
+          return value == null || value.trim().isEmpty
+              ? l10n.fillAllFields
+              : null;
+        }
+        final number = parseDecimal(value ?? '', decimals);
+        return number == null || (!zeroAllowed && number == 0) ? invalid : null;
+      },
+    );
+  }
+
+  InputDecoration _decoration(String title, IconData icon) => InputDecoration(
+    labelText: title,
+    prefixIcon: Icon(icon, color: _green),
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide.none,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final title = widget.product == null ? l10n.addProduct : l10n.edit;
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F8F3),
+        appBar: AppBar(
+          title: Text(title),
+          foregroundColor: _green,
+          backgroundColor: Colors.white,
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _form,
+            child: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                ProductImage(url: widget.product?.imageUrl, height: 110),
+                _textField(_name, l10n.productName, Icons.eco_outlined),
+                DropdownButtonFormField<ProductCategory>(
+                  initialValue: _category,
+                  decoration: _decoration(
+                    l10n.category,
+                    Icons.category_outlined,
+                  ),
+                  items: ProductCategory.values
+                      .map(
+                        (category) => DropdownMenuItem(
+                          value: category,
+                          child: Text(categoryLabel(l10n, category)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _busy ? null : (value) => _category = value!,
+                ),
+                _textField(
+                  _price,
+                  '${l10n.price} (LKR)',
+                  Icons.currency_rupee,
+                  decimals: 2,
+                  invalid: l10n.validPrice,
+                ),
+                DropdownButtonFormField<ProductUnit>(
+                  initialValue: _unit,
+                  decoration: _decoration(
+                    l10n.measurementUnit,
+                    Icons.scale_outlined,
+                  ),
+                  items: ProductUnit.values
+                      .map(
+                        (unit) => DropdownMenuItem(
+                          value: unit,
+                          child: Text(unit.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _unit = value!),
+                ),
+                _textField(
+                  _quantity,
+                  l10n.quantity,
+                  Icons.scale_outlined,
+                  decimals: _unit == ProductUnit.piece ? 0 : 3,
+                  invalid: l10n.validQuantity,
+                  zeroAllowed: true,
+                ),
+                DropdownButtonFormField<String>(
+                  initialValue: _district,
+                  isExpanded: true,
+                  decoration: _decoration(
+                    l10n.district,
+                    Icons.location_city_outlined,
+                  ),
+                  items: sriLankanDistricts
+                      .map(
+                        (district) => DropdownMenuItem(
+                          value: district,
+                          child: Text(district),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _busy ? null : (value) => _district = value,
+                  validator: (value) =>
+                      value == null ? l10n.fillAllFields : null,
+                ),
+                _textField(
+                  _location,
+                  l10n.location,
+                  Icons.location_on_outlined,
+                ),
+                _textField(
+                  _description,
+                  l10n.description,
+                  Icons.description_outlined,
+                  maxLines: 4,
+                  maxLength: 1000,
+                ),
+                SwitchListTile(
+                  title: Text(l10n.availability),
+                  value: _available,
+                  activeThumbColor: _green,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _available = value),
+                ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  onPressed: _busy ? null : _save,
+                  style: FilledButton.styleFrom(backgroundColor: _green),
+                  child: _busy
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.save),
+                ),
+              ].expand((item) => [item, const SizedBox(height: 12)]).toList(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

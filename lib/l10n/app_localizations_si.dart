@@ -1,0 +1,570 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Sinhala Sinhalese (`si`).
+class AppLocalizationsSi extends AppLocalizations {
+  AppLocalizationsSi([String locale = 'si']) : super(locale);
+
+  @override
+  String get appTitle => 'GoviHub';
+
+  @override
+  String get welcome => 'GoviHub වෙත සාදරයෙන් පිළිගනිමු';
+
+  @override
+  String get getStarted => 'ආරම්භ කරන්න';
+
+  @override
+  String get next => 'ඊළඟ';
+
+  @override
+  String get back => 'ආපසු';
+
+  @override
+  String get skip => 'මඟ හරින්න';
+
+  @override
+  String get home => 'මුල් පිටුව';
+
+  @override
+  String get products => 'නිෂ්පාදන';
+
+  @override
+  String get requests => 'ඉල්ලීම්';
+
+  @override
+  String get profile => 'පැතිකඩ';
+
+  @override
+  String get settings => 'සැකසුම්';
+
+  @override
+  String get language => 'භාෂාව';
+
+  @override
+  String get selectLanguage => 'භාෂාව තෝරන්න';
+
+  @override
+  String get english => 'ඉංග්‍රීසි';
+
+  @override
+  String get sinhala => 'සිංහල';
+
+  @override
+  String get tamil => 'දෙමළ';
+
+  @override
+  String get save => 'සුරකින්න';
+
+  @override
+  String get cancel => 'අවලංගු කරන්න';
+
+  @override
+  String get edit => 'සංස්කරණය කරන්න';
+
+  @override
+  String get delete => 'මකන්න';
+
+  @override
+  String get search => 'සොයන්න';
+
+  @override
+  String get login => 'ඇතුළු වන්න';
+
+  @override
+  String get register => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get logout => 'ඉවත් වන්න';
+
+  @override
+  String get email => 'විද්‍යුත් තැපැල් ලිපිනය';
+
+  @override
+  String get password => 'මුරපදය';
+
+  @override
+  String get confirmPassword => 'මුරපදය තහවුරු කරන්න';
+
+  @override
+  String get fullName => 'සම්පූර්ණ නම';
+
+  @override
+  String get phoneNumber => 'දුරකථන අංකය';
+
+  @override
+  String get address => 'ලිපිනය';
+
+  @override
+  String get farmer => 'ගොවියා';
+
+  @override
+  String get customer => 'පාරිභෝගිකයා';
+
+  @override
+  String get chooseRole => 'ඔබගේ භූමිකාව තෝරන්න';
+
+  @override
+  String get farmerDashboard => 'ගොවි පාලක පුවරුව';
+
+  @override
+  String get customerDashboard => 'පාරිභෝගික පාලක පුවරුව';
+
+  @override
+  String get addProduct => 'නව නිෂ්පාදනයක් එක් කරන්න';
+
+  @override
+  String get myProducts => 'මගේ නිෂ්පාදන';
+
+  @override
+  String get manageProducts => 'නිෂ්පාදන කළමනාකරණය';
+
+  @override
+  String get purchaseRequests => 'මිලදී ගැනීමේ ඉල්ලීම්';
+
+  @override
+  String get ratingsReviews => 'ශ්‍රේණිගත කිරීම් සහ සමාලෝචන';
+
+  @override
+  String get browseProducts => 'නිෂ්පාදන බලන්න';
+
+  @override
+  String get myRequests => 'මගේ ඉල්ලීම්';
+
+  @override
+  String get notifications => 'දැනුම්දීම්';
+
+  @override
+  String get availability => 'ලබාගත හැකි බව';
+
+  @override
+  String get available => 'ලබාගත හැකිය';
+
+  @override
+  String get unavailable => 'ලබාගත නොහැක';
+
+  @override
+  String get productName => 'නිෂ්පාදනයේ නම';
+
+  @override
+  String get category => 'වර්ගය';
+
+  @override
+  String get price => 'මිල';
+
+  @override
+  String get quantity => 'ප්‍රමාණය';
+
+  @override
+  String get description => 'විස්තරය';
+
+  @override
+  String get farmerDetails => 'ගොවියාගේ විස්තර';
+
+  @override
+  String get sendRequest => 'මිලදී ගැනීමේ ඉල්ලීම යවන්න';
+
+  @override
+  String get accept => 'පිළිගන්න';
+
+  @override
+  String get reject => 'ප්‍රතික්ෂේප කරන්න';
+
+  @override
+  String get pending => 'බලාපොරොත්තුවෙන්';
+
+  @override
+  String get approved => 'අනුමතයි';
+
+  @override
+  String get helpSupport => 'උදව් සහ සහාය';
+
+  @override
+  String get about => 'GoviHub පිළිබඳව';
+
+  @override
+  String get darkMode => 'අඳුරු මාදිලිය';
+
+  @override
+  String get enableNotifications => 'දැනුම්දීම් සක්‍රිය කරන්න';
+
+  @override
+  String get chooseYourLanguage => 'ඔබගේ භාෂාව තෝරන්න';
+
+  @override
+  String get languageDescription => 'GoviHub සඳහා ඔබ කැමති භාෂාව තෝරන්න.';
+
+  @override
+  String get welcomeDescription =>
+      'ගොවීන් සමඟ සෘජුව සම්බන්ධ වී නැවුම් නිෂ්පාදන මිලදී ගන්න.';
+
+  @override
+  String get noProducts => 'නිෂ්පාදන නොමැත';
+
+  @override
+  String get noRequests => 'ඉල්ලීම් නොමැත';
+
+  @override
+  String get submit => 'යොමු කරන්න';
+
+  @override
+  String get update => 'යාවත්කාලීන කරන්න';
+
+  @override
+  String get viewDetails => 'විස්තර බලන්න';
+
+  @override
+  String get rateFarmer => 'ගොවියා ශ්‍රේණිගත කරන්න';
+
+  @override
+  String get writeReview => 'සමාලෝචනයක් ලියන්න';
+
+  @override
+  String get totalProducts => 'මුළු නිෂ්පාදන';
+
+  @override
+  String get totalRequests => 'මුළු ඉල්ලීම්';
+
+  @override
+  String get onboardingTitle1 => 'GoviHub වෙත සාදරයෙන් පිළිගනිමු';
+
+  @override
+  String get onboardingDescription1 =>
+      'ගොවීන් සමඟ සම්බන්ධ වී නැවුම් කෘෂිකාර්මික නිෂ්පාදන සොයාගන්න.';
+
+  @override
+  String get onboardingTitle2 => 'නැවුම් නිෂ්පාදන සෘජුවම';
+
+  @override
+  String get onboardingDescription2 =>
+      'අතරමැදියන්ගෙන් තොරව ප්‍රදේශයේ ගොවීන්ගෙන්ම නැවුම් නිෂ්පාදන සොයාගන්න.';
+
+  @override
+  String get onboardingTitle3 => 'එකට දියුණුවෙමු';
+
+  @override
+  String get onboardingDescription3 =>
+      'ගොවීන් සහ පාරිභෝගිකයන් අතර විශ්වාසදායක සම්බන්ධතා ගොඩනගමු.';
+
+  @override
+  String get farmerWelcome => 'ගොවි මහත්මයා, සාදරයෙන් පිළිගනිමු!';
+
+  @override
+  String get customerWelcome => 'සාදරයෙන් පිළිගනිමු!';
+
+  @override
+  String get quickActions => 'ඉක්මන් ක්‍රියාමාර්ග';
+
+  @override
+  String get recentRequests => 'මෑත ඉල්ලීම්';
+
+  @override
+  String get featuredProducts => 'ලබාගත හැකි නිෂ්පාදන';
+
+  @override
+  String get viewAll => 'සියල්ල බලන්න';
+
+  @override
+  String get perKg => 'කිලෝග්‍රෑමයකට';
+
+  @override
+  String get searchProducts => 'නිෂ්පාදන සොයන්න...';
+
+  @override
+  String get requestDate => 'ඉල්ලීමේ දිනය';
+
+  @override
+  String get status => 'තත්ත්වය';
+
+  @override
+  String get verifiedFarmer => 'තහවුරු කළ ගොවියා';
+
+  @override
+  String get emailSupport => 'විද්‍යුත් තැපැල් සහාය';
+
+  @override
+  String get phoneSupport => 'දුරකථන සහාය';
+
+  @override
+  String get workingHours => 'සේවා වේලාවන්';
+
+  @override
+  String get faq => 'නිතර අසන ප්‍රශ්න';
+
+  @override
+  String get accountQuestion => 'ගිණුමක් සාදාගන්නේ කෙසේද?';
+
+  @override
+  String get accountAnswer => 'Register තෝරා ඔබගේ තොරතුරු ඇතුළත් කරන්න.';
+
+  @override
+  String get contactFarmerQuestion => 'ගොවියෙකු සම්බන්ධ කරගන්නේ කෙසේද?';
+
+  @override
+  String get contactFarmerAnswer =>
+      'නිෂ්පාදනයක් විවෘත කර මිලදී ගැනීමේ ඉල්ලීමක් යවන්න.';
+
+  @override
+  String get onlinePaymentQuestion => 'Online ගෙවීම් කළ හැකිද?';
+
+  @override
+  String get onlinePaymentAnswer =>
+      'GoviHub හි මෙම අනුවාදයේ Online ගෙවීම් පහසුකම නොමැත.';
+
+  @override
+  String get aboutGoviHub => 'GoviHub පිළිබඳව';
+
+  @override
+  String get connectingFarmers => 'ගොවීන් සහ පාරිභෝගිකයන් සම්බන්ධ කිරීම';
+
+  @override
+  String get directMarketplace => 'සෘජු වෙළඳපොළ';
+
+  @override
+  String get directMarketplaceDescription =>
+      'ගොවීන්ට තම කෘෂිකාර්මික නිෂ්පාදන ලැයිස්තුගත කළ හැකිය.';
+
+  @override
+  String get purchaseRequestsDescription =>
+      'පාරිභෝගිකයන්ට ගොවීන් වෙත සෘජුවම ඉල්ලීම් යැවිය හැකිය.';
+
+  @override
+  String get ratingsReviewsDescription =>
+      'පාරිභෝගිකයන්ට ගොවීන් ඇගයීමට සහ අදහස් දැක්වීමට හැකිය.';
+
+  @override
+  String get availabilityUpdates => 'භාණ්ඩ ලබාගත හැකි බව යාවත්කාලීන කිරීම';
+
+  @override
+  String get availabilityUpdatesDescription =>
+      'ගොවීන්ට භාණ්ඩ ප්‍රමාණය සහ ලබාගත හැකි බව යාවත්කාලීන කළ හැකිය.';
+
+  @override
+  String get requestSent => 'මිලදී ගැනීමේ ඉල්ලීම සාර්ථකව යවන ලදී';
+
+  @override
+  String get selectRating => 'කරුණාකර ඇගයීමක් තෝරන්න';
+
+  @override
+  String get fillAllFields => 'සියලුම තොරතුරු පුරවන්න';
+
+  @override
+  String get passwordMismatch => 'මුරපද ගැළපෙන්නේ නැත';
+
+  @override
+  String get registrationSuccess => 'ලියාපදිංචි කිරීම සම්පූර්ණයි';
+
+  @override
+  String get sendSms => 'SMS කේතය යවන්න';
+
+  @override
+  String get resendSms => 'කේතය නැවත යවන්න';
+
+  @override
+  String get smsCode => 'තහවුරු කිරීමේ කේතය';
+
+  @override
+  String get verifyPhone => 'දුරකථනය තහවුරු කරන්න';
+
+  @override
+  String get validMobile =>
+      'වලංගු ශ්‍රී ලාංකික ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න';
+
+  @override
+  String get validEmail => 'වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න';
+
+  @override
+  String get incorrectCredentials => 'ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි';
+
+  @override
+  String get invalidSms => 'SMS කේතය වැරදියි';
+
+  @override
+  String get expiredSms => 'SMS කේතය කල් ඉකුත් වී ඇත. නව කේතයක් ඉල්ලන්න.';
+
+  @override
+  String get checkConnection =>
+      'අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get tooManyAttempts => 'උත්සාහ ගණන වැඩියි. පසුව නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get authFailed => 'ඉල්ලීම සම්පූර්ණ කළ නොහැක. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get emailRegistered =>
+      'මෙම ඊමේල් ලිපිනය දැනටමත් ලියාපදිංචි කර ඇත. පිවිසෙන්න.';
+
+  @override
+  String get passwordLength => 'අවම වශයෙන් අක්ෂර 6ක් භාවිත කරන්න';
+
+  @override
+  String get forgotPassword => 'මුරපදය අමතකද?';
+
+  @override
+  String get resetSent =>
+      'මෙම ලිපිනයට ගිණුමක් තිබේ නම් මුරපදය යළි සැකසීමේ සබැඳියක් යවනු ඇත.';
+
+  @override
+  String get phoneSignIn => 'දුරකථනයෙන් පිවිසීම';
+
+  @override
+  String get emailSignIn => 'ඊමේල් මගින් පිවිසීම';
+
+  @override
+  String get completeProfile => 'ඔබගේ පැතිකඩ සම්පූර්ණ කරන්න';
+
+  @override
+  String get missingProfile =>
+      'මෙම ගිණුමට තවම GoviHub පැතිකඩක් නැත. ඉදිරියට යාමට ලියාපදිංචිය සම්පූර්ණ කරන්න.';
+
+  @override
+  String get profileLoadFailed => 'ඔබගේ පැතිකඩ පූරණය කළ නොහැකි විය.';
+
+  @override
+  String get tryAgain => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get optionalDistrict => 'දිස්ත්‍රික්කය (අත්‍යවශ්‍ය නැත)';
+
+  @override
+  String get optionalEmail => 'ඊමේල් ලිපිනය (අත්‍යවශ්‍ය නැත)';
+
+  @override
+  String get smsConsent =>
+      'SMS තහවුරු කිරීම සඳහා මගේ දුරකථන අංකය Google වෙත යැවීමට එකඟ වෙමි.';
+
+  @override
+  String get phoneRegistered =>
+      'මෙම දුරකථන අංකයට දැනටමත් ගිණුමක් ඇත. ඔබ ගිණුමට පිවිසී ඇත.';
+
+  @override
+  String get wrongAccount => 'මෙම ක්‍රියාවට අදාළ GoviHub ගිණුම අවශ්‍ය වේ.';
+
+  @override
+  String get phoneUnavailable =>
+      'දුරකථනයෙන් පිවිසිය නොහැක. ඊමේල් භාවිත කරන්න හෝ පසුව උත්සාහ කරන්න.';
+
+  @override
+  String get vegetables => 'එළවළු';
+
+  @override
+  String get fruits => 'පලතුරු';
+
+  @override
+  String get grains => 'ධාන්‍ය';
+
+  @override
+  String get otherCategory => 'වෙනත්';
+
+  @override
+  String get measurementUnit => 'මිනුම් ඒකකය';
+
+  @override
+  String get district => 'දිස්ත්‍රික්කය';
+
+  @override
+  String get location => 'ස්ථානය';
+
+  @override
+  String get productLoadFailed => 'නිෂ්පාදන පූරණය කළ නොහැකි විය.';
+
+  @override
+  String get validQuantity => 'වලංගු ප්‍රමාණයක් ඇතුළත් කරන්න';
+
+  @override
+  String get validPrice => 'වලංගු මිලක් ඇතුළත් කරන්න';
+
+  @override
+  String get deleteProductQuestion => 'මෙම නිෂ්පාදනය වෙළඳපොළෙන් ඉවත් කරන්නද?';
+
+  @override
+  String get minimumQuantity => 'අවම ප්‍රමාණය';
+
+  @override
+  String get maximumUnitPrice => 'ඒකකයක උපරිම මිල';
+
+  @override
+  String get minimumUnitPrice => 'ඒකකයක අවම මිල';
+
+  @override
+  String get matchProducts => 'නිෂ්පාදන ගැළපීම';
+
+  @override
+  String get preferredDistrict => 'කැමති දිස්ත්‍රික්කය';
+
+  @override
+  String get matchesOnly => 'ගැළපෙන ප්‍රතිඵල පමණක් පෙන්වන්න';
+
+  @override
+  String get estimatedTotal => 'ඇස්තමේන්තුගත එකතුව';
+
+  @override
+  String get accepted => 'පිළිගත්';
+
+  @override
+  String get cancelled => 'අවලංගු කළ';
+
+  @override
+  String get quantityChanged =>
+      'ප්‍රමාණය හෝ මිල වෙනස් වී ඇත. නිෂ්පාදනය නැවත විවෘත කරන්න.';
+
+  @override
+  String get markCompleted => 'සම්පූර්ණ ලෙස සලකුණු කරන්න';
+
+  @override
+  String get cancelRequest => 'ඉල්ලීම අවලංගු කරන්න';
+
+  @override
+  String get reportProduct => 'නිෂ්පාදනය වාර්තා කරන්න';
+
+  @override
+  String get reportUser => 'පරිශීලකයා වාර්තා කරන්න';
+
+  @override
+  String get reportReason => 'හේතුව';
+
+  @override
+  String get reportSent => 'වාර්තාව යොමු කරන ලදි';
+
+  @override
+  String get reviews => 'සමාලෝචන';
+
+  @override
+  String get noReviews => 'තවම සමාලෝචන නැත';
+
+  @override
+  String get noNotifications => 'තවම දැනුම්දීම් නැත';
+
+  @override
+  String get markRead => 'කියවූ ලෙස සලකුණු කරන්න';
+
+  @override
+  String get unread => 'නොකියවූ';
+
+  @override
+  String get productUnavailable => 'මෙම නිෂ්පාදනය තවදුරටත් නොමැත.';
+
+  @override
+  String get reviewExists => 'ඔබ මෙම මිලදී ගැනීම දැනටමත් සමාලෝචනය කර ඇත.';
+
+  @override
+  String get farmerProfile => 'ගොවි පැතිකඩ';
+
+  @override
+  String get rejected => 'ප්‍රතික්ෂේප කළ';
+
+  @override
+  String get completed => 'සම්පූර්ණ කළ';
+
+  @override
+  String get acceptRequest => 'ඉල්ලීම පිළිගන්න';
+
+  @override
+  String get rejectRequest => 'ඉල්ලීම ප්‍රතික්ෂේප කරන්න';
+}
