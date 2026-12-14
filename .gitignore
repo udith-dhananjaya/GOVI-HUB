@@ -48,14 +48,21 @@ app.*.map.json
 .widget_preview/
 
 # Local Firebase and Android credentials
-/android/app/google-services.json
+**/google-services.json
 **/GoogleService-Info.plist
 **/firebase_options.dart
 **/*service-account*.json
+**/*firebase-adminsdk*.json
 **/local.properties
 **/key.properties
 **/*.jks
 **/*.keystore
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.apk
+**/*.aab
+.firebase/
 .env
 .env.*
 /lib.zip
