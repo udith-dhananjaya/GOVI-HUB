@@ -116,6 +116,7 @@ class _ReportDialogState extends State<_ReportDialog> {
   }
 
   Future<void> _send() async {
+    if (_busy || _reason.text.trim().isEmpty) return;
     setState(() {
       _busy = true;
       _failed = false;

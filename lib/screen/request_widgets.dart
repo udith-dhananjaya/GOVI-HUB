@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import 'trust_widgets.dart';
 
 String requestStatusLabel(AppLocalizations l10n, RequestStatus status) =>
     switch (status) {
@@ -200,6 +201,12 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
                       : () => _change(RequestStatus.cancelled),
                   child: Text(l10n.cancelRequest),
                 ),
+              ReportButton(
+                targetType: 'user',
+                targetId: widget.farmer
+                    ? request.customerUid
+                    : request.farmerUid,
+              ),
               if (!widget.farmer && request.status == RequestStatus.completed)
                 FilledButton(
                   onPressed: () => Navigator.pushNamed(
