@@ -64,8 +64,15 @@ class PurchaseRequestService {
             ),
       );
 
-  Future<void> markRead(String id) =>
-      _events.doc(id).update({'readAt': FieldValue.serverTimestamp()});
+  Future<void> markRead(String id) {
+    final document = _events.doc(id);
+    return _db.runTransaction((transaction) async {
+      final snapshot = await transaction.get(document);
+      final data = snapshot.data();
+      if (data == null || data.containsKey('readAt')) return;
+      transaction.update(document, {'readAt': FieldValue.serverTimestamp()});
+    });
+  }
 
   void _notify(
     Transaction transaction,
@@ -212,7 +219,7 @@ class RequestNotification {
       productName = event['productName'] as String,
       status = RequestStatus.values.byName(event['status'] as String),
       createdAt = (event.data()['createdAt'] as Timestamp?)?.toDate(),
-      read = event.data()['readAt'] != null;
+      read = event.data().containsKey('readAt');
 
   final String id;
   final String requestId;

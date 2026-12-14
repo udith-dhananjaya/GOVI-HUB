@@ -20,19 +20,21 @@ class _RequestNotificationsState extends State<RequestNotifications> {
 
   Future<void> _read(RequestNotification event, {required bool open}) async {
     final l10n = AppLocalizations.of(context)!;
+    if (open) {
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+      Navigator.pushNamed(
+        context,
+        widget.farmer
+            ? AppRoutes.farmerRequestDetails
+            : AppRoutes.requestDetails,
+        arguments: event.requestId,
+      );
+    }
+    if (event.read) return;
     try {
-      if (!event.read) await _service.markRead(event.id);
-      if (open && mounted) {
-        Navigator.pushNamed(
-          context,
-          widget.farmer
-              ? AppRoutes.farmerRequestDetails
-              : AppRoutes.requestDetails,
-          arguments: event.requestId,
-        );
-      }
+      await _service.markRead(event.id);
     } catch (_) {
-      if (mounted) {
+      if (mounted && !open) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l10n.authFailed)));
       }

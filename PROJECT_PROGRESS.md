@@ -13,6 +13,12 @@
 | 9. Security and quality | Added `firestore.rules` and `firebase.json`. Firebase accepted the rules and passed eight synthetic permission checks covering private profiles, role changes, notification visibility, and report access. The rules remain local. Added `test/domain_test.dart`. |
 | 10. Git and documentation | Initialized a local-only `main` branch. Added Firebase configuration, build output, local Android settings, signing artifacts, and archives to ignore rules. Wrote `README.md` and `AGENTS.md`. |
 
+## Marketplace reliability
+
+- Product edits compare the full listing against the copy opened by the farmer. A stale form cannot overwrite newer listing changes, and retrying a saved edit succeeds without another write.
+- Request notifications open their request even if marking the notification as read fails. Concurrent read updates keep the first read timestamp.
+- Flutter analysis reported zero errors and warnings. All nine tests passed, including a regression test for concurrent listing changes. The notification change still needs a live-device test with a purchase request.
+
 ## Integrated verification
 
 - Flutter analysis reported zero errors and warnings, with 50 SDK deprecation notices.
