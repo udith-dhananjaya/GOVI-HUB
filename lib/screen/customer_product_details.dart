@@ -11,10 +11,12 @@ class CustomerProductDetailsScreen extends StatefulWidget {
     super.key,
     required this.productId,
     this.ownerView = false,
+    this.service,
   });
 
   final String productId;
   final bool ownerView;
+  final ProductService? service;
 
   @override
   State<CustomerProductDetailsScreen> createState() =>
@@ -23,7 +25,7 @@ class CustomerProductDetailsScreen extends StatefulWidget {
 
 class _CustomerProductDetailsScreenState
     extends State<CustomerProductDetailsScreen> {
-  late final _service = ProductService.instance;
+  late final _service = widget.service ?? ProductService.instance;
   late final _product = _service.watchProduct(widget.productId);
   bool _deleting = false;
 

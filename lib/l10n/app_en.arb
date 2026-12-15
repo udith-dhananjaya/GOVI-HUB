@@ -35,6 +35,8 @@
   "farmerDashboard": "Farmer Dashboard",
   "customerDashboard": "Customer Dashboard",
   "addProduct": "Add New Product",
+  "editProduct": "Edit Product",
+  "updateProduct": "Update Product",
   "myProducts": "My Products",
   "manageProducts": "Manage Products",
   "purchaseRequests": "Purchase Requests",

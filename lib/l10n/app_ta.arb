@@ -35,6 +35,8 @@
   "farmerDashboard": "விவசாயி கட்டுப்பாட்டுப் பலகை",
   "customerDashboard": "வாடிக்கையாளர் கட்டுப்பாட்டுப் பலகை",
   "addProduct": "புதிய பொருளைச் சேர்க்கவும்",
+  "editProduct": "பொருளைத் திருத்தவும்",
+  "updateProduct": "பொருளைப் புதுப்பிக்கவும்",
   "myProducts": "எனது பொருட்கள்",
   "manageProducts": "பொருட்களை நிர்வகிக்கவும்",
   "purchaseRequests": "கொள்முதல் கோரிக்கைகள்",

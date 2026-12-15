@@ -35,6 +35,8 @@
   "farmerDashboard": "ගොවි පාලක පුවරුව",
   "customerDashboard": "පාරිභෝගික පාලක පුවරුව",
   "addProduct": "නව නිෂ්පාදනයක් එක් කරන්න",
+  "editProduct": "නිෂ්පාදනය සංස්කරණය කරන්න",
+  "updateProduct": "නිෂ්පාදනය යාවත්කාලීන කරන්න",
   "myProducts": "මගේ නිෂ්පාදන",
   "manageProducts": "නිෂ්පාදන කළමනාකරණය",
   "purchaseRequests": "මිලදී ගැනීමේ ඉල්ලීම්",

@@ -313,6 +313,18 @@ abstract class AppLocalizations {
   /// **'Add New Product'**
   String get addProduct;
 
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Product'**
+  String get editProduct;
+
+  /// No description provided for @updateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Product'**
+  String get updateProduct;
+
   /// No description provided for @myProducts.
   ///
   /// In en, this message translates to:

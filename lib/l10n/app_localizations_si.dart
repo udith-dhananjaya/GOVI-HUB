@@ -118,6 +118,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get addProduct => 'නව නිෂ්පාදනයක් එක් කරන්න';
 
   @override
+  String get editProduct => 'නිෂ්පාදනය සංස්කරණය කරන්න';
+
+  @override
+  String get updateProduct => 'නිෂ්පාදනය යාවත්කාලීන කරන්න';
+
+  @override
   String get myProducts => 'මගේ නිෂ්පාදන';
 
   @override

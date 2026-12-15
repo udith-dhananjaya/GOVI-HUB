@@ -118,6 +118,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get addProduct => 'புதிய பொருளைச் சேர்க்கவும்';
 
   @override
+  String get editProduct => 'பொருளைத் திருத்தவும்';
+
+  @override
+  String get updateProduct => 'பொருளைப் புதுப்பிக்கவும்';
+
+  @override
   String get myProducts => 'எனது பொருட்கள்';
 
   @override

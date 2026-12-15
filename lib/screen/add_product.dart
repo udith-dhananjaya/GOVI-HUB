@@ -5,9 +5,18 @@ import '../services/product_service.dart';
 import 'product_widgets.dart';
 
 class AddProductScreen extends StatefulWidget {
-  const AddProductScreen({super.key, this.product});
+  const AddProductScreen({super.key, this.product, this.service});
 
   final Product? product;
+  final ProductService? service;
+
+  static Route<void> route(RouteSettings settings, {ProductService? service}) {
+    final product = settings.arguments as Product?;
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => AddProductScreen(product: product, service: service),
+    );
+  }
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -20,7 +29,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final _quantity = TextEditingController();
   final _description = TextEditingController();
   final _location = TextEditingController();
-  final _service = ProductService.instance;
+  late final _service = widget.service ?? ProductService.instance;
   late final String _id = widget.product?.id ?? _service.newId();
   ProductCategory _category = ProductCategory.vegetables;
   ProductUnit _unit = ProductUnit.kg;
@@ -69,14 +78,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
         Product(
           id: _id,
           ownerUid: _service.currentUid,
-          name: _name.text.trim(),
+          name: _editedText(_name, original?.name),
           category: _category,
           unit: _unit,
           quantityMilli: parseDecimal(_quantity.text, 3)!,
           priceCents: parseDecimal(_price.text, 2)!,
           district: _district!,
-          location: _location.text.trim(),
-          description: _description.text.trim(),
+          location: _editedText(_location, original?.location),
+          description: _editedText(_description, original?.description),
           available: _available,
           imageUrl: original?.imageUrl,
         ),
@@ -96,6 +105,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  String _editedText(TextEditingController controller, String? original) =>
+      controller.text == original ? controller.text : controller.text.trim();
 
   Widget _textField(
     TextEditingController controller,
@@ -143,13 +155,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final title = widget.product == null ? l10n.addProduct : l10n.edit;
+    final editing = widget.product != null;
+    final existingDistrict = widget.product?.district;
+    final districts = [
+      ...sriLankanDistricts,
+      if (existingDistrict != null &&
+          !sriLankanDistricts.contains(existingDistrict))
+        existingDistrict,
+    ];
     return PopScope(
       canPop: !_busy,
       child: Scaffold(
         backgroundColor: const Color(0xFFF5F8F3),
         appBar: AppBar(
-          title: Text(title),
+          title: Text(editing ? l10n.editProduct : l10n.addProduct),
           foregroundColor: _green,
           backgroundColor: Colors.white,
         ),
@@ -217,7 +236,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     l10n.district,
                     Icons.location_city_outlined,
                   ),
-                  items: sriLankanDistricts
+                  items: districts
                       .map(
                         (district) => DropdownMenuItem(
                           value: district,
@@ -258,7 +277,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(l10n.save),
+                      : Text(editing ? l10n.updateProduct : l10n.save),
                 ),
               ].expand((item) => [item, const SizedBox(height: 12)]).toList(),
             ),

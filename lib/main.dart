@@ -303,7 +303,7 @@ class _GoviHubAppState extends State<GoviHubApp> {
             return MaterialPageRoute(builder: (_) => const FarmerDashboard());
 
           case AppRoutes.addProduct:
-            return MaterialPageRoute(builder: (_) => const AddProductScreen());
+            return AddProductScreen.route(settings);
 
           case AppRoutes.myProducts:
             return MaterialPageRoute(builder: (_) => const MyProductsScreen());
