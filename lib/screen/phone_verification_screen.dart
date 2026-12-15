@@ -59,7 +59,10 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
       _sending = false;
       _verifying = false;
       _error = authErrorMessage(AppLocalizations.of(context)!, error);
-      if (code == 'session-expired' || code == 'code-expired') {
+      if (code == 'session-expired' ||
+          code == 'code-expired' ||
+          code == 'invalid-verification-id') {
+        _attempt++;
         _verificationId = null;
         _code.clear();
       }
