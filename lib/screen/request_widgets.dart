@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import 'product_widgets.dart';
 import 'trust_widgets.dart';
 
 String requestStatusLabel(AppLocalizations l10n, RequestStatus status) =>
@@ -137,6 +138,13 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
               Text(
                 request.productName,
                 style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              LinkedProductImage(
+                key: ValueKey(request.productId),
+                productId: request.productId,
+                height: 180,
+                showCaptureInfo: true,
               ),
               const SizedBox(height: 12),
               Card(

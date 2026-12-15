@@ -2,6 +2,7 @@ import '../routes/app_routes.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
 import 'request_widgets.dart';
+import 'product_widgets.dart';
 
 import 'package:flutter/material.dart';
 
@@ -182,6 +183,14 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
                     for (final request in requests.take(3))
                       Card(
                         child: ListTile(
+                          leading: SizedBox(
+                            width: 52,
+                            child: LinkedProductImage(
+                              key: ValueKey(request.productId),
+                              productId: request.productId,
+                              height: 52,
+                            ),
+                          ),
                           title: Text(request.productName),
                           subtitle: Text(
                             requestStatusLabel(l10n, request.status),
