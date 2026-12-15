@@ -64,6 +64,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get takeProductPhoto => 'Take Product Photo';
+
+  @override
+  String get capturePhoto => 'Capture Photo';
+
+  @override
+  String get photoPreview => 'Product photo preview';
+
+  @override
+  String get retakePhoto => 'Retake Photo';
+
+  @override
+  String get confirmPhoto => 'Confirm Photo';
+
+  @override
+  String get retryCamera => 'Retry Camera';
+
+  @override
+  String get flashAuto => 'Flash automatic';
+
+  @override
+  String get flashOff => 'Flash off';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Camera access is unavailable. Allow camera access in your device settings, then try again.';
+
+  @override
+  String get cameraFailed =>
+      'Could not open the camera or process the photo. Please try again.';
+
+  @override
+  String get photoRequired => 'Take a product photo before saving.';
+
+  @override
+  String get photoUploadFailed =>
+      'Could not save the product photo. Please try again.';
+
+  @override
+  String get photoUnavailable => 'Product photo unavailable';
+
+  @override
+  String get productPhotoInstructions =>
+      'Take a current photo of the actual product you are listing.';
+
+  @override
+  String get cameraCaptured => 'Camera captured';
+
+  @override
+  String reportedCaptureTime(String dateTime) {
+    return 'Reported capture time: $dateTime';
+  }
+
+  @override
   String get edit => 'Edit';
 
   @override

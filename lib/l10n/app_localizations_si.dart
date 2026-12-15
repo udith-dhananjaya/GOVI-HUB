@@ -64,6 +64,60 @@ class AppLocalizationsSi extends AppLocalizations {
   String get cancel => 'අවලංගු කරන්න';
 
   @override
+  String get takeProductPhoto => 'නිෂ්පාදනයේ ඡායාරූපයක් ගන්න';
+
+  @override
+  String get capturePhoto => 'ඡායාරූපය ගන්න';
+
+  @override
+  String get photoPreview => 'නිෂ්පාදන ඡායාරූපයේ පෙරදසුන';
+
+  @override
+  String get retakePhoto => 'නැවත ඡායාරූපයක් ගන්න';
+
+  @override
+  String get confirmPhoto => 'ඡායාරූපය තහවුරු කරන්න';
+
+  @override
+  String get retryCamera => 'කැමරාව නැවත උත්සාහ කරන්න';
+
+  @override
+  String get flashAuto => 'ෆ්ලෑෂ් ස්වයංක්‍රීයයි';
+
+  @override
+  String get flashOff => 'ෆ්ලෑෂ් අක්‍රියයි';
+
+  @override
+  String get cameraPermissionDenied =>
+      'කැමරාවට ප්‍රවේශ විය නොහැක. උපාංග සැකසීම් තුළ කැමරාවට අවසර දී නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get cameraFailed =>
+      'කැමරාව විවෘත කිරීමට හෝ ඡායාරූපය සැකසීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get photoRequired => 'සුරැකීමට පෙර නිෂ්පාදනයේ ඡායාරූපයක් ගන්න.';
+
+  @override
+  String get photoUploadFailed =>
+      'නිෂ්පාදන ඡායාරූපය සුරැකීමට නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get photoUnavailable => 'නිෂ්පාදන ඡායාරූපය ලබා ගත නොහැක';
+
+  @override
+  String get productPhotoInstructions =>
+      'ඔබ ලැයිස්තුගත කරන සැබෑ නිෂ්පාදනයේ වත්මන් ඡායාරූපයක් ගන්න.';
+
+  @override
+  String get cameraCaptured => 'කැමරාවෙන් ගත් ඡායාරූපයකි';
+
+  @override
+  String reportedCaptureTime(String dateTime) {
+    return 'ඡායාරූපය ගත් බව සඳහන් වේලාව: $dateTime';
+  }
+
+  @override
   String get edit => 'සංස්කරණය කරන්න';
 
   @override

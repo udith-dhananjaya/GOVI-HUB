@@ -64,6 +64,60 @@ class AppLocalizationsTa extends AppLocalizations {
   String get cancel => 'ரத்துசெய்';
 
   @override
+  String get takeProductPhoto => 'பொருளைப் படம் எடுக்கவும்';
+
+  @override
+  String get capturePhoto => 'படம் எடுக்கவும்';
+
+  @override
+  String get photoPreview => 'பொருளின் பட முன்னோட்டம்';
+
+  @override
+  String get retakePhoto => 'மீண்டும் படம் எடுக்கவும்';
+
+  @override
+  String get confirmPhoto => 'படத்தை உறுதிப்படுத்தவும்';
+
+  @override
+  String get retryCamera => 'கேமராவை மீண்டும் முயற்சிக்கவும்';
+
+  @override
+  String get flashAuto => 'தானியங்கி ஃபிளாஷ்';
+
+  @override
+  String get flashOff => 'ஃபிளாஷ் அணைக்கப்பட்டுள்ளது';
+
+  @override
+  String get cameraPermissionDenied =>
+      'கேமராவை அணுக முடியவில்லை. சாதன அமைப்புகளில் கேமராவுக்கு அனுமதி அளித்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get cameraFailed =>
+      'கேமராவைத் திறக்கவோ படத்தைச் செயலாக்கவோ முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get photoRequired => 'சேமிக்கும் முன் பொருளைப் படம் எடுக்கவும்.';
+
+  @override
+  String get photoUploadFailed =>
+      'பொருளின் படத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get photoUnavailable => 'பொருளின் படம் கிடைக்கவில்லை';
+
+  @override
+  String get productPhotoInstructions =>
+      'நீங்கள் பட்டியலிடும் உண்மையான பொருளின் தற்போதைய படத்தை எடுக்கவும்.';
+
+  @override
+  String get cameraCaptured => 'கேமராவில் எடுக்கப்பட்ட படம்';
+
+  @override
+  String reportedCaptureTime(String dateTime) {
+    return 'படம் எடுத்ததாகக் குறிப்பிடப்பட்ட நேரம்: $dateTime';
+  }
+
+  @override
   String get edit => 'திருத்து';
 
   @override

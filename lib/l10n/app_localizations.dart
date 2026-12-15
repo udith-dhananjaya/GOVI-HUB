@@ -205,6 +205,102 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @takeProductPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take Product Photo'**
+  String get takeProductPhoto;
+
+  /// No description provided for @capturePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture Photo'**
+  String get capturePhoto;
+
+  /// No description provided for @photoPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photo preview'**
+  String get photoPreview;
+
+  /// No description provided for @retakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake Photo'**
+  String get retakePhoto;
+
+  /// No description provided for @confirmPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Photo'**
+  String get confirmPhoto;
+
+  /// No description provided for @retryCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Camera'**
+  String get retryCamera;
+
+  /// No description provided for @flashAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash automatic'**
+  String get flashAuto;
+
+  /// No description provided for @flashOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash off'**
+  String get flashOff;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is unavailable. Allow camera access in your device settings, then try again.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the camera or process the photo. Please try again.'**
+  String get cameraFailed;
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a product photo before saving.'**
+  String get photoRequired;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the product photo. Please try again.'**
+  String get photoUploadFailed;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Product photo unavailable'**
+  String get photoUnavailable;
+
+  /// No description provided for @productPhotoInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a current photo of the actual product you are listing.'**
+  String get productPhotoInstructions;
+
+  /// No description provided for @cameraCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera captured'**
+  String get cameraCaptured;
+
+  /// No description provided for @reportedCaptureTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported capture time: {dateTime}'**
+  String reportedCaptureTime(String dateTime);
+
   /// No description provided for @edit.
   ///
   /// In en, this message translates to:
