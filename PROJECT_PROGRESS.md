@@ -18,6 +18,7 @@
 - Product edits compare the full listing against the copy opened by the farmer. A stale form cannot overwrite newer listing changes, and retrying a saved edit succeeds without another write.
 - Request notifications open their request even if marking the notification as read fails. Concurrent read updates keep the first read timestamp.
 - Flutter analysis reported zero errors and warnings. All nine tests passed, including a regression test for concurrent listing changes. The notification change still needs a live-device test with a purchase request.
+- Fixed the farmer Edit route to open the selected listing with prefilled fields and localized Edit Product and Update Product labels. The regression tests cover a price-only save that preserves the listing ID and image, and a separate empty create form.
 
 ## Integrated verification
 
@@ -29,12 +30,22 @@
 
 ## Firebase configuration and pending verification
 
-- Email/Password is enabled in the Firebase project. A read-only Console configuration check showed that Phone is disabled and Sri Lanka is excluded by the current SMS policy.
-- Firebase has no SHA-1 or SHA-256 certificates registered for the Android app. Add the debug fingerprints and enable Phone to verify the flow with a configured fictional test number. Live SMS also needs Sri Lanka in the SMS policy and Blaze billing.
-- Review and authorize publication of the local rules before end-to-end Firestore tests. Fresh sign-in, OTP, stock contention, request transitions, and interrupted registration need authorized test accounts.
-- Cloud billing is disabled. Product image upload and real SMS are pending Blaze approval. No billing, Storage, or Auth settings were changed.
+- Firebase Phone sign-in is enabled with one configured test number. The Firebase Android app has the matching debug SHA-1 and SHA-256 certificates registered. The updated local Android configuration contains the client for `com.example.govihub`.
+- The clean debug APK matched both registered fingerprints, and Gradle generated Firebase resources for the updated Android client. The updated app built, installed, and launched on Android 16 over wireless debugging.
+- Sri Lanka was excluded by the most recently verified SMS policy. Live SMS still requires Sri Lanka in the SMS policy and Blaze billing. The manual OTP check used the configured Firebase test number.
+- Publication of the local Firestore rules still requires approval. Stock contention, interrupted registration, and notification access remain to be verified on the device.
+- Cloud billing is disabled. Product image upload and real SMS are pending Blaze approval. Local verification used read-only Firebase checks.
 - The owner authorized publication to udith-dhananjaya/GOVI-HUB. Git history combines the original GitHub README commit with the two local implementation commits.
+
+## Manual verification reported by the project owner on 15 December 2026
+
+- Farmer OTP authentication with the configured Firebase test number and farmer profile creation in Firestore.
+- Login persistence, logout, and customer registration and login.
+- Product creation and editing, plus customer product browsing and filtering.
+- Customer purchase request submission and the farmer request management and order workflow.
+
+The final Flutter run passed all 11 automated tests. Analysis reported zero errors or warnings and 51 SDK deprecation notices.
 
 ## Next development task
 
-Validate the complete farmer-to-customer workflow on the wireless device with authorized Firebase test accounts. Verify both sign-in paths, product creation, two competing requests, a fulfilled order, its customer review, and notification access.
+Verify how the app handles two competing purchase requests for the same stock, interrupted registration, and notification access. Review the rules before requesting approval to publish them.
