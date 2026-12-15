@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/product_photo.dart';
 import '../services/product_service.dart';
 import '../services/user_profile_service.dart';
 
@@ -12,39 +13,201 @@ String categoryLabel(AppLocalizations l10n, ProductCategory category) =>
       ProductCategory.other => l10n.otherCategory,
     };
 
-class ProductImage extends StatelessWidget {
-  const ProductImage({super.key, required this.url, this.height = 180});
+class ProductImage extends StatefulWidget {
+  const ProductImage({
+    super.key,
+    this.product,
+    this.preview,
+    this.height = 180,
+    this.cameraPlaceholder = false,
+    this.showCaptureInfo = false,
+  });
 
-  final String? url;
+  final Product? product;
+  final ProductPhoto? preview;
   final double height;
+  final bool cameraPlaceholder;
+  final bool showCaptureInfo;
+
+  @override
+  State<ProductImage> createState() => _ProductImageState();
+}
+
+class _ProductImageState extends State<ProductImage> {
+  static final _cache = <(String, String, String), Future<ProductPhoto>>{};
+  (String, String, String)? _key;
+  Future<ProductPhoto>? _photo;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(ProductImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _load();
+  }
+
+  void _load() {
+    final product = widget.product;
+    final version = product?.imageVersion;
+    if (widget.preview != null ||
+        product == null ||
+        version == null ||
+        product.archived) {
+      _key = null;
+      _photo = null;
+      return;
+    }
+    final service = ProductService.instance;
+    final key = (service.currentUid, product.id, version);
+    if (key == _key) return;
+    _key = key;
+    // Move hits to the end and bound the number of retained compressed photos.
+    final cached = _cache.remove(key);
+    final future = cached ?? service.loadPhoto(product);
+    _cache[key] = future;
+    if (_cache.length > 48) _cache.remove(_cache.keys.first);
+    if (cached == null) {
+      future.then<void>(
+        (_) {},
+        onError: (Object _, StackTrace _) {
+          if (identical(_cache[key], future)) _cache.remove(key);
+        },
+      );
+    }
+    _photo = future;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: const Color(0xFFE7F3E8),
-      child: Center(
-        child: Icon(
-          Icons.eco,
-          size: height / 2,
-          color: const Color(0xFF247A3D),
-        ),
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        height: height,
-        width: double.infinity,
-        child: url == null
-            ? placeholder
-            : Image.network(
-                url!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => placeholder,
-              ),
+    if (widget.preview case final photo?) return _render(photo: photo);
+    final photo = _photo;
+    if (photo == null) return _render();
+    return FutureBuilder<ProductPhoto>(
+      key: ValueKey(_key),
+      future: photo,
+      builder: (_, snapshot) => _render(
+        photo: snapshot.data,
+        loading: snapshot.connectionState == ConnectionState.waiting,
+        failed: snapshot.hasError,
       ),
     );
   }
+
+  Widget _render({
+    ProductPhoto? photo,
+    bool loading = false,
+    bool failed = false,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    final height = widget.height;
+    final placeholder = Center(
+      child: Icon(
+        failed
+            ? Icons.broken_image_outlined
+            : widget.cameraPlaceholder
+            ? Icons.camera_alt_outlined
+            : Icons.eco,
+        size: height * .42,
+        color: const Color(0xFF247A3D),
+        semanticLabel: failed ? l10n.photoUnavailable : null,
+      ),
+    );
+    final url = widget.product?.archived == true
+        ? null
+        : widget.product?.imageUrl;
+    final surface = ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: ColoredBox(
+        color: const Color(0xFFE7F3E8),
+        child: SizedBox(
+          height: height,
+          width: double.infinity,
+          child: photo != null
+              ? Image.memory(
+                  photo.bytes,
+                  fit: BoxFit.cover,
+                  semanticLabel: l10n.photoPreview,
+                  errorBuilder: (_, _, _) => placeholder,
+                )
+              : loading
+              ? const Center(
+                  child: SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : url != null && !failed
+              ? Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => placeholder,
+                )
+              : placeholder,
+        ),
+      ),
+    );
+    if (photo == null || !widget.showCaptureInfo) return surface;
+    final time = photo.capturedAt.toLocal();
+    final dates = MaterialLocalizations.of(context);
+    final formattedTime = dates.formatTimeOfDay(
+      TimeOfDay.fromDateTime(time),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        surface,
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Icon(Icons.camera_alt_outlined, size: 16),
+            Text(l10n.cameraCaptured),
+            Text(
+              l10n.reportedCaptureTime(
+                '${dates.formatCompactDate(time)} $formattedTime',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class LinkedProductImage extends StatefulWidget {
+  const LinkedProductImage({
+    super.key,
+    required this.productId,
+    required this.height,
+    this.showCaptureInfo = false,
+  });
+
+  final String productId;
+  final double height;
+  final bool showCaptureInfo;
+
+  @override
+  State<LinkedProductImage> createState() => _LinkedProductImageState();
+}
+
+class _LinkedProductImageState extends State<LinkedProductImage> {
+  late final _product = ProductService.instance.watchProduct(widget.productId);
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Product?>(
+    stream: _product,
+    builder: (_, snapshot) => ProductImage(
+      product: snapshot.data,
+      height: widget.height,
+      showCaptureInfo: widget.showCaptureInfo,
+    ),
+  );
 }
 
 class ProductFarmerName extends StatefulWidget {

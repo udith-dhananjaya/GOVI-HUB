@@ -5,6 +5,7 @@ import 'package:govihub/routes/app_routes.dart';
 import 'package:govihub/screen/add_product.dart';
 import 'package:govihub/screen/customer_product_details.dart';
 import 'package:govihub/screen/product_widgets.dart';
+import 'package:govihub/services/product_photo.dart';
 import 'package:govihub/services/product_service.dart';
 
 const _listing = Product(
@@ -34,7 +35,12 @@ class _ListingService implements ProductService {
       Stream.value(id == _listing.id ? _listing : null);
 
   @override
-  Future<void> save(Product product, {required Product? original}) async {
+  Future<void> save(
+    Product product, {
+    required Product? original,
+    ProductPhoto? photo,
+  }) async {
+    expect(photo, isNull);
     saved = product;
     this.original = original;
   }
@@ -100,7 +106,10 @@ void main() {
       of: form,
       matching: find.byType(ProductImage),
     );
-    expect(tester.widget<ProductImage>(preview).url, _listing.imageUrl);
+    expect(
+      tester.widget<ProductImage>(preview).product?.imageUrl,
+      _listing.imageUrl,
+    );
 
     await tester.enterText(fields.at(1), '150.75');
     final update = find.widgetWithText(FilledButton, 'Update Product');
@@ -117,11 +126,12 @@ void main() {
     expect(find.byType(CustomerProductDetailsScreen), findsOneWidget);
   });
 
-  testWidgets('Opening Add New Product without a listing keeps fields empty', (
+  testWidgets('New listings start blank and require a captured photo', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final service = _ListingService();
     await tester.pumpWidget(
       app(
         Builder(
@@ -133,7 +143,7 @@ void main() {
             ),
           ),
         ),
-        _ListingService(),
+        service,
       ),
     );
     await tester.tap(find.text('Open new listing'));
@@ -143,5 +153,28 @@ void main() {
     expect(find.text('Update Product'), findsNothing);
     final fields = tester.widgetList<TextFormField>(find.byType(TextFormField));
     expect(fields.map((field) => field.controller!.text), ['', '', '', '', '']);
+
+    for (final (index, value) in [
+      'Mangoes',
+      '125',
+      '2',
+      'Matara',
+      'Fresh',
+    ].indexed) {
+      await tester.enterText(find.byType(TextFormField).at(index), value);
+    }
+    final district = find.byType(DropdownButtonFormField<String>);
+    await tester.ensureVisible(district);
+    await tester.tap(district);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ampara').last);
+    await tester.pumpAndSettle();
+
+    final save = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('Take a product photo before saving.'), findsOneWidget);
+    expect(service.saved, isNull);
   });
 }

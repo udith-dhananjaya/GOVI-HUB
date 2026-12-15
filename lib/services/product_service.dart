@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'product_photo.dart';
+
 enum ProductCategory { vegetables, fruits, grains, other }
 
 enum ProductUnit { kg, gram, litre, piece }
@@ -49,6 +51,7 @@ class Product {
     required this.available,
     this.archived = false,
     this.imageUrl,
+    this.imageVersion,
   });
 
   final String id;
@@ -64,6 +67,7 @@ class Product {
   final bool available;
   final bool archived;
   final String? imageUrl;
+  final String? imageVersion;
 
   bool get inStock => available && !archived && quantityMilli > 0;
   String get quantityText => '${decimalText(quantityMilli, 3)} ${unit.name}';
@@ -90,6 +94,7 @@ class Product {
       available: data['available'] as bool,
       archived: data['archived'] as bool? ?? false,
       imageUrl: data['imageUrl'] as String?,
+      imageVersion: data['imageVersion'] as String?,
     );
   }
 
@@ -106,6 +111,7 @@ class Product {
     'available': available,
     'archived': archived,
     if (imageUrl != null) 'imageUrl': imageUrl,
+    if (imageVersion != null) 'imageVersion': imageVersion,
   };
 }
 
@@ -145,6 +151,21 @@ class ProductService {
   String get currentUid => _auth.currentUser!.uid;
   String newId() => _products.doc().id;
 
+  DocumentReference<Map<String, dynamic>> _image(String productId) =>
+      _firestore.collection('productImages').doc(productId);
+
+  Future<ProductPhoto> loadPhoto(Product product) async {
+    final data = (await _image(product.id).get()).data();
+    if (data == null || data['imageVersion'] != product.imageVersion) {
+      throw StateError('Product photo changed');
+    }
+    final bytes = (data['imageData'] as Blob).bytes;
+    if (!isValidProductPhoto(bytes)) {
+      throw const FormatException('Invalid photo');
+    }
+    return ProductPhoto(bytes, (data['capturedAt'] as Timestamp).toDate());
+  }
+
   Stream<List<Product>> watchOwn() =>
       _watch(_products.where('ownerUid', isEqualTo: currentUid));
 
@@ -171,12 +192,38 @@ class ProductService {
         (snapshot) => snapshot.exists ? Product.fromDocument(snapshot) : null,
       );
 
-  Future<void> save(Product product, {required Product? original}) {
+  Future<void> save(
+    Product product, {
+    required Product? original,
+    ProductPhoto? photo,
+  }) {
     if (currentUid != product.ownerUid) {
       throw StateError('Product owner changed');
     }
     final document = _products.doc(product.id);
     final uid = product.ownerUid;
+    if (photo == null
+        ? original == null || product.imageVersion != original.imageVersion
+        : !isValidProductPhoto(photo.bytes) ||
+              product.imageVersion == null ||
+              product.imageVersion == original?.imageVersion ||
+              product.imageUrl != null) {
+      throw const FormatException('Invalid product photo');
+    }
+    final imageFields = photo == null
+        ? null
+        : {
+            'productId': product.id,
+            'ownerUid': uid,
+            'imageVersion': product.imageVersion,
+            'imageData': Blob(photo.bytes),
+            'contentType': 'image/jpeg',
+            'imageSize': photo.bytes.length,
+            'captureSource': 'camera',
+            'capturedAt': Timestamp.fromDate(photo.capturedAt),
+            'uploadedAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          };
     final publicProfile = _firestore.collection('farmerProfiles').doc(uid);
     final profile = _firestore.collection('users').doc(uid);
     return _firestore.runTransaction((transaction) async {
@@ -203,6 +250,7 @@ class ProductService {
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
         });
+        transaction.set(_image(product.id), imageFields!);
         return;
       }
       if (!snapshot.exists) throw StateError('Product no longer exists');
@@ -216,8 +264,13 @@ class ProductService {
       }
       transaction.update(document, {
         ...product.toFields(),
+        if (photo != null && stored.imageUrl != null)
+          'imageUrl': FieldValue.delete(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      if (imageFields != null) {
+        transaction.set(_image(product.id), imageFields);
+      }
     });
   }
 
@@ -225,10 +278,22 @@ class ProductService {
     if (currentUid != product.ownerUid) {
       throw StateError('Product owner changed');
     }
-    return _products.doc(product.id).update({
-      'archived': true,
-      'available': false,
-      'updatedAt': FieldValue.serverTimestamp(),
+    final document = _products.doc(product.id);
+    return _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(document);
+      if (!snapshot.exists) throw StateError('Product no longer exists');
+      final stored = Product.fromDocument(snapshot);
+      if (stored.ownerUid != currentUid) {
+        throw StateError('Product owner changed');
+      }
+      if (stored.archived) return;
+      transaction.update(document, {
+        'archived': true,
+        'available': false,
+        if (stored.imageVersion != null) 'imageVersion': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (stored.imageVersion != null) transaction.delete(_image(product.id));
     });
   }
 }

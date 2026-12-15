@@ -93,7 +93,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
         'ownerUid', 'name', 'category', 'unit', 'quantityMilli', 'priceCents',
         'district', 'location', 'description', 'available', 'archived',
-        'imageUrl', 'stockRequestId', 'createdAt', 'updatedAt'
+        'imageUrl', 'imageVersion', 'stockRequestId', 'createdAt', 'updatedAt'
       ])
         && textWithin(data.name, 1, 120)
         && data.category in ['vegetables', 'fruits', 'grains', 'other']
@@ -103,6 +103,8 @@ service cloud.firestore {
         && textWithin(data.location, 1, 120)
         && textWithin(data.description, 1, 1000)
         && optionalText(data, 'imageUrl', 2048)
+        && (!('imageVersion' in data)
+          || (textWithin(data.imageVersion, 20, 20) && !('imageUrl' in data)))
         && data.available is bool && data.archived is bool
         && (!data.archived || !data.available)
         && data.updatedAt == request.time;
@@ -114,6 +116,70 @@ service cloud.firestore {
 
     function productPath(id) {
       return /databases/$(database)/documents/products/$(id);
+    }
+
+    function productImagePath(id) {
+      return /databases/$(database)/documents/productImages/$(id);
+    }
+
+    function linksNewImage(id, product) {
+      let photo = getAfter(productImagePath(id)).data;
+      return !product.archived
+        && photo.ownerUid == product.ownerUid
+        && photo.imageVersion == product.imageVersion
+        && photo.updatedAt == request.time;
+    }
+
+    function validImageChange(id, before, after) {
+      let changed = after.diff(before).affectedKeys();
+      return (!changed.hasAny(['imageUrl'])
+          || ('imageVersion' in after && !('imageUrl' in after)))
+        && (after.archived
+          ? !('imageVersion' in after)
+            && (!('imageVersion' in before) || !existsAfter(productImagePath(id)))
+          : (!changed.hasAny(['imageVersion']) || linksNewImage(id, after)));
+    }
+
+    function validImage(id, data) {
+      let product = getAfter(productPath(id)).data;
+      return data.keys().hasOnly([
+          'productId', 'ownerUid', 'imageVersion', 'imageData', 'contentType',
+          'imageSize', 'captureSource', 'capturedAt', 'uploadedAt', 'updatedAt'
+        ])
+        && data.productId == id
+        && owns(data.ownerUid)
+        && product.ownerUid == data.ownerUid
+        && !product.archived
+        && product.imageVersion == data.imageVersion
+        && product.updatedAt == request.time
+        && data.contentType == 'image/jpeg'
+        && data.imageData is bytes
+        && data.imageSize is int
+        && data.imageSize == data.imageData.size()
+        && data.imageSize >= 4 && data.imageSize <= 153600
+        && data.captureSource == 'camera'
+        && data.capturedAt is timestamp
+        && data.uploadedAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function visibleImage(id, data) {
+      let product = get(productPath(id)).data;
+      return product.ownerUid == data.ownerUid
+        && product.imageVersion == data.imageVersion
+        && (!product.archived || owns(product.ownerUid));
+    }
+
+    match /productImages/{id} {
+      allow get: if hasProfile() && visibleImage(id, resource.data);
+      allow create: if roleIs('farmer') && validImage(id, request.resource.data);
+      allow update: if roleIs('farmer') && owns(resource.data.ownerUid)
+        && request.resource.data.imageVersion != resource.data.imageVersion
+        && validImage(id, request.resource.data);
+      allow delete: if roleIs('farmer') && owns(resource.data.ownerUid)
+        && getAfter(productPath(id)).data.ownerUid == request.auth.uid
+        && getAfter(productPath(id)).data.archived
+        && !('imageVersion' in getAfter(productPath(id)).data);
     }
 
     function isAcceptingStock(productId) {
@@ -135,12 +201,14 @@ service cloud.firestore {
         && validProduct(request.resource.data)
         && request.resource.data.createdAt == request.time
         && !request.resource.data.archived
+        && linksNewImage(id, request.resource.data)
         && !('stockRequestId' in request.resource.data);
       allow update: if roleIs('farmer') && owns(resource.data.ownerUid)
         && !resource.data.archived
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.createdAt == resource.data.createdAt
         && validProduct(request.resource.data)
+        && validImageChange(id, resource.data, request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['stockRequestId'])
             || isAcceptingStock(id));
     }

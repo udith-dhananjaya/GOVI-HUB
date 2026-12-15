@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/product_photo.dart';
 import '../services/product_service.dart';
+import 'product_camera.dart';
 import 'product_widgets.dart';
 
 class AddProductScreen extends StatefulWidget {
@@ -36,6 +38,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
   String? _district;
   bool _available = true;
   bool _busy = false;
+  ProductPhoto? _photo;
+  String? _photoVersion;
   static const _green = Color(0xFF247A3D);
 
   @override
@@ -72,6 +76,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (_busy || !_form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context)!;
     final original = widget.product;
+    if (original == null && _photo == null) {
+      _showError(l10n.photoRequired);
+      return;
+    }
     setState(() => _busy = true);
     try {
       await _service.save(
@@ -87,23 +95,41 @@ class _AddProductScreenState extends State<AddProductScreen> {
           location: _editedText(_location, original?.location),
           description: _editedText(_description, original?.description),
           available: _available,
-          imageUrl: original?.imageUrl,
+          imageUrl: _photo == null ? original?.imageUrl : null,
+          imageVersion: _photoVersion ?? original?.imageVersion,
         ),
         original: original,
+        photo: _photo,
       );
       if (mounted) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is StateError ? l10n.quantityChanged : l10n.authFailed,
-          ),
-        ),
+      _showError(
+        error is StateError
+            ? l10n.quantityChanged
+            : _photo != null
+            ? l10n.photoUploadFailed
+            : l10n.authFailed,
       );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _showError(String message) =>
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+
+  Future<void> _takePhoto() async {
+    final photo = await Navigator.push<ProductPhoto>(
+      context,
+      MaterialPageRoute(builder: (_) => const ProductCameraScreen()),
+    );
+    if (!mounted || photo == null) return;
+    setState(() {
+      _photo = photo;
+      _photoVersion = _service.newId();
+    });
   }
 
   String _editedText(TextEditingController controller, String? original) =>
@@ -178,7 +204,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
             child: ListView(
               padding: const EdgeInsets.all(18),
               children: [
-                ProductImage(url: widget.product?.imageUrl, height: 110),
+                ProductImage(
+                  product: widget.product,
+                  preview: _photo,
+                  cameraPlaceholder: true,
+                  showCaptureInfo: true,
+                  height: 150,
+                ),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _takePhoto,
+                  icon: const Icon(Icons.camera_alt_outlined),
+                  label: Text(
+                    _photo != null ||
+                            widget.product?.imageVersion != null ||
+                            widget.product?.imageUrl != null
+                        ? l10n.retakePhoto
+                        : l10n.takeProductPhoto,
+                  ),
+                ),
+                Text(l10n.productPhotoInstructions),
                 _textField(_name, l10n.productName, Icons.eco_outlined),
                 DropdownButtonFormField<ProductCategory>(
                   initialValue: _category,

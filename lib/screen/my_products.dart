@@ -42,54 +42,58 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
           if (products == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          return ListView(
+          return ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-            children: [
-              Card(
-                color: green,
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.inventory_2_outlined,
-                    color: Colors.white,
-                  ),
-                  title: Text(
-                    l10n.totalProducts,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  trailing: Text(
-                    '${products.length}',
-                    style: const TextStyle(color: Colors.white, fontSize: 24),
-                  ),
-                ),
-              ),
-              if (products.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(l10n.noProducts),
-                ),
-              for (final product in products)
-                Card(
+            itemCount: 1 + (products.isEmpty ? 1 : products.length),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Card(
+                  color: green,
                   child: ListTile(
-                    leading: SizedBox(
-                      width: 52,
-                      child: ProductImage(url: product.imageUrl, height: 52),
+                    leading: const Icon(
+                      Icons.inventory_2_outlined,
+                      color: Colors.white,
                     ),
                     title: Text(
-                      product.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      l10n.totalProducts,
+                      style: const TextStyle(color: Colors.white),
                     ),
-                    subtitle: Text(
-                      '${product.priceText}\n${product.quantityText} · ${product.inStock ? l10n.available : l10n.unavailable}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.farmerProductDetails,
-                      arguments: product.id,
+                    trailing: Text(
+                      '${products.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 24),
                     ),
                   ),
+                );
+              }
+              if (products.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(l10n.noProducts),
+                );
+              }
+              final product = products[index - 1];
+              return Card(
+                child: ListTile(
+                  leading: SizedBox(
+                    width: 52,
+                    child: ProductImage(product: product, height: 52),
+                  ),
+                  title: Text(
+                    product.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    '${product.priceText}\n${product.quantityText} · ${product.inStock ? l10n.available : l10n.unavailable}',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.farmerProductDetails,
+                    arguments: product.id,
+                  ),
                 ),
-            ],
+              );
+            },
           );
         },
       ),

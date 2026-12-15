@@ -174,10 +174,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                         child: ListTile(
                           leading: SizedBox(
                             width: 52,
-                            child: ProductImage(
-                              url: product.imageUrl,
-                              height: 52,
-                            ),
+                            child: ProductImage(product: product, height: 52),
                           ),
                           title: Text(product.name),
                           subtitle: Text(

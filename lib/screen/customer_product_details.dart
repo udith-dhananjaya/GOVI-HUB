@@ -90,7 +90,11 @@ class _CustomerProductDetailsScreenState
           return ListView(
             padding: const EdgeInsets.all(18),
             children: [
-              ProductImage(url: product.imageUrl, height: 210),
+              ProductImage(
+                product: product,
+                height: 210,
+                showCaptureInfo: true,
+              ),
               const SizedBox(height: 16),
               Text(
                 product.name,

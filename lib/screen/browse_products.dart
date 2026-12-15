@@ -195,85 +195,101 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
         stream: _products,
         builder: (context, snapshot) {
           final results = _matchingProducts(snapshot.data ?? const []);
+          final filters = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _search,
+                decoration: InputDecoration(
+                  labelText: l10n.searchProducts,
+                  prefixIcon: const Icon(Icons.search),
+                ),
+                onChanged: (_) => _changed(),
+                validator: (value) =>
+                    widget.matching && (value?.trim().isEmpty ?? true)
+                    ? l10n.fillAllFields
+                    : null,
+              ),
+              if (widget.matching) ...[
+                _filterFields(l10n),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () {
+                    if (_filters.currentState!.validate()) {
+                      setState(() => _applied = true);
+                    }
+                  },
+                  child: Text(l10n.matchProducts),
+                ),
+              ] else
+                ExpansionTile(
+                  title: Text(l10n.category),
+                  tilePadding: EdgeInsets.zero,
+                  maintainState: true,
+                  children: [_filterFields(l10n)],
+                ),
+              const SizedBox(height: 16),
+              if (snapshot.hasError)
+                Text(l10n.productLoadFailed)
+              else if (!snapshot.hasData)
+                const Center(child: CircularProgressIndicator())
+              else if (results.isEmpty && (!widget.matching || _applied))
+                Text(l10n.noProducts),
+            ],
+          );
           return Form(
             key: _filters,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                TextFormField(
-                  controller: _search,
-                  decoration: InputDecoration(
-                    labelText: l10n.searchProducts,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                  onChanged: (_) => _changed(),
-                  validator: (value) =>
-                      widget.matching && (value?.trim().isEmpty ?? true)
-                      ? l10n.fillAllFields
-                      : null,
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  sliver: SliverToBoxAdapter(child: filters),
                 ),
-                if (widget.matching) ...[
-                  _filterFields(l10n),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () {
-                      if (_filters.currentState!.validate()) {
-                        setState(() => _applied = true);
-                      }
-                    },
-                    child: Text(l10n.matchProducts),
-                  ),
-                ] else
-                  ExpansionTile(
-                    title: Text(l10n.category),
-                    tilePadding: EdgeInsets.zero,
-                    maintainState: true,
-                    children: [_filterFields(l10n)],
-                  ),
-                const SizedBox(height: 16),
-                if (snapshot.hasError)
-                  Text(l10n.productLoadFailed)
-                else if (!snapshot.hasData)
-                  const Center(child: CircularProgressIndicator())
-                else if (results.isEmpty && (!widget.matching || _applied))
-                  Text(l10n.noProducts),
-                for (final product in results)
-                  Card(
-                    child: ListTile(
-                      leading: SizedBox(
-                        width: 52,
-                        child: ProductImage(url: product.imageUrl, height: 52),
-                      ),
-                      title: Text(
-                        product.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            [
-                              '${categoryLabel(l10n, product.category)} · ${product.district}',
-                              '${product.priceText} · ${product.quantityText}',
-                              if (widget.matching)
-                                '${l10n.estimatedTotal} Rs. ${decimalText(estimateTotal(product.priceCents, _quantityMilli(_quantity.text)!), 2)}',
-                            ].join('\n'),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  sliver: SliverList.builder(
+                    itemCount: results.length,
+                    itemBuilder: (context, index) {
+                      final product = results[index];
+                      return Card(
+                        child: ListTile(
+                          leading: SizedBox(
+                            width: 52,
+                            child: ProductImage(product: product, height: 52),
                           ),
-                          if (widget.matching)
-                            ProductFarmerName(
-                              key: ValueKey(product.ownerUid),
-                              farmerUid: product.ownerUid,
-                            ),
-                        ],
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.customerProductDetails,
-                        arguments: product.id,
-                      ),
-                    ),
+                          title: Text(
+                            product.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                [
+                                  '${categoryLabel(l10n, product.category)} · ${product.district}',
+                                  '${product.priceText} · ${product.quantityText}',
+                                  if (widget.matching)
+                                    '${l10n.estimatedTotal} Rs. ${decimalText(estimateTotal(product.priceCents, _quantityMilli(_quantity.text)!), 2)}',
+                                ].join('\n'),
+                              ),
+                              if (widget.matching)
+                                ProductFarmerName(
+                                  key: ValueKey(product.ownerUid),
+                                  farmerUid: product.ownerUid,
+                                ),
+                            ],
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.customerProductDetails,
+                            arguments: product.id,
+                          ),
+                        ),
+                      );
+                    },
                   ),
+                ),
               ],
             ),
           );
