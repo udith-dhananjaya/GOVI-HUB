@@ -133,3 +133,23 @@ test('photo writes require a farmer, a matching product and a bounded Blob', asy
   await commit('farmer', [archive, deletePhoto]);
   await read('customer', 'mangoes', 403);
 });
+
+test('official market prices allow profiled readers and deny client writes', async () => {
+  const path = 'marketPrices/latest';
+  await commit('owner', [
+    write('users/price-farmer', { role: 'farmer' }),
+    write('users/price-customer', { role: 'customer' }),
+    write(path, { schema: 1 }),
+  ]);
+  for (const [uid, status] of [['price-farmer', 200], ['price-customer', 200],
+    ['unprofiled', 403], [null, 403]]) {
+    const response = await fetch(`${root}/${path}`, { headers: headers(uid) });
+    assert.equal(response.status, status, await response.text());
+  }
+  for (const uid of ['price-farmer', 'price-customer']) {
+    await commit(uid, [write(path, { schema: 2 })], false);
+    await commit(uid, [{ delete: `${database}/documents/${path}` }], false);
+    const response = await fetch(`${root}/marketPrices`, { headers: headers(uid) });
+    assert.equal(response.status, 403, await response.text());
+  }
+});

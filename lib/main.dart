@@ -2,8 +2,7 @@ import 'services/product_service.dart';
 import 'services/purchase_request_service.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:govihub/l10n/app_localizations.dart';
 
 import 'routes/app_routes.dart';
@@ -182,12 +181,7 @@ class _GoviHubAppState extends State<GoviHubApp> {
 
       supportedLocales: const [Locale('en'), Locale('si'), Locale('ta')],
 
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
 
       initialRoute: AppRoutes.splash,
 

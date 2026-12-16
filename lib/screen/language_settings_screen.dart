@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
@@ -50,75 +50,76 @@ class LanguageSettingsScreen extends StatelessWidget {
         elevation: 0,
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: RadioGroup<Locale>(
+        groupValue: activeLocale,
+        onChanged: (value) {
+          if (value != null) onLanguageChanged(value);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(20),
 
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
 
-          children: [
-            // TITLE
-            Text(
-              l10n.chooseYourLanguage,
+            children: [
+              // TITLE
+              Text(
+                l10n.chooseYourLanguage,
 
-              style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              l10n.languageDescription,
-              style: const TextStyle(fontSize: 15, color: Colors.black54),
-            ),
-
-            const SizedBox(height: 25),
-
-            // LANGUAGE OPTIONS
-            ...languages.map((language) {
-              final locale = language['locale'] as Locale;
-
-              return Card(
-                elevation: 2,
-
-                margin: const EdgeInsets.only(bottom: 15),
-
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15),
+                style: const TextStyle(
+                  fontSize: 23,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
 
-                child: RadioListTile<Locale>(
-                  value: locale,
+              const SizedBox(height: 8),
 
-                  groupValue: activeLocale,
+              Text(
+                l10n.languageDescription,
+                style: const TextStyle(fontSize: 15, color: Colors.black54),
+              ),
 
-                  activeColor: Colors.green,
+              const SizedBox(height: 25),
 
-                  onChanged: (value) {
-                    if (value != null) {
-                      onLanguageChanged(value);
-                    }
-                  },
+              // LANGUAGE OPTIONS
+              ...languages.map((language) {
+                final locale = language['locale'] as Locale;
 
-                  title: Text(
-                    language['nativeName'] as String,
+                return Card(
+                  elevation: 2,
 
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                  margin: const EdgeInsets.only(bottom: 15),
+
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+
+                  child: RadioListTile<Locale>(
+                    value: locale,
+
+                    activeColor: Colors.green,
+
+                    title: Text(
+                      language['nativeName'] as String,
+
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+
+                    subtitle: Text(language['name'] as String),
+
+                    secondary: Text(
+                      language['flag'] as String,
+
+                      style: const TextStyle(fontSize: 27),
                     ),
                   ),
-
-                  subtitle: Text(language['name'] as String),
-
-                  secondary: Text(
-                    language['flag'] as String,
-
-                    style: const TextStyle(fontSize: 27),
-                  ),
-                ),
-              );
-            }),
-          ],
+                );
+              }),
+            ],
+          ),
         ),
       ),
     );

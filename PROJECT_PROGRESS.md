@@ -61,3 +61,23 @@ The final Flutter run passed all 11 automated tests. Analysis reported zero erro
 ## Next development task
 
 Verify how the app handles two competing purchase requests for the same stock, interrupted registration, and notification access. Review the rules before requesting approval to publish them.
+
+## Daily market price information
+
+- Researched the HARTI daily bulletin archive and CBSL daily price reports. Confirmed dated report listings and wholesale and retail table structure in the CBSL sample. The direct CBSL PDF download was denied with HTTP 403. A documented daily API, spreadsheet feed, and reuse permission remain unconfirmed.
+- Added a shared English, Sinhala and Tamil commodity catalog, a Firestore-backed farmer dashboard summary, a searchable and filterable market price screen, a seven-day history chart with gaps, and a read-only reference in Add and Edit Product. References require an exact compatible unit and preserve the farmer's entered price.
+- Prepared a locally validated CSV importer, a read-only Firestore rule for app clients, and a GitHub Actions workflow with a publication gate and keyless authentication configuration. Live writes, source redistribution, and rule deployment remain separate approval steps.
+- Five portable-Python importer tests passed. The workflow YAML and publication gate parsed successfully. The extended Firestore test file passed Node syntax validation. Its emulator permission assertions were not run on this PC.
+- Flutter dependency resolution, localization generation and Dart formatting succeeded. All 18 Flutter tests passed. Flutter analysis reported zero errors and warnings, with 54 SDK deprecation notices.
+- The arm64 debug APK built, installed over Wireless Debugging on the connected physical Android phone, and launched successfully. The device check used the existing Firebase configuration with live market-price writes disabled. Manual navigation on the phone is pending.
+- See `MARKET_PRICE_GUIDE.md` for source links, the import format, Spark architecture, GitHub setup and viva guidance.
+
+## Historical market demo and Flutter cleanup
+
+- The Daily Market Prices screens read the January 5 and 6, 2026 Dambulla snapshot from `GoviHub_demo.json` in debug builds. The dashboard, list, detail and product reference label those prices as Demo Data. Normal and release builds use the existing Firestore path.
+- The farmer dashboard uses the existing session's Firestore profile name, adds a farmer-facing welcome, and places compact market cards above Quick Actions.
+- The baseline Flutter analyzer reported 54 informational deprecations, zero warnings and zero errors. The final analyzer reported **No issues found** after migration to standalone Material UI and its generated localization delegates, `RadioGroup`, `activeThumbColor` and `withValues`. The existing dropdowns already use `initialValue`.
+- All 22 Flutter tests passed with the original demo file. Tests verified the four exact wholesale prices and changes, both reported dates, wholesale and retail filtering, searches in three languages, the history chart, and manual selling-price edits. They also cover malformed input and the existing authentication, product-edit and camera workflows.
+- The main feature files are `lib/services/market_price_service.dart`, `lib/screen/market_prices_screen.dart`, `lib/screen/farmer_dashboard.dart`, and `lib/main.dart`. Localization changes are in the three ARBs and Flutter-generated Dart files. The SDK cleanup replaced the legacy Material import in 45 handwritten Dart files across `lib` and `test`. Dependency changes are in `pubspec.yaml` and `pubspec.lock`. Demo coverage is in `test/market_prices_test.dart` and setup is in `MARKET_PRICE_GUIDE.md`.
+- The debug APK built with the original demo definition and launched on the Redmi 14C over Wireless Debugging. Android's accessibility tree confirmed the Demo Data badge, Dambulla market, the historical reporting date, the LKR 425.00 wholesale tomato price and the View All Prices control. Android blocked automated taps. The interactive checks passed in widget tests and are available for a manual handset pass.
+- The repository ignores the local historical demo file. The checked-in workflow keeps the publish job disabled even if GitHub variables are present.

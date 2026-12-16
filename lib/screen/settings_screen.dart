@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'language_settings_screen.dart';
@@ -111,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   value: notificationsEnabled,
 
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
 
                   onChanged: (value) {
                     setState(() {
@@ -130,7 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   value: darkModeEnabled,
 
-                  activeColor: Colors.green,
+                  activeThumbColor: Colors.green,
 
                   onChanged: (value) {
                     setState(() {
