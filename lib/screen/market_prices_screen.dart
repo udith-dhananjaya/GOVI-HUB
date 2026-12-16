@@ -562,3 +562,88 @@ class _PriceChart extends StatelessWidget {
     );
   }
 }
+
+class ProductMarketReference extends StatefulWidget {
+  const ProductMarketReference({
+    super.key,
+    required this.name,
+    required this.unit,
+    required this.district,
+  });
+
+  final TextEditingController name;
+  final ProductUnit unit;
+  final String? district;
+
+  @override
+  State<ProductMarketReference> createState() => _ProductMarketReferenceState();
+}
+
+class _ProductMarketReferenceState extends State<ProductMarketReference> {
+  Future<MarketPrices>? _prices;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ValueListenableBuilder(
+      valueListenable: widget.name,
+      builder: (context, value, _) {
+        if (value.text.trim().isEmpty) return const SizedBox.shrink();
+        return FutureBuilder(
+          future: MarketCatalog.loaded,
+          builder: (context, catalog) {
+            final product = catalog.data?.match(value.text);
+            if (product == null) return const SizedBox.shrink();
+            return FutureBuilder(
+              future: _prices ??= MarketPriceService.instance.load(),
+              builder: (context, snapshot) {
+                final dataset = snapshot.data;
+                final series = dataset == null
+                    ? null
+                    : referencePrice(
+                        dataset.series,
+                        product,
+                        widget.unit,
+                        widget.district,
+                      );
+                return Card(
+                  child: ListTile(
+                    title: Text(l10n.marketReferencePrice),
+                    subtitle: series == null
+                        ? Text(
+                            snapshot.connectionState == ConnectionState.waiting
+                                ? l10n.marketLoading
+                                : l10n.marketUnavailable,
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _price(context, series.current, series.unit),
+                              ),
+                              Text(
+                                '${series.market} · ${_kind(l10n, series.kind)}',
+                              ),
+                              Text(
+                                '${l10n.marketReported} ${_date(context, series.current.date)}',
+                              ),
+                              Text('${l10n.marketSource} · ${series.source}'),
+                              _MarketNotice(
+                                prices: dataset!,
+                                observation: series.current,
+                              ),
+                            ],
+                          ),
+                    onTap: series == null
+                        ? null
+                        : () => _openSeries(context, series, dataset!),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}

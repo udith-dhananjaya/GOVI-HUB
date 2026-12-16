@@ -1,6 +1,6 @@
 import '../routes/app_routes.dart';
-import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import 'market_prices_screen.dart';
 import 'request_widgets.dart';
 import 'product_widgets.dart';
 
@@ -9,14 +9,15 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 class FarmerDashboard extends StatefulWidget {
-  const FarmerDashboard({super.key});
+  const FarmerDashboard({super.key, this.farmerName});
+
+  final String? farmerName;
 
   @override
   State<FarmerDashboard> createState() => _FarmerDashboardState();
 }
 
 class _FarmerDashboardState extends State<FarmerDashboard> {
-  late final _products = ProductService.instance.watchOwn();
   late final _requests = PurchaseRequestService.instance
       .watchMine(farmer: true)
       .asBroadcastStream(onCancel: (subscription) => subscription.cancel());
@@ -24,6 +25,7 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final farmerName = widget.farmerName?.trim() ?? '';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F3),
@@ -64,7 +66,7 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
             // Welcome Card
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFF247A3D),
                 borderRadius: BorderRadius.circular(18),
@@ -73,59 +75,34 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.farmerWelcome,
+                    farmerName.isEmpty
+                        ? l10n.farmerWelcome
+                        : l10n.farmerWelcomeNamed(farmerName),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Text(
-                    l10n.welcomeDescription,
+                    l10n.farmerDashboardDescription,
                     style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 22),
-
-            // Statistics
-            Row(
-              children: [
-                Expanded(
-                  child: StreamBuilder<List<Product>>(
-                    stream: _products,
-                    builder: (context, snapshot) => _statCard(
-                      l10n.totalProducts,
-                      snapshot.data?.length.toString() ?? '—',
-                      Icons.inventory_2_outlined,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StreamBuilder<List<PurchaseRequest>>(
-                    stream: _requests,
-                    builder: (context, snapshot) => _statCard(
-                      l10n.totalRequests,
-                      snapshot.data?.length.toString() ?? '—',
-                      Icons.shopping_bag_outlined,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
+            const FarmerMarketPrices(),
+            const SizedBox(height: 12),
 
             Text(
               l10n.quickActions,
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
 
-            const SizedBox(height: 14),
+            const SizedBox(height: 8),
 
             GridView.count(
               crossAxisCount: 2,
@@ -162,7 +139,7 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
               ],
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
 
             Text(
               l10n.recentRequests,
@@ -242,28 +219,6 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
             icon: const Icon(Icons.person_outline),
             label: l10n.profile,
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statCard(String title, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: const Color(0xFF247A3D), size: 28),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          Text(title, style: const TextStyle(color: Colors.grey)),
         ],
       ),
     );

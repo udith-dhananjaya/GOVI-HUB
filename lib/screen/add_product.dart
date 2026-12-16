@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../services/product_photo.dart';
 import '../services/product_service.dart';
 import 'product_camera.dart';
+import 'market_prices_screen.dart';
 import 'product_widgets.dart';
 
 class AddProductScreen extends StatefulWidget {
@@ -240,9 +241,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       .toList(),
                   onChanged: _busy ? null : (value) => _category = value!,
                 ),
+                ProductMarketReference(
+                  name: _name,
+                  unit: _unit,
+                  district: _district,
+                ),
                 _textField(
                   _price,
-                  '${l10n.price} (LKR)',
+                  '${l10n.marketSellingPrice} (LKR)',
                   Icons.currency_rupee,
                   decimals: 2,
                   invalid: l10n.validPrice,
@@ -288,7 +294,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         ),
                       )
                       .toList(),
-                  onChanged: _busy ? null : (value) => _district = value,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _district = value),
                   validator: (value) =>
                       value == null ? l10n.fillAllFields : null,
                 ),

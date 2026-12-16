@@ -301,7 +301,9 @@ class _GoviHubAppState extends State<GoviHubApp> {
 
           // FARMER DASHBOARD
           case AppRoutes.farmerDashboard:
-            return MaterialPageRoute(builder: (_) => const FarmerDashboard());
+            return MaterialPageRoute(
+              builder: (_) => FarmerDashboard(farmerName: profile?.fullName),
+            );
 
           case AppRoutes.marketPrices:
             return MaterialPageRoute(
