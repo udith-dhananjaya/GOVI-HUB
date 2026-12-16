@@ -10,6 +10,134 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
+  String get marketDemoData => 'மாதிரித் தரவு';
+
+  @override
+  String farmerWelcomeNamed(String name) {
+    return 'வரவேற்கிறோம், $name';
+  }
+
+  @override
+  String get farmerDashboardDescription =>
+      'சந்தை விலைகளைப் பார்க்கவும், உங்கள் விளைபொருள் பட்டியல்களை நிர்வகிக்கவும், கொள்முதல் கோரிக்கைகளைப் பரிசீலிக்கவும்.';
+
+  @override
+  String get dailyMarketPrices => 'தினசரி சந்தை விலைகள்';
+
+  @override
+  String get marketWholesale => 'மொத்த விலை';
+
+  @override
+  String get marketRetail => 'சில்லறை விலை';
+
+  @override
+  String get marketPreviousPrice => 'முந்தைய விலை';
+
+  @override
+  String get marketPriceIncrease => 'விலை உயர்வு';
+
+  @override
+  String get marketPriceDecrease => 'விலை குறைவு';
+
+  @override
+  String get marketNoChange => 'மாற்றமில்லை';
+
+  @override
+  String get marketLastUpdated => 'கடைசிப் புதுப்பிப்பு';
+
+  @override
+  String get marketLabel => 'சந்தை';
+
+  @override
+  String get viewAllPrices => 'அனைத்து விலைகளையும் காண்க';
+
+  @override
+  String get marketPriceHistory => 'விலை வரலாறு';
+
+  @override
+  String get marketReferencePrice => 'சந்தை வழிகாட்டி விலை';
+
+  @override
+  String get marketSellingPrice => 'உங்கள் விற்பனை விலை';
+
+  @override
+  String get marketUnavailable => 'தற்போது விலைகள் கிடைக்கவில்லை';
+
+  @override
+  String get marketAllCategories => 'அனைத்து வகைகள்';
+
+  @override
+  String get marketAllMarkets => 'அனைத்து சந்தைகளும்';
+
+  @override
+  String get marketAllKinds => 'அனைத்து விலை வகைகள்';
+
+  @override
+  String get marketPriceType => 'விலை வகை';
+
+  @override
+  String get marketSearch => 'பொருளின் பெயரால் தேடுக';
+
+  @override
+  String get marketReported => 'அறிக்கையிடப்பட்ட நாள்';
+
+  @override
+  String get marketPublished => 'வெளியிடப்பட்ட நாள்';
+
+  @override
+  String get marketSource => 'அதிகாரப்பூர்வ மூலம்';
+
+  @override
+  String get marketCached => 'இணைப்பில்லை · சேமித்த விலைகள் காட்டப்படுகின்றன';
+
+  @override
+  String get marketStale => 'முந்தைய அறிக்கை';
+
+  @override
+  String get marketLoadError => 'சந்தை விலைகளைப் பெற முடியவில்லை.';
+
+  @override
+  String get marketRetry => 'மீண்டும் முயல்க';
+
+  @override
+  String get marketNoResults =>
+      'இந்த வடிகட்டிகளுக்குப் பொருந்தும் விலைகள் இல்லை.';
+
+  @override
+  String get marketCurrentPrice => 'சமீபத்திய அறிக்கை விலை';
+
+  @override
+  String get marketNoPrevious => 'ஒப்பிடக்கூடிய முந்தைய விலை இல்லை';
+
+  @override
+  String get marketHighest => 'அதிகபட்ச அறிக்கை விலை';
+
+  @override
+  String get marketLowest => 'குறைந்தபட்ச அறிக்கை விலை';
+
+  @override
+  String get marketAverage => 'சராசரி அறிக்கை விலை';
+
+  @override
+  String get marketChartExplanation =>
+      'அறிக்கை நாளுடன் முடியும் ஏழு நாட்கள். வெற்று நாட்களுக்கு விலை அறிவிக்கப்படவில்லை. மாற்றங்களுக்கும் சராசரிக்கும் விலை வரம்பின் நடுப்புள்ளி பயன்படுத்தப்படுகிறது.';
+
+  @override
+  String get marketUnitKg => 'கி.கி.';
+
+  @override
+  String get marketUnitGram => 'கி.';
+
+  @override
+  String get marketUnitLitre => 'லி.';
+
+  @override
+  String get marketUnitPiece => 'ஒன்றுக்கு';
+
+  @override
+  String get marketLoading => 'சந்தை விலைகள் ஏற்றப்படுகின்றன…';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

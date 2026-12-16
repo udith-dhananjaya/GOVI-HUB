@@ -10,6 +10,133 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get marketDemoData => 'Demo Data';
+
+  @override
+  String farmerWelcomeNamed(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get farmerDashboardDescription =>
+      'Check market prices, manage your produce listings, and review purchase requests.';
+
+  @override
+  String get dailyMarketPrices => 'Daily Market Prices';
+
+  @override
+  String get marketWholesale => 'Wholesale Price';
+
+  @override
+  String get marketRetail => 'Retail Price';
+
+  @override
+  String get marketPreviousPrice => 'Previous Price';
+
+  @override
+  String get marketPriceIncrease => 'Price Increase';
+
+  @override
+  String get marketPriceDecrease => 'Price Decrease';
+
+  @override
+  String get marketNoChange => 'No Change';
+
+  @override
+  String get marketLastUpdated => 'Last Updated';
+
+  @override
+  String get marketLabel => 'Market';
+
+  @override
+  String get viewAllPrices => 'View All Prices';
+
+  @override
+  String get marketPriceHistory => 'Price History';
+
+  @override
+  String get marketReferencePrice => 'Market Reference Price';
+
+  @override
+  String get marketSellingPrice => 'Your Selling Price';
+
+  @override
+  String get marketUnavailable => 'Prices Currently Unavailable';
+
+  @override
+  String get marketAllCategories => 'All categories';
+
+  @override
+  String get marketAllMarkets => 'All markets';
+
+  @override
+  String get marketAllKinds => 'All price types';
+
+  @override
+  String get marketPriceType => 'Price type';
+
+  @override
+  String get marketSearch => 'Search by product name';
+
+  @override
+  String get marketReported => 'Reported';
+
+  @override
+  String get marketPublished => 'Published';
+
+  @override
+  String get marketSource => 'Official source';
+
+  @override
+  String get marketCached => 'Offline · Showing saved prices';
+
+  @override
+  String get marketStale => 'Earlier report';
+
+  @override
+  String get marketLoadError => 'Could not load market prices.';
+
+  @override
+  String get marketRetry => 'Try again';
+
+  @override
+  String get marketNoResults => 'No prices match these filters.';
+
+  @override
+  String get marketCurrentPrice => 'Latest Reported Price';
+
+  @override
+  String get marketNoPrevious => 'No comparable previous price';
+
+  @override
+  String get marketHighest => 'Highest reported';
+
+  @override
+  String get marketLowest => 'Lowest reported';
+
+  @override
+  String get marketAverage => 'Average reported';
+
+  @override
+  String get marketChartExplanation =>
+      'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.';
+
+  @override
+  String get marketUnitKg => 'kg';
+
+  @override
+  String get marketUnitGram => 'g';
+
+  @override
+  String get marketUnitLitre => 'L';
+
+  @override
+  String get marketUnitPiece => 'each';
+
+  @override
+  String get marketLoading => 'Loading market prices…';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

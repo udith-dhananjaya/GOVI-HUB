@@ -22,6 +22,7 @@ import 'screen/login_screen.dart';
 import 'screen/register_screen.dart';
 
 import 'screen/farmer_dashboard.dart';
+import 'screen/market_prices_screen.dart';
 import 'screen/add_product.dart';
 import 'screen/my_products.dart';
 import 'screen/farmer_product_details.dart';
@@ -301,6 +302,11 @@ class _GoviHubAppState extends State<GoviHubApp> {
           // FARMER DASHBOARD
           case AppRoutes.farmerDashboard:
             return MaterialPageRoute(builder: (_) => const FarmerDashboard());
+
+          case AppRoutes.marketPrices:
+            return MaterialPageRoute(
+              builder: (_) => const MarketPricesScreen(),
+            );
 
           case AppRoutes.addProduct:
             return AddProductScreen.route(settings);

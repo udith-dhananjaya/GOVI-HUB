@@ -97,6 +97,252 @@ abstract class AppLocalizations {
     Locale('ta'),
   ];
 
+  /// No description provided for @marketDemoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Data'**
+  String get marketDemoData;
+
+  /// No description provided for @farmerWelcomeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String farmerWelcomeNamed(String name);
+
+  /// No description provided for @farmerDashboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check market prices, manage your produce listings, and review purchase requests.'**
+  String get farmerDashboardDescription;
+
+  /// No description provided for @dailyMarketPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Market Prices'**
+  String get dailyMarketPrices;
+
+  /// No description provided for @marketWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale Price'**
+  String get marketWholesale;
+
+  /// No description provided for @marketRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail Price'**
+  String get marketRetail;
+
+  /// No description provided for @marketPreviousPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Price'**
+  String get marketPreviousPrice;
+
+  /// No description provided for @marketPriceIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Increase'**
+  String get marketPriceIncrease;
+
+  /// No description provided for @marketPriceDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Price Decrease'**
+  String get marketPriceDecrease;
+
+  /// No description provided for @marketNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'No Change'**
+  String get marketNoChange;
+
+  /// No description provided for @marketLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Updated'**
+  String get marketLastUpdated;
+
+  /// No description provided for @marketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Market'**
+  String get marketLabel;
+
+  /// No description provided for @viewAllPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'View All Prices'**
+  String get viewAllPrices;
+
+  /// No description provided for @marketPriceHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Price History'**
+  String get marketPriceHistory;
+
+  /// No description provided for @marketReferencePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Market Reference Price'**
+  String get marketReferencePrice;
+
+  /// No description provided for @marketSellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Selling Price'**
+  String get marketSellingPrice;
+
+  /// No description provided for @marketUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices Currently Unavailable'**
+  String get marketUnavailable;
+
+  /// No description provided for @marketAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get marketAllCategories;
+
+  /// No description provided for @marketAllMarkets.
+  ///
+  /// In en, this message translates to:
+  /// **'All markets'**
+  String get marketAllMarkets;
+
+  /// No description provided for @marketAllKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'All price types'**
+  String get marketAllKinds;
+
+  /// No description provided for @marketPriceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Price type'**
+  String get marketPriceType;
+
+  /// No description provided for @marketSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by product name'**
+  String get marketSearch;
+
+  /// No description provided for @marketReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported'**
+  String get marketReported;
+
+  /// No description provided for @marketPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get marketPublished;
+
+  /// No description provided for @marketSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Official source'**
+  String get marketSource;
+
+  /// No description provided for @marketCached.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · Showing saved prices'**
+  String get marketCached;
+
+  /// No description provided for @marketStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier report'**
+  String get marketStale;
+
+  /// No description provided for @marketLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load market prices.'**
+  String get marketLoadError;
+
+  /// No description provided for @marketRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get marketRetry;
+
+  /// No description provided for @marketNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No prices match these filters.'**
+  String get marketNoResults;
+
+  /// No description provided for @marketCurrentPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Reported Price'**
+  String get marketCurrentPrice;
+
+  /// No description provided for @marketNoPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'No comparable previous price'**
+  String get marketNoPrevious;
+
+  /// No description provided for @marketHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest reported'**
+  String get marketHighest;
+
+  /// No description provided for @marketLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest reported'**
+  String get marketLowest;
+
+  /// No description provided for @marketAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average reported'**
+  String get marketAverage;
+
+  /// No description provided for @marketChartExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.'**
+  String get marketChartExplanation;
+
+  /// No description provided for @marketUnitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get marketUnitKg;
+
+  /// No description provided for @marketUnitGram.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get marketUnitGram;
+
+  /// No description provided for @marketUnitLitre.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get marketUnitLitre;
+
+  /// No description provided for @marketUnitPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'each'**
+  String get marketUnitPiece;
+
+  /// No description provided for @marketLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading market prices…'**
+  String get marketLoading;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

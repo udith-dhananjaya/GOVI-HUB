@@ -10,6 +10,133 @@ class AppLocalizationsSi extends AppLocalizations {
   AppLocalizationsSi([String locale = 'si']) : super(locale);
 
   @override
+  String get marketDemoData => 'ආදර්ශ දත්ත';
+
+  @override
+  String farmerWelcomeNamed(String name) {
+    return 'සාදරයෙන් පිළිගනිමු, $name';
+  }
+
+  @override
+  String get farmerDashboardDescription =>
+      'වෙළඳපොළ මිල බලන්න, ඔබේ නිෂ්පාදන ලැයිස්තු කළමනාකරණය කරන්න, මිලදී ගැනීමේ ඉල්ලීම් පරීක්ෂා කරන්න.';
+
+  @override
+  String get dailyMarketPrices => 'දෛනික වෙළඳපොළ මිල';
+
+  @override
+  String get marketWholesale => 'තොග මිල';
+
+  @override
+  String get marketRetail => 'සිල්ලර මිල';
+
+  @override
+  String get marketPreviousPrice => 'පෙර මිල';
+
+  @override
+  String get marketPriceIncrease => 'මිල වැඩිවීම';
+
+  @override
+  String get marketPriceDecrease => 'මිල අඩුවීම';
+
+  @override
+  String get marketNoChange => 'වෙනසක් නැත';
+
+  @override
+  String get marketLastUpdated => 'අවසන් යාවත්කාලීනය';
+
+  @override
+  String get marketLabel => 'වෙළඳපොළ';
+
+  @override
+  String get viewAllPrices => 'සියලු මිල බලන්න';
+
+  @override
+  String get marketPriceHistory => 'මිල ඉතිහාසය';
+
+  @override
+  String get marketReferencePrice => 'යොමු වෙළඳපොළ මිල';
+
+  @override
+  String get marketSellingPrice => 'ඔබේ විකිණුම් මිල';
+
+  @override
+  String get marketUnavailable => 'දැනට මිල නොමැත';
+
+  @override
+  String get marketAllCategories => 'සියලු කාණ්ඩ';
+
+  @override
+  String get marketAllMarkets => 'සියලු වෙළඳපොළ';
+
+  @override
+  String get marketAllKinds => 'සියලු මිල වර්ග';
+
+  @override
+  String get marketPriceType => 'මිල වර්ගය';
+
+  @override
+  String get marketSearch => 'නිෂ්පාදන නමෙන් සොයන්න';
+
+  @override
+  String get marketReported => 'වාර්තා කළ දිනය';
+
+  @override
+  String get marketPublished => 'ප්‍රකාශිත දිනය';
+
+  @override
+  String get marketSource => 'නිල මූලාශ්‍රය';
+
+  @override
+  String get marketCached => 'නොබැඳි · සුරකින ලද මිල පෙන්වයි';
+
+  @override
+  String get marketStale => 'පෙර වාර්තාවකි';
+
+  @override
+  String get marketLoadError => 'වෙළඳපොළ මිල ලබාගත නොහැකි විය.';
+
+  @override
+  String get marketRetry => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get marketNoResults => 'මෙම පෙරහන්වලට ගැළපෙන මිල නොමැත.';
+
+  @override
+  String get marketCurrentPrice => 'නවතම වාර්තාගත මිල';
+
+  @override
+  String get marketNoPrevious => 'සැසඳිය හැකි පෙර මිලක් නැත';
+
+  @override
+  String get marketHighest => 'වාර්තාගත ඉහළම මිල';
+
+  @override
+  String get marketLowest => 'වාර්තාගත අඩුම මිල';
+
+  @override
+  String get marketAverage => 'වාර්තාගත සාමාන්‍ය මිල';
+
+  @override
+  String get marketChartExplanation =>
+      'වාර්තා දිනයෙන් අවසන් වන දින හතකි. හිස් දින සඳහා මිල වාර්තා වී නැත. මිල පරාසවල මධ්‍ය අගය වෙනස්කම් හා සාමාන්‍ය සඳහා යොදා ගනී.';
+
+  @override
+  String get marketUnitKg => 'කි.ග්‍රෑ.';
+
+  @override
+  String get marketUnitGram => 'ග්‍රෑ.';
+
+  @override
+  String get marketUnitLitre => 'ලී.';
+
+  @override
+  String get marketUnitPiece => 'එකකට';
+
+  @override
+  String get marketLoading => 'වෙළඳපොළ මිල පූරණය වෙමින්…';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

@@ -14,6 +14,7 @@ class AppRoutes {
 
   // Farmer
   static const String farmerDashboard = '/farmer-dashboard';
+  static const String marketPrices = '/market-prices';
   static const String addProduct = '/add-product';
   static const String myProducts = '/my-products';
   static const String farmerProductDetails = '/farmer-product-details';
@@ -40,6 +41,7 @@ class AppRoutes {
 
   static const farmerRoutes = {
     farmerDashboard,
+    marketPrices,
     addProduct,
     myProducts,
     farmerProductDetails,
