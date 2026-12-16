@@ -53,6 +53,8 @@ app.*.map.json
 **/firebase_options.dart
 **/*service-account*.json
 **/*firebase-adminsdk*.json
+gha-creds-*.json
+/GoviHub_demo.json
 **/local.properties
 **/key.properties
 **/*.jks

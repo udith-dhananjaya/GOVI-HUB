@@ -213,6 +213,10 @@ service cloud.firestore {
             || isAcceptingStock(id));
     }
 
+    match /marketPrices/latest {
+      allow get: if hasProfile();
+    }
+
     function participant(data) {
       return owns(data.customerUid) || owns(data.farmerUid);
     }
