@@ -10,6 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get farmerRequestSubtitle => 'Request to purchase';
+
+  @override
+  String get marketUnavailableHint => 'Check back for new market reports.';
+
+  @override
   String get marketDemoData => 'Demo Data';
 
   @override

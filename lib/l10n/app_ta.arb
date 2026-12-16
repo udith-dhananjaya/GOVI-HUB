@@ -1,4 +1,6 @@
 {
+  "farmerRequestSubtitle": "கொள்முதல் கோரிக்கை",
+  "marketUnavailableHint": "புதிய சந்தை அறிக்கைகளுக்குப் பிறகு பார்க்கவும்.",
   "marketDemoData": "மாதிரித் தரவு",
   "farmerWelcomeNamed": "வரவேற்கிறோம், {name}",
   "farmerDashboardDescription": "சந்தை விலைகளைப் பார்க்கவும், உங்கள் விளைபொருள் பட்டியல்களை நிர்வகிக்கவும், கொள்முதல் கோரிக்கைகளைப் பரிசீலிக்கவும்.",

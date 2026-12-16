@@ -1,4 +1,6 @@
 {
+  "farmerRequestSubtitle": "මිලදී ගැනීමේ ඉල්ලීම",
+  "marketUnavailableHint": "නව වෙළඳපොළ වාර්තා සඳහා පසුව බලන්න.",
   "marketDemoData": "ආදර්ශ දත්ත",
   "farmerWelcomeNamed": "සාදරයෙන් පිළිගනිමු, {name}",
   "farmerDashboardDescription": "වෙළඳපොළ මිල බලන්න, ඔබේ නිෂ්පාදන ලැයිස්තු කළමනාකරණය කරන්න, මිලදී ගැනීමේ ඉල්ලීම් පරීක්ෂා කරන්න.",

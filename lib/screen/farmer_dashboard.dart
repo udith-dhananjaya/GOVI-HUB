@@ -13,18 +13,25 @@ import 'product_widgets.dart';
 import 'request_widgets.dart';
 
 class FarmerDashboard extends StatefulWidget {
-  const FarmerDashboard({super.key, this.farmerName});
+  const FarmerDashboard({
+    super.key,
+    this.farmerName,
+    this.requests,
+    this.marketPricesLoader,
+  });
 
   final String? farmerName;
+  final Stream<List<PurchaseRequest>>? requests;
+  final MarketPricesLoader? marketPricesLoader;
 
   @override
   State<FarmerDashboard> createState() => _FarmerDashboardState();
 }
 
 class _FarmerDashboardState extends State<FarmerDashboard> {
-  late final _requests = PurchaseRequestService.instance
-      .watchMine(farmer: true)
-      .asBroadcastStream(onCancel: (subscription) => subscription.cancel());
+  late final _requests =
+      widget.requests ??
+      PurchaseRequestService.instance.watchMine(farmer: true);
 
   @override
   Widget build(BuildContext context) {
@@ -116,48 +123,11 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
                       const SizedBox(height: 8),
                       const _QuickActions(),
                       SizedBox(height: landscapeGap),
-                      const FarmerMarketPrices(),
+                      FarmerMarketPrices(loader: widget.marketPricesLoader),
                       const SizedBox(height: 17),
                       FarmerSectionHeading(l10n.recentRequests),
                       const SizedBox(height: 8),
-                      StreamBuilder<List<PurchaseRequest>>(
-                        stream: _requests,
-                        builder: (context, snapshot) {
-                          if (snapshot.hasError) return Text(l10n.authFailed);
-                          final requests = snapshot.data;
-                          if (requests == null) {
-                            return const LinearProgressIndicator();
-                          }
-                          if (requests.isEmpty) return Text(l10n.noRequests);
-                          return Column(
-                            children: [
-                              for (final request in requests.take(3))
-                                Card(
-                                  child: ListTile(
-                                    leading: SizedBox(
-                                      width: 52,
-                                      child: LinkedProductImage(
-                                        key: ValueKey(request.productId),
-                                        productId: request.productId,
-                                        height: 52,
-                                      ),
-                                    ),
-                                    title: Text(request.productName),
-                                    subtitle: Text(
-                                      requestStatusLabel(l10n, request.status),
-                                    ),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () => Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.farmerRequestDetails,
-                                      arguments: request.id,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
+                      _RecentRequests(stream: _requests),
                     ],
                   ),
                 ),
@@ -272,6 +242,159 @@ class _QuickAction extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _RecentRequests extends StatelessWidget {
+  const _RecentRequests({required this.stream});
+
+  final Stream<List<PurchaseRequest>> stream;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return StreamBuilder<List<PurchaseRequest>>(
+      stream: stream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return FarmerDashboardCard(child: Text(l10n.authFailed));
+        }
+        final requests = snapshot.data;
+        if (requests == null) {
+          return const LinearProgressIndicator(color: farmerGreen);
+        }
+        if (requests.isEmpty) {
+          return FarmerDashboardCard(child: Text(l10n.noRequests));
+        }
+        return Column(
+          spacing: 8,
+          children: [
+            for (final request in requests.take(3))
+              _RecentRequestCard(key: ValueKey(request.id), request: request),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RecentRequestCard extends StatelessWidget {
+  const _RecentRequestCard({super.key, required this.request});
+
+  final PurchaseRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FarmerDashboardCard(
+      padding: const EdgeInsets.all(8),
+      onTap: () => Navigator.pushNamed(
+        context,
+        AppRoutes.farmerRequestDetails,
+        arguments: request.id,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final inlineBadge =
+              constraints.maxWidth >= 296 &&
+              MediaQuery.textScalerOf(context).scale(13) < 20;
+          final badge = _RequestBadge(status: request.status);
+          return Row(
+            spacing: 8,
+            children: [
+              SizedBox(
+                width: 52,
+                child: LinkedProductImage(
+                  key: ValueKey(request.productId),
+                  productId: request.productId,
+                  height: 48,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  spacing: 3,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.productName,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: farmerText,
+                      ),
+                    ),
+                    Text(
+                      l10n.farmerRequestSubtitle,
+                      style: const TextStyle(
+                        color: farmerSecondaryText,
+                        fontSize: 12,
+                      ),
+                    ),
+                    if (!inlineBadge) badge,
+                  ],
+                ),
+              ),
+              if (inlineBadge)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * .32,
+                  ),
+                  child: badge,
+                ),
+              const Icon(Icons.chevron_right, size: 19, color: farmerDarkGreen),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RequestBadge extends StatelessWidget {
+  const _RequestBadge({required this.status});
+
+  final RequestStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground) = switch (status) {
+      RequestStatus.accepted => (const Color(0xFFDEF0CC), farmerDarkGreen),
+      RequestStatus.pending => (
+        const Color(0xFFFFEAD5),
+        const Color(0xFF984400),
+      ),
+      RequestStatus.rejected => (
+        const Color(0xFFFFE3E3),
+        const Color(0xFFA21D28),
+      ),
+      RequestStatus.completed => (
+        const Color(0xFFE0EEFF),
+        const Color(0xFF1E4A8D),
+      ),
+      RequestStatus.cancelled => (
+        const Color(0xFFEDEFF1),
+        const Color(0xFF45505B),
+      ),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Text(
+          requestStatusLabel(AppLocalizations.of(context)!, status),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12,
+            height: 1.15,
+            color: foreground,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _FarmerNavigation extends StatelessWidget {

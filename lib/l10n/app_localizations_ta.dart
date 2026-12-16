@@ -10,6 +10,13 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
+  String get farmerRequestSubtitle => 'கொள்முதல் கோரிக்கை';
+
+  @override
+  String get marketUnavailableHint =>
+      'புதிய சந்தை அறிக்கைகளுக்குப் பிறகு பார்க்கவும்.';
+
+  @override
   String get marketDemoData => 'மாதிரித் தரவு';
 
   @override

@@ -1,4 +1,6 @@
 {
+  "farmerRequestSubtitle": "Request to purchase",
+  "marketUnavailableHint": "Check back for new market reports.",
   "marketDemoData": "Demo Data",
   "farmerWelcomeNamed": "Welcome, {name}",
   "farmerDashboardDescription": "Check market prices, manage your produce listings, and review purchase requests.",

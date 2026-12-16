@@ -10,6 +10,12 @@ class AppLocalizationsSi extends AppLocalizations {
   AppLocalizationsSi([String locale = 'si']) : super(locale);
 
   @override
+  String get farmerRequestSubtitle => 'මිලදී ගැනීමේ ඉල්ලීම';
+
+  @override
+  String get marketUnavailableHint => 'නව වෙළඳපොළ වාර්තා සඳහා පසුව බලන්න.';
+
+  @override
   String get marketDemoData => 'ආදර්ශ දත්ත';
 
   @override

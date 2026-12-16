@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/market_price_service.dart';
 import '../services/product_service.dart';
+import '../widgets/farmer_dashboard_card.dart';
 import 'product_widgets.dart';
 
 const _marketGreen = Color(0xFF247A3D);
@@ -72,10 +73,19 @@ class _MarketNotice extends StatelessWidget {
         children: [
           if (prices.isDemo)
             Chip(
-              avatar: const Icon(Icons.history, size: 18),
+              backgroundColor: farmerLightGreen,
+              side: const BorderSide(color: Color(0xFFD6E8D1)),
+              avatar: const Icon(
+                Icons.history,
+                size: 18,
+                color: farmerDarkGreen,
+              ),
               label: Text(
                 l10n.marketDemoData,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: farmerDarkGreen,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           if (cached) Text(l10n.marketCached),
@@ -87,8 +97,9 @@ class _MarketNotice extends StatelessWidget {
 }
 
 class _PriceChange extends StatelessWidget {
-  const _PriceChange(this.series);
+  const _PriceChange(this.series, {this.compact = false});
   final MarketSeries series;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -118,8 +129,10 @@ class _PriceChange extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: 17),
         Text(
-          '$name · ${_money(context, change.abs())} ($percentage)',
-          style: TextStyle(color: color),
+          compact && change != 0
+              ? '${change.isNegative ? '−' : '+'}${_money(context, change.abs())}'
+              : '$name · ${_money(context, change.abs())} ($percentage)',
+          style: TextStyle(color: color, fontSize: compact ? 12 : null),
         ),
       ],
     );
@@ -127,15 +140,10 @@ class _PriceChange extends StatelessWidget {
 }
 
 class _PriceCard extends StatelessWidget {
-  const _PriceCard({
-    required this.series,
-    required this.prices,
-    this.compact = false,
-  });
+  const _PriceCard({required this.series, required this.prices});
 
   final MarketSeries series;
   final MarketPrices prices;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +163,7 @@ class _PriceCard extends StatelessWidget {
             Text(
               '${series.market} · ${series.district} · ${_kind(l10n, series.kind)}',
             ),
-            if (!compact) Text('${l10n.marketSource} · ${series.source}'),
+            Text('${l10n.marketSource} · ${series.source}'),
             Text(
               '${l10n.marketReported} ${_date(context, series.current.date)}'
               '${series.current.isOutdated(DateTime.now()) ? ' · ${l10n.marketStale}' : ''}',
@@ -170,15 +178,24 @@ class _PriceCard extends StatelessWidget {
   }
 }
 
+typedef MarketPricesLoader = Future<MarketPrices> Function({
+  required bool refresh,
+});
+
 class FarmerMarketPrices extends StatefulWidget {
-  const FarmerMarketPrices({super.key});
+  const FarmerMarketPrices({super.key, this.loader});
+
+  final MarketPricesLoader? loader;
 
   @override
   State<FarmerMarketPrices> createState() => _FarmerMarketPricesState();
 }
 
 class _FarmerMarketPricesState extends State<FarmerMarketPrices> {
-  late var _prices = MarketPriceService.instance.load();
+  late var _prices = _load();
+
+  Future<MarketPrices> _load() =>
+      widget.loader?.call(refresh: false) ?? MarketPriceService.instance.load();
 
   @override
   Widget build(BuildContext context) {
@@ -186,49 +203,96 @@ class _FarmerMarketPricesState extends State<FarmerMarketPrices> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.dailyMarketPrices,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        FarmerSectionHeading(l10n.dailyMarketPrices),
         const SizedBox(height: 8),
-        FutureBuilder(
-          future: _prices,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return Text(l10n.marketUnavailable);
-            final prices = snapshot.data;
-            if (prices == null) return const LinearProgressIndicator();
-            final ordered = [...prices.series]
-              ..sort((a, b) {
-                final date = b.current.date.compareTo(a.current.date);
-                return date != 0 ? date : a.kind.index.compareTo(b.kind.index);
-              });
-            final byProduct = <String, MarketSeries>{};
-            for (final series in ordered) {
-              byProduct.putIfAbsent(series.product.id, () => series);
-              if (byProduct.length == 5) break;
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _MarketNotice(prices: prices),
-                if (byProduct.isEmpty) Text(l10n.marketUnavailable),
-                for (final series in byProduct.values)
-                  _PriceCard(series: series, prices: prices, compact: true),
-              ],
-            );
-          },
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              await Navigator.pushNamed(context, AppRoutes.marketPrices);
-              if (mounted) {
-                setState(() => _prices = MarketPriceService.instance.load());
-              }
-            },
-            icon: const Icon(Icons.insights_outlined),
-            label: Text(l10n.viewAllPrices),
+        FarmerDashboardCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FutureBuilder(
+                future: _prices,
+                builder: (context, snapshot) {
+                  final prices = snapshot.data;
+                  if (snapshot.hasError ||
+                      (prices != null && prices.series.isEmpty)) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (prices != null) _MarketNotice(prices: prices),
+                        _DashboardMarketMessage(
+                          title: l10n.marketUnavailable,
+                          detail: l10n.marketUnavailableHint,
+                        ),
+                      ],
+                    );
+                  }
+                  if (prices == null) {
+                    return _DashboardMarketMessage(
+                      title: l10n.marketLoading,
+                      loading: true,
+                    );
+                  }
+                  final ordered = [...prices.series]
+                    ..sort((a, b) {
+                      final date = b.current.date.compareTo(a.current.date);
+                      return date != 0
+                          ? date
+                          : a.kind.index.compareTo(b.kind.index);
+                    });
+                  final byProduct = <String, MarketSeries>{};
+                  for (final series in ordered) {
+                    byProduct.putIfAbsent(series.product.id, () => series);
+                    if (byProduct.length == 5) break;
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _MarketNotice(
+                        prices: prices,
+                        observation: ordered.first.current,
+                      ),
+                      for (final series in byProduct.values)
+                        _DashboardPriceRow(series: series, prices: prices),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: farmerLightGreen,
+                  foregroundColor: farmerDarkGreen,
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                ),
+                onPressed: () async {
+                  await Navigator.pushNamed(context, AppRoutes.marketPrices);
+                  if (mounted) {
+                    final prices = _load();
+                    setState(() {
+                      _prices = prices;
+                    });
+                  }
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.viewAllPrices,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right, size: 18),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -236,10 +300,118 @@ class _FarmerMarketPricesState extends State<FarmerMarketPrices> {
   }
 }
 
+class _DashboardMarketMessage extends StatelessWidget {
+  const _DashboardMarketMessage({
+    required this.title,
+    this.detail,
+    this.loading = false,
+  });
+
+  final String title;
+  final String? detail;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      const Icon(Icons.bar_chart_rounded, size: 32, color: farmerGreen),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: farmerText,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+            if (detail case final description?)
+              Text(
+                description,
+                style: const TextStyle(color: farmerSecondaryText),
+              ),
+            if (loading) const LinearProgressIndicator(color: farmerGreen),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _DashboardPriceRow extends StatelessWidget {
+  const _DashboardPriceRow({required this.series, required this.prices});
+
+  final MarketSeries series;
+  final MarketPrices prices;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => _openSeries(context, series, prices),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          spacing: 8,
+          children: [
+            const Icon(Icons.bar_chart_rounded, size: 20, color: farmerGreen),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        series.product.name(locale),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        _price(context, series.current, series.unit),
+                        style: const TextStyle(
+                          color: farmerDarkGreen,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        '${series.market} · ${_kind(l10n, series.kind)} · ${_date(context, series.current.date)}',
+                        style: const TextStyle(
+                          color: farmerSecondaryText,
+                          fontSize: 12,
+                        ),
+                      ),
+                      _PriceChange(series, compact: true),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 18, color: farmerDarkGreen),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class MarketPricesScreen extends StatefulWidget {
   const MarketPricesScreen({super.key, this.loader});
 
-  final Future<MarketPrices> Function({required bool refresh})? loader;
+  final MarketPricesLoader? loader;
 
   @override
   State<MarketPricesScreen> createState() => _MarketPricesScreenState();

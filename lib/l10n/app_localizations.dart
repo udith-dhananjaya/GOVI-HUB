@@ -97,6 +97,18 @@ abstract class AppLocalizations {
     Locale('ta'),
   ];
 
+  /// No description provided for @farmerRequestSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request to purchase'**
+  String get farmerRequestSubtitle;
+
+  /// No description provided for @marketUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back for new market reports.'**
+  String get marketUnavailableHint;
+
   /// No description provided for @marketDemoData.
   ///
   /// In en, this message translates to:
