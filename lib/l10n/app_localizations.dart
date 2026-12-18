@@ -301,30 +301,6 @@ abstract class AppLocalizations {
   /// **'No comparable previous price'**
   String get marketNoPrevious;
 
-  /// No description provided for @marketHighest.
-  ///
-  /// In en, this message translates to:
-  /// **'Highest reported'**
-  String get marketHighest;
-
-  /// No description provided for @marketLowest.
-  ///
-  /// In en, this message translates to:
-  /// **'Lowest reported'**
-  String get marketLowest;
-
-  /// No description provided for @marketAverage.
-  ///
-  /// In en, this message translates to:
-  /// **'Average reported'**
-  String get marketAverage;
-
-  /// No description provided for @marketChartExplanation.
-  ///
-  /// In en, this message translates to:
-  /// **'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.'**
-  String get marketChartExplanation;
-
   /// No description provided for @marketWholesaleTab.
   ///
   /// In en, this message translates to:
@@ -336,6 +312,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retail'**
   String get marketRetailTab;
+
+  /// No description provided for @marketDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get marketDate;
+
+  /// No description provided for @marketPricePerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per {unit}'**
+  String marketPricePerUnit(String unit);
 
   /// No description provided for @marketPerUnit.
   ///
@@ -366,6 +354,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous price unavailable'**
   String get marketPreviousUnavailable;
+
+  /// No description provided for @marketPreviousProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous product'**
+  String get marketPreviousProduct;
+
+  /// No description provided for @marketNextProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Next product'**
+  String get marketNextProduct;
 
   /// No description provided for @marketUnitKg.
   ///

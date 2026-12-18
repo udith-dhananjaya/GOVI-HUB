@@ -152,9 +152,6 @@ class MarketSeries {
       priceChangeCents(current.midpointCents, previous?.midpointCents);
   double? get percentage =>
       priceChangePercentage(current.midpointCents, previous?.midpointCents);
-  DateTime get weekStart => current.date.subtract(const Duration(days: 6));
-  Iterable<MarketObservation> get week =>
-      history.where((sample) => !sample.date.isBefore(weekStart));
 }
 
 MarketSeries? referencePrice(

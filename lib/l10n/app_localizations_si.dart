@@ -115,23 +115,18 @@ class AppLocalizationsSi extends AppLocalizations {
   String get marketNoPrevious => 'සැසඳිය හැකි පෙර මිලක් නැත';
 
   @override
-  String get marketHighest => 'වාර්තාගත ඉහළම මිල';
-
-  @override
-  String get marketLowest => 'වාර්තාගත අඩුම මිල';
-
-  @override
-  String get marketAverage => 'වාර්තාගත සාමාන්‍ය මිල';
-
-  @override
-  String get marketChartExplanation =>
-      'වාර්තා දිනයෙන් අවසන් වන දින හතකි. හිස් දින සඳහා මිල වාර්තා වී නැත. මිල පරාසවල මධ්‍ය අගය වෙනස්කම් හා සාමාන්‍ය සඳහා යොදා ගනී.';
-
-  @override
   String get marketWholesaleTab => 'තොග';
 
   @override
   String get marketRetailTab => 'සිල්ලර';
+
+  @override
+  String get marketDate => 'දිනය';
+
+  @override
+  String marketPricePerUnit(String unit) {
+    return '$unit එකක මිල';
+  }
 
   @override
   String marketPerUnit(String unit) {
@@ -155,6 +150,12 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get marketPreviousUnavailable => 'පෙර මිල ලබාගත නොහැක';
+
+  @override
+  String get marketPreviousProduct => 'පෙර නිෂ්පාදනය';
+
+  @override
+  String get marketNextProduct => 'ඊළඟ නිෂ්පාදනය';
 
   @override
   String get marketUnitKg => 'කි.ග්‍රෑ.';

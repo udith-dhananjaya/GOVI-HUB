@@ -12,7 +12,6 @@ import '../widgets/farmer_dashboard_card.dart';
 import '../widgets/farmer_welcome_banner.dart';
 import 'product_widgets.dart';
 
-const _marketGreen = Color(0xFF247A3D);
 const _marketBackground = Color(0xFFF5F9F3);
 
 String _unit(AppLocalizations l10n, ProductUnit unit) => switch (unit) {
@@ -69,9 +68,23 @@ void _openSeries(
   MarketSeries series,
   MarketPrices prices,
 ) {
+  final products =
+      prices.series
+          .where(
+            (row) => row.market == series.market && row.kind == series.kind,
+          )
+          .toList()
+        ..sort(
+          (a, b) =>
+              _compareSeries(a, b, AppLocalizations.of(context)!.localeName),
+        );
   Navigator.of(context).push<void>(
     MaterialPageRoute(
-      builder: (_) => MarketPriceDetailsScreen(series: series, prices: prices),
+      builder: (_) => MarketPriceDetailsScreen(
+        series: series,
+        prices: prices,
+        products: products,
+      ),
     ),
   );
 }
@@ -147,49 +160,6 @@ class MarketProductImage extends StatelessWidget {
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => fallback,
             ),
-    );
-  }
-}
-
-class _PriceChange extends StatelessWidget {
-  const _PriceChange(this.series, {this.compact = false});
-  final MarketSeries series;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final change = series.change;
-    if (change == null) return Text(l10n.marketNoPrevious);
-    final (icon, color, name) = switch (change.sign) {
-      1 => (Icons.arrow_upward, _marketGreen, l10n.marketPriceIncrease),
-      -1 => (
-        Icons.arrow_downward,
-        const Color(0xFFB3261E),
-        l10n.marketPriceDecrease,
-      ),
-      _ => (
-        Icons.horizontal_rule,
-        const Color(0xFF555555),
-        l10n.marketNoChange,
-      ),
-    };
-    final percentage = NumberFormat.decimalPercentPattern(
-      locale: Localizations.localeOf(context).languageCode,
-      decimalDigits: 1,
-    ).format(series.percentage!.abs() / 100);
-    return Wrap(
-      spacing: 5,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Icon(icon, color: color, size: 17),
-        Text(
-          compact && change != 0
-              ? '${change.isNegative ? '−' : '+'}${_money(context, change.abs())}'
-              : '$name · ${_money(context, change.abs())} ($percentage)',
-          style: TextStyle(color: color, fontSize: compact ? 12 : null),
-        ),
-      ],
     );
   }
 }
@@ -684,7 +654,7 @@ class _DashboardPriceRow extends StatelessWidget {
                           fontSize: 12,
                         ),
                       ),
-                      _PriceChange(series, compact: true),
+                      PriceChangeBadge(series, compact: true),
                     ],
                   ),
                 ],
@@ -1043,140 +1013,288 @@ class _PriceTypeSelector extends StatelessWidget {
   }
 }
 
-class MarketPriceDetailsScreen extends StatelessWidget {
+class MarketPriceDetailsScreen extends StatefulWidget {
   const MarketPriceDetailsScreen({
     super.key,
     required this.series,
     required this.prices,
+    required this.products,
   });
 
   final MarketSeries series;
   final MarketPrices prices;
+  final List<MarketSeries> products;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final latest = series.current;
-    final previous = series.previous;
-    final week = series.week.toList();
-    final highest = week
-        .map((item) => item.highCents)
-        .reduce((a, b) => a > b ? a : b);
-    final lowest = week
-        .map((item) => item.lowCents)
-        .reduce((a, b) => a < b ? a : b);
-    final total = week.fold(0, (sum, item) => sum + item.midpointCents);
-    final average = (total / week.length).round();
-    return Scaffold(
-      backgroundColor: _marketBackground,
-      appBar: AppBar(title: Text(series.product.name(l10n.localeName))),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _MarketNotice(prices: prices, observation: latest),
-          Text(series.market, style: Theme.of(context).textTheme.titleLarge),
-          Text('${series.district} · ${_kind(l10n, series.kind)}'),
-          const SizedBox(height: 12),
-          Text(l10n.marketCurrentPrice),
-          Text(
-            _price(context, latest, series.unit),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          Text('${l10n.marketReported} ${_date(context, latest.date)}'),
-          if (previous != null)
-            Text(
-              '${l10n.marketPreviousPrice} · ${_price(context, previous, series.unit)} '
-              '(${_date(context, previous.date)})',
-            ),
-          _PriceChange(series),
-          const SizedBox(height: 20),
-          Text(
-            l10n.marketPriceHistory,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          _PriceChart(series: series, scale: highest),
-          Text(l10n.marketChartExplanation),
-          const SizedBox(height: 12),
-          Text('${l10n.marketHighest} · ${_money(context, highest)}'),
-          Text('${l10n.marketLowest} · ${_money(context, lowest)}'),
-          Text('${l10n.marketAverage} · ${_money(context, average)}'),
-          const SizedBox(height: 20),
-          Text('${l10n.marketSource} · ${series.source}'),
-          Text('${l10n.marketPublished} ${_date(context, latest.published)}'),
-          SelectableText(latest.url.toString()),
-        ],
-      ),
-    );
-  }
+  State<MarketPriceDetailsScreen> createState() =>
+      _MarketPriceDetailsScreenState();
 }
 
-class _PriceChart extends StatelessWidget {
-  const _PriceChart({required this.series, required this.scale});
-
-  final MarketSeries series;
-  final int scale;
+class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
+  late MarketSeries _series = widget.series;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final byDate = {for (final value in series.week) value.date: value};
-    final shortDate = DateFormat.Md(l10n.localeName);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
+    final products = widget.products;
+    final index = products.indexOf(_series);
+    final productName = _series.product.name(l10n.localeName);
+    return Scaffold(
+      backgroundColor: _marketBackground,
+      appBar: _marketHeader(context),
+      body: AppBackground(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
           children: [
-            for (var offset = 0; offset < 7; offset++)
-              Expanded(
-                child: _bar(
-                  context,
-                  series.weekStart.add(Duration(days: offset)),
-                  byDate,
-                  shortDate,
+            Text(
+              l10n.dailyMarketPrices,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                color: farmerDarkGreen,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _MarketNotice(prices: widget.prices, observation: _series.current),
+            FarmerDashboardCard(
+              padding: EdgeInsets.zero,
+              child: PopupMenuButton<MarketSeries>(
+                color: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                tooltip: l10n.productName,
+                initialValue: _series,
+                onSelected: (series) => setState(() => _series = series),
+                itemBuilder: (_) => [
+                  for (final option in products)
+                    PopupMenuItem(
+                      value: option,
+                      child: Text(
+                        products
+                                    .where(
+                                      (row) =>
+                                          row.product.id == option.product.id,
+                                    )
+                                    .length ==
+                                1
+                            ? option.product.name(l10n.localeName)
+                            : '${option.product.name(l10n.localeName)} · ${_unit(l10n, option.unit)} · ${option.district} · ${option.source}',
+                      ),
+                    ),
+                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+                    spacing: 10,
+                    children: [
+                      MarketProductImage(
+                        productId: _series.product.id,
+                        size: 76,
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [
+                            Text(
+                              productName,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w900,
+                                color: farmerText,
+                              ),
+                            ),
+                            Text(
+                              '${_series.market} · ${_kind(l10n, _series.kind)}',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                color: farmerSecondaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: farmerDarkGreen,
+                      ),
+                    ],
+                  ),
                 ),
               ),
+            ),
+            const SizedBox(height: 12),
+            MarketPriceHistoryList(series: _series),
+            const SizedBox(height: 12),
+            if (index > 0)
+              _productButton(
+                text: l10n.marketPreviousProduct,
+                icon: Icons.arrow_back,
+                onPressed: () => setState(() => _series = products[index - 1]),
+              ),
+            if (index >= 0 && index < products.length - 1)
+              _productButton(
+                text: l10n.marketNextProduct,
+                icon: Icons.arrow_forward,
+                onPressed: () => setState(() => _series = products[index + 1]),
+              ),
+            const SizedBox(height: 8),
+            FarmerDashboardCard(
+              padding: EdgeInsets.zero,
+              child: ExpansionTile(
+                title: Text(l10n.marketSource),
+                collapsedIconColor: farmerDarkGreen,
+                iconColor: farmerDarkGreen,
+                textColor: farmerDarkGreen,
+                shape: const Border(),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${_series.source} · ${_series.district}'),
+                  Text(
+                    '${l10n.marketPublished} ${_date(context, _series.current.published)}',
+                  ),
+                  SelectableText(_series.current.url.toString()),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _bar(
-    BuildContext context,
-    DateTime date,
-    Map<DateTime, MarketObservation> byDate,
-    DateFormat shortDate,
-  ) {
-    final sample = byDate[date];
-    final caption = shortDate.format(date);
-    return Column(
-      children: [
-        SizedBox(
-          height: 100,
-          child: sample == null
-              ? null
-              : Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Tooltip(
-                    message:
-                        '$caption · ${_price(context, sample, series.unit)}',
-                    child: Container(
-                      width: 16,
-                      height: 100 * sample.midpointCents / scale,
-                      decoration: BoxDecoration(
-                        color: _marketGreen,
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(4),
+  Widget _productButton({
+    required String text,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: OutlinedButton.icon(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        backgroundColor: Colors.white,
+        foregroundColor: farmerDarkGreen,
+        side: const BorderSide(color: farmerDarkGreen),
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+      ),
+      icon: Icon(icon),
+      iconAlignment: icon == Icons.arrow_forward
+          ? IconAlignment.end
+          : IconAlignment.start,
+      label: Text(text, textAlign: TextAlign.center),
+    ),
+  );
+}
+
+class MarketPriceHistoryList extends StatelessWidget {
+  const MarketPriceHistoryList({super.key, required this.series});
+
+  final MarketSeries series;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FarmerDashboardCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Text(
+            l10n.marketPriceHistory,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: farmerText,
+            ),
+          ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stacked =
+                  constraints.maxWidth <
+                  235 * MediaQuery.textScalerOf(context).scale(16) / 16;
+              Widget columns(Widget date, Widget price) => stacked
+                  ? Column(
+                      spacing: 2,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [date, price],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        Expanded(child: date),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: price,
+                          ),
                         ),
+                      ],
+                    );
+              const headings = TextStyle(
+                fontSize: 16,
+                color: farmerSecondaryText,
+                fontWeight: FontWeight.w700,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(9, 2, 9, 6),
+                    child: columns(
+                      Text(l10n.marketDate, style: headings),
+                      Text(
+                        l10n.marketPricePerUnit(_unit(l10n, series.unit)),
+                        style: headings,
                       ),
                     ),
                   ),
-                ),
-        ),
-        const Divider(height: 1),
-        FittedBox(fit: BoxFit.scaleDown, child: Text(caption)),
-      ],
+                  for (final (index, record) in series.history.indexed) ...[
+                    if (index > 0) const Divider(height: 1),
+                    DecoratedBox(
+                      key: ValueKey(record.date),
+                      decoration: BoxDecoration(
+                        color: index == 0
+                            ? const Color(0xFFD8F0D1)
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 9,
+                        ),
+                        child: columns(
+                          Text(
+                            _date(context, record.date),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: index == 0
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: farmerText,
+                            ),
+                          ),
+                          Text(
+                            _amount(context, record),
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: farmerText,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+          PriceChangeBadge(series, withUnit: true),
+        ],
+      ),
     );
   }
 }

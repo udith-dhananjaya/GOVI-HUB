@@ -117,23 +117,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get marketNoPrevious => 'ஒப்பிடக்கூடிய முந்தைய விலை இல்லை';
 
   @override
-  String get marketHighest => 'அதிகபட்ச அறிக்கை விலை';
-
-  @override
-  String get marketLowest => 'குறைந்தபட்ச அறிக்கை விலை';
-
-  @override
-  String get marketAverage => 'சராசரி அறிக்கை விலை';
-
-  @override
-  String get marketChartExplanation =>
-      'அறிக்கை நாளுடன் முடியும் ஏழு நாட்கள். வெற்று நாட்களுக்கு விலை அறிவிக்கப்படவில்லை. மாற்றங்களுக்கும் சராசரிக்கும் விலை வரம்பின் நடுப்புள்ளி பயன்படுத்தப்படுகிறது.';
-
-  @override
   String get marketWholesaleTab => 'மொத்த விலை';
 
   @override
   String get marketRetailTab => 'சில்லறை விலை';
+
+  @override
+  String get marketDate => 'தேதி';
+
+  @override
+  String marketPricePerUnit(String unit) {
+    return 'ஒரு $unit விலை';
+  }
 
   @override
   String marketPerUnit(String unit) {
@@ -157,6 +152,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get marketPreviousUnavailable => 'முந்தைய விலை கிடைக்கவில்லை';
+
+  @override
+  String get marketPreviousProduct => 'முந்தைய பொருள்';
+
+  @override
+  String get marketNextProduct => 'அடுத்த பொருள்';
 
   @override
   String get marketUnitKg => 'கி.கி.';

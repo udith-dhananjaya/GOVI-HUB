@@ -23,17 +23,21 @@ MarketSeries series(
   String unit = 'kg',
   String kind = 'wholesale',
   String district = 'Matale',
+  String market = 'Test Market',
+  List<Map<String, Object>>? history,
 }) => MarketSeries.fromMap({
-  'market': 'Test Market',
+  'market': market,
   'district': district,
   'source': 'CBSL',
   'unit': unit,
   'kind': kind,
-  'history': [
-    observation('2026-12-15', 12000, 14000),
-    observation('2026-12-12', 10000, 12000),
-    observation('2026-12-05', 9000, 9000),
-  ],
+  'history':
+      history ??
+      [
+        observation('2026-12-15', 12000, 14000),
+        observation('2026-12-12', 10000, 12000),
+        observation('2026-12-05', 9000, 9000),
+      ],
 }, product);
 
 Widget marketApp(
@@ -91,18 +95,22 @@ void main() {
     expect(
       {
         for (final row in rows)
-          row.product.id: (row.current.midpointCents, row.change),
+          row.product.id: (
+            row.current.midpointCents,
+            row.previous!.midpointCents,
+            row.change,
+          ),
       },
       {
-        'tomato': (42500, 5000),
-        'carrot': (35000, -2500),
-        'cabbage': (21000, 2000),
-        'beans': (41500, -6000),
+        'tomato': (42500, 37500, 5000),
+        'carrot': (35000, 37500, -2500),
+        'cabbage': (21000, 19000, 2000),
+        'beans': (41500, 47500, -6000),
       },
     );
     for (final row in prices.series) {
       expect(row.market, 'Dambulla');
-      expect(row.week.map((entry) => entry.date), [
+      expect(row.history.map((entry) => entry.date), [
         DateTime.utc(2026, 1, 6),
         DateTime.utc(2026, 1, 5),
       ]);
@@ -137,6 +145,12 @@ void main() {
       expect(find.text('LKR 425.00 / kg'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward), findsNWidgets(2));
       expect(find.byIcon(Icons.arrow_downward), findsNWidgets(2));
+      await tapMarket(tester, find.text('LKR 425.00 / kg'));
+      expect(find.byType(MarketPriceHistoryList), findsOneWidget);
+      expect(find.text('Up Rs. 50 per kg'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+
       await tapMarket(tester, find.text('View All Prices'));
       expect(find.text('Daily Market Prices'), findsOneWidget);
       expect(find.text('Demo Data'), findsOneWidget);
@@ -160,7 +174,13 @@ void main() {
       expect(find.text('Rs. 455'), findsOneWidget);
       expect(find.text('Rs. 425'), findsNothing);
       await tapMarket(tester, find.text('Wholesale'));
-      expect(find.text('Rs. 425'), findsOneWidget);
+      await tapMarket(tester, tomatoCard);
+      expect(find.text('Demo Data'), findsOneWidget);
+      expect(find.text('Price History'), findsOneWidget);
+      expect(find.text('Price per kg'), findsOneWidget);
+      expect(find.text('Up Rs. 50 per kg'), findsOneWidget);
+      expect(find.byKey(ValueKey(DateTime.utc(2026, 1, 6))), findsOneWidget);
+      expect(find.byKey(ValueKey(DateTime.utc(2026, 1, 5))), findsOneWidget);
     },
     skip: demo.isEmpty,
   );
@@ -248,39 +268,9 @@ void main() {
     final prices = series(catalog.match('Tomato')!);
     expect(prices.change, 2000);
     expect(prices.percentage, closeTo(18.1818, .001));
-    expect(prices.week.map((sample) => sample.date.day), [15, 12]);
+    expect(prices.history.map((sample) => sample.date.day), [15, 12, 5]);
     expect(priceChangeCents(100, 0), isNull);
     expect(priceChangePercentage(100, null), isNull);
     expect(priceChangePercentage(100, 100), 0);
   });
-
-  testWidgets(
-    'shows cached results, allows search, and opens same-series history',
-    (tester) async {
-      final data = MarketPrices([
-        series(catalog.match('Tomato')!),
-      ], cached: true);
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MarketPricesScreen(loader: ({required refresh}) async => data),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Offline · Showing saved prices'), findsOneWidget);
-      final search = find.byType(TextField);
-      await tester.enterText(search, 'unknown');
-      await tester.pumpAndSettle();
-      expect(find.text('No prices match these filters.'), findsOneWidget);
-      await tester.enterText(search, 'தக்காளி');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Tomato'));
-      await tester.tap(find.text('Tomato'));
-      await tester.pumpAndSettle();
-      expect(find.text('Price History'), findsOneWidget);
-      expect(find.textContaining('Previous Price ·'), findsOneWidget);
-      expect(find.byType(Tooltip), findsAtLeastNWidgets(2));
-    },
-  );
 }

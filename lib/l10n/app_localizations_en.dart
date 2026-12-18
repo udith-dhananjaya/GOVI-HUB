@@ -115,23 +115,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketNoPrevious => 'No comparable previous price';
 
   @override
-  String get marketHighest => 'Highest reported';
-
-  @override
-  String get marketLowest => 'Lowest reported';
-
-  @override
-  String get marketAverage => 'Average reported';
-
-  @override
-  String get marketChartExplanation =>
-      'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.';
-
-  @override
   String get marketWholesaleTab => 'Wholesale';
 
   @override
   String get marketRetailTab => 'Retail';
+
+  @override
+  String get marketDate => 'Date';
+
+  @override
+  String marketPricePerUnit(String unit) {
+    return 'Price per $unit';
+  }
 
   @override
   String marketPerUnit(String unit) {
@@ -155,6 +150,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marketPreviousUnavailable => 'Previous price unavailable';
+
+  @override
+  String get marketPreviousProduct => 'Previous product';
+
+  @override
+  String get marketNextProduct => 'Next product';
 
   @override
   String get marketUnitKg => 'kg';
