@@ -352,7 +352,10 @@ class _GoviHubAppState extends State<GoviHubApp> {
 
           // CUSTOMER DASHBOARD
           case AppRoutes.customerDashboard:
-            return MaterialPageRoute(builder: (_) => const CustomerDashboard());
+            return MaterialPageRoute(
+              builder: (_) =>
+                  CustomerDashboard(customerName: profile?.fullName),
+            );
 
           case AppRoutes.browseProducts:
             return MaterialPageRoute(

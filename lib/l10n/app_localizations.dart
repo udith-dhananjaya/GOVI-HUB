@@ -949,6 +949,18 @@ abstract class AppLocalizations {
   /// **'Welcome!'**
   String get customerWelcome;
 
+  /// No description provided for @customerWelcomeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}!'**
+  String customerWelcomeNamed(String name);
+
+  /// No description provided for @customerDashboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover fresh products and connect directly with local farmers.'**
+  String get customerDashboardDescription;
+
   /// No description provided for @quickActions.
   ///
   /// In en, this message translates to:

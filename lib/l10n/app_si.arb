@@ -142,6 +142,8 @@
 
   "farmerWelcome": "ගොවි මහත්මයා, සාදරයෙන් පිළිගනිමු!",
   "customerWelcome": "සාදරයෙන් පිළිගනිමු!",
+  "customerWelcomeNamed": "ආයුබෝවන්, {name}!",
+  "customerDashboardDescription": "නැවුම් නිෂ්පාදන සොයා දේශීය ගොවීන් සමඟ සෘජුව සම්බන්ධ වන්න.",
   "quickActions": "ඉක්මන් ක්‍රියාමාර්ග",
   "recentRequests": "මෑත ඉල්ලීම්",
   "featuredProducts": "ලබාගත හැකි නිෂ්පාදන",

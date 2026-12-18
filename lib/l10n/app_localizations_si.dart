@@ -450,6 +450,15 @@ class AppLocalizationsSi extends AppLocalizations {
   String get customerWelcome => 'සාදරයෙන් පිළිගනිමු!';
 
   @override
+  String customerWelcomeNamed(String name) {
+    return 'ආයුබෝවන්, $name!';
+  }
+
+  @override
+  String get customerDashboardDescription =>
+      'නැවුම් නිෂ්පාදන සොයා දේශීය ගොවීන් සමඟ සෘජුව සම්බන්ධ වන්න.';
+
+  @override
   String get quickActions => 'ඉක්මන් ක්‍රියාමාර්ග';
 
   @override

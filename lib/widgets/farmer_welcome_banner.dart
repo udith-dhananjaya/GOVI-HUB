@@ -13,6 +13,26 @@ class FarmerWelcomeBanner extends StatelessWidget {
   final String description;
 
   @override
+  Widget build(BuildContext context) => DashboardWelcomeBanner(
+    greeting: greeting,
+    description: description,
+    illustration: const _FarmerPortrait(),
+  );
+}
+
+class DashboardWelcomeBanner extends StatelessWidget {
+  const DashboardWelcomeBanner({
+    super.key,
+    required this.greeting,
+    required this.description,
+    required this.illustration,
+  });
+
+  final String greeting;
+  final String description;
+  final CustomPainter illustration;
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final largeText = MediaQuery.textScalerOf(context).scale(20) > 27;
@@ -35,9 +55,7 @@ class FarmerWelcomeBanner extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: artWidth + 20,
-                child: const IgnorePointer(
-                  child: CustomPaint(painter: _FarmerPortrait()),
-                ),
+                child: IgnorePointer(child: CustomPaint(painter: illustration)),
               ),
               SizedBox(
                 width: constraints.maxWidth,

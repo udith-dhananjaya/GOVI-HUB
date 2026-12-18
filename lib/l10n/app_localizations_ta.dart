@@ -453,6 +453,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get customerWelcome => 'வரவேற்கிறோம்!';
 
   @override
+  String customerWelcomeNamed(String name) {
+    return 'வணக்கம், $name!';
+  }
+
+  @override
+  String get customerDashboardDescription =>
+      'புதிய விளைபொருட்களைக் கண்டறிந்து உள்ளூர் விவசாயிகளுடன் நேரடியாக இணையுங்கள்.';
+
+  @override
   String get quickActions => 'விரைவான செயல்கள்';
 
   @override

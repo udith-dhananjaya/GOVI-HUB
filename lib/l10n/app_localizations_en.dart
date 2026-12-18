@@ -451,6 +451,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerWelcome => 'Welcome!';
 
   @override
+  String customerWelcomeNamed(String name) {
+    return 'Welcome, $name!';
+  }
+
+  @override
+  String get customerDashboardDescription =>
+      'Discover fresh products and connect directly with local farmers.';
+
+  @override
   String get quickActions => 'Quick Actions';
 
   @override

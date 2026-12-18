@@ -5,9 +5,14 @@ import 'product_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/app_background.dart';
+import '../widgets/customer_welcome_banner.dart';
+import '../widgets/dashboard_chrome.dart';
 
 class CustomerDashboard extends StatefulWidget {
-  const CustomerDashboard({super.key});
+  const CustomerDashboard({super.key, this.customerName});
+
+  final String? customerName;
 
   @override
   State<CustomerDashboard> createState() => _CustomerDashboardState();
@@ -19,183 +24,143 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final name = widget.customerName?.trim() ?? '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'GoviHub',
-          style: TextStyle(
-            color: Color(0xFF247A3D),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.notifications_outlined,
-              color: Colors.black87,
-            ),
-            onPressed: () {
-              Navigator.pushNamed(context, '/customer-notifications');
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined, color: Colors.black87),
-            onPressed: () {
-              Navigator.pushNamed(context, '/settings');
-            },
-          ),
-        ],
+      backgroundColor: const Color(0xFFF5F9F3),
+      appBar: dashboardHeader(
+        context,
+        subtitle: l10n.customerDashboard,
+        notificationsRoute: AppRoutes.customerNotifications,
       ),
-
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: const Color(0xFF247A3D),
-                borderRadius: BorderRadius.circular(18),
-              ),
+      body: AppBackground(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 5, 16, 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  CustomerWelcomeBanner(
+                    greeting: name.isEmpty
+                        ? l10n.customerWelcome
+                        : l10n.customerWelcomeNamed(name),
+                    description: l10n.customerDashboardDescription,
+                  ),
+                  const SizedBox(height: 24),
+
                   Text(
-                    l10n.customerWelcome,
+                    l10n.quickActions,
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 23,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.welcomeDescription,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+
+                  const SizedBox(height: 14),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _actionCard(
+                          context,
+                          l10n.browseProducts,
+                          Icons.storefront_outlined,
+                          '/browse-products',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _actionCard(
+                          context,
+                          l10n.myRequests,
+                          Icons.shopping_bag_outlined,
+                          '/my-requests',
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/browse-products');
+
+                  const SizedBox(height: 24),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        l10n.featuredProducts,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/browse-products');
+                        },
+                        child: Text(l10n.viewAll),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  TextButton.icon(
+                    icon: const Icon(Icons.tune),
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.matchProducts),
+                    label: Text(l10n.matchProducts),
+                  ),
+                  StreamBuilder<List<Product>>(
+                    stream: _products,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return Text(l10n.productLoadFailed);
+                      }
+                      final products = snapshot.data;
+                      if (products == null) {
+                        return const LinearProgressIndicator();
+                      }
+                      final featured = products
+                          .where((product) => product.inStock)
+                          .take(3)
+                          .toList();
+                      return Column(
+                        children: [
+                          if (featured.isEmpty) Text(l10n.noProducts),
+                          for (final product in featured)
+                            Card(
+                              child: ListTile(
+                                leading: SizedBox(
+                                  width: 52,
+                                  child: ProductImage(
+                                    product: product,
+                                    height: 52,
+                                  ),
+                                ),
+                                title: Text(product.name),
+                                subtitle: Text(
+                                  '${product.priceText} · ${product.district}',
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.customerProductDetails,
+                                  arguments: product.id,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
                     },
-                    icon: const Icon(Icons.search),
-                    label: Text(l10n.browseProducts),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF247A3D),
-                    ),
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 24),
-
-            Text(
-              l10n.quickActions,
-              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 14),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _actionCard(
-                    context,
-                    l10n.browseProducts,
-                    Icons.storefront_outlined,
-                    '/browse-products',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _actionCard(
-                    context,
-                    l10n.myRequests,
-                    Icons.shopping_bag_outlined,
-                    '/my-requests',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  l10n.featuredProducts,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/browse-products');
-                  },
-                  child: Text(l10n.viewAll),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            TextButton.icon(
-              icon: const Icon(Icons.tune),
-              onPressed: () =>
-                  Navigator.pushNamed(context, AppRoutes.matchProducts),
-              label: Text(l10n.matchProducts),
-            ),
-            StreamBuilder<List<Product>>(
-              stream: _products,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) return Text(l10n.productLoadFailed);
-                final products = snapshot.data;
-                if (products == null) return const LinearProgressIndicator();
-                final featured = products
-                    .where((product) => product.inStock)
-                    .take(3)
-                    .toList();
-                return Column(
-                  children: [
-                    if (featured.isEmpty) Text(l10n.noProducts),
-                    for (final product in featured)
-                      Card(
-                        child: ListTile(
-                          leading: SizedBox(
-                            width: 52,
-                            child: ProductImage(product: product, height: 52),
-                          ),
-                          title: Text(product.name),
-                          subtitle: Text(
-                            '${product.priceText} · ${product.district}',
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.customerProductDetails,
-                            arguments: product.id,
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ],
+          ),
         ),
       ),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
         selectedItemColor: const Color(0xFF247A3D),

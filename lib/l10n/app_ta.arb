@@ -142,6 +142,8 @@
 
   "farmerWelcome": "விவசாயி, வரவேற்கிறோம்!",
   "customerWelcome": "வரவேற்கிறோம்!",
+  "customerWelcomeNamed": "வணக்கம், {name}!",
+  "customerDashboardDescription": "புதிய விளைபொருட்களைக் கண்டறிந்து உள்ளூர் விவசாயிகளுடன் நேரடியாக இணையுங்கள்.",
   "quickActions": "விரைவான செயல்கள்",
   "recentRequests": "சமீபத்திய கோரிக்கைகள்",
   "featuredProducts": "கிடைக்கும் பொருட்கள்",
