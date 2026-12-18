@@ -128,6 +128,22 @@ class AppLocalizationsSi extends AppLocalizations {
       'වාර්තා දිනයෙන් අවසන් වන දින හතකි. හිස් දින සඳහා මිල වාර්තා වී නැත. මිල පරාසවල මධ්‍ය අගය වෙනස්කම් හා සාමාන්‍ය සඳහා යොදා ගනී.';
 
   @override
+  String get marketWholesaleTab => 'තොග';
+
+  @override
+  String get marketRetailTab => 'සිල්ලර';
+
+  @override
+  String marketPerUnit(String unit) {
+    return '$unit එකකට';
+  }
+
+  @override
+  String marketRupees(String amount) {
+    return 'රු. $amount';
+  }
+
+  @override
   String get marketUnitKg => 'කි.ග්‍රෑ.';
 
   @override

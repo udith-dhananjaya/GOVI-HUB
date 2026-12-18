@@ -325,6 +325,30 @@ abstract class AppLocalizations {
   /// **'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.'**
   String get marketChartExplanation;
 
+  /// No description provided for @marketWholesaleTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get marketWholesaleTab;
+
+  /// No description provided for @marketRetailTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get marketRetailTab;
+
+  /// No description provided for @marketPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'per {unit}'**
+  String marketPerUnit(String unit);
+
+  /// No description provided for @marketRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs. {amount}'**
+  String marketRupees(String amount);
+
   /// No description provided for @marketUnitKg.
   ///
   /// In en, this message translates to:

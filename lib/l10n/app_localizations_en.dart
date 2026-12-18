@@ -128,6 +128,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Seven days ending on the report date. Blank days have no reported price. Changes and averages use the midpoint of price ranges.';
 
   @override
+  String get marketWholesaleTab => 'Wholesale';
+
+  @override
+  String get marketRetailTab => 'Retail';
+
+  @override
+  String marketPerUnit(String unit) {
+    return 'per $unit';
+  }
+
+  @override
+  String marketRupees(String amount) {
+    return 'Rs. $amount';
+  }
+
+  @override
   String get marketUnitKg => 'kg';
 
   @override

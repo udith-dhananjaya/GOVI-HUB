@@ -1,15 +1,19 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/market_price_service.dart';
 import '../services/product_service.dart';
+import '../widgets/app_background.dart';
 import '../widgets/farmer_dashboard_card.dart';
+import '../widgets/farmer_welcome_banner.dart';
 import 'product_widgets.dart';
 
 const _marketGreen = Color(0xFF247A3D);
-const _marketBackground = Color(0xFFF5F8F3);
+const _marketBackground = Color(0xFFF5F9F3);
 
 String _unit(AppLocalizations l10n, ProductUnit unit) => switch (unit) {
   ProductUnit.kg => l10n.marketUnitKg,
@@ -38,8 +42,27 @@ String _price(
   return '$value / ${_unit(AppLocalizations.of(context)!, unit)}';
 }
 
-String _date(BuildContext context, DateTime date) =>
-    MaterialLocalizations.of(context).formatCompactDate(date);
+String _date(BuildContext context, DateTime date) => DateFormat(
+  'dd MMM y',
+  AppLocalizations.of(context)!.localeName,
+).format(date);
+
+String _comparisonMoney(BuildContext context, int cents) {
+  final l10n = AppLocalizations.of(context)!;
+  return l10n.marketRupees(
+    NumberFormat(
+      cents % 100 == 0 ? '#,##0' : '#,##0.00',
+      l10n.localeName,
+    ).format(cents / 100),
+  );
+}
+
+String _amount(BuildContext context, MarketObservation observation) {
+  final low = _comparisonMoney(context, observation.lowCents);
+  return observation.lowCents == observation.highCents
+      ? low
+      : '$low \u2013 ${_comparisonMoney(context, observation.highCents)}';
+}
 
 void _openSeries(
   BuildContext context,
@@ -53,45 +76,77 @@ void _openSeries(
   );
 }
 
-class _MarketNotice extends StatelessWidget {
-  const _MarketNotice({required this.prices, this.observation});
+int _compareSeries(MarketSeries a, MarketSeries b, String locale) {
+  final name = a.product.name(locale).compareTo(b.product.name(locale));
+  if (name != 0) return name;
+  return b.current.date.compareTo(a.current.date);
+}
 
-  final MarketPrices prices;
-  final MarketObservation? observation;
+AppBar _marketHeader(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return AppBar(
+    centerTitle: true,
+    toolbarHeight: math.max(
+      56,
+      MediaQuery.textScalerOf(context).scale(24) + 16,
+    ),
+    backgroundColor: const Color(0xFFF7FAF1),
+    foregroundColor: farmerDarkGreen,
+    surfaceTintColor: Colors.transparent,
+    scrolledUnderElevation: 0,
+    title: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        const GoviHubLeafMark(),
+        Flexible(
+          child: Text(
+            l10n.appTitle,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class MarketProductImage extends StatelessWidget {
+  const MarketProductImage({
+    super.key,
+    required this.productId,
+    required this.size,
+  });
+
+  final String productId;
+  final double size;
+
+  static const _photos = {
+    'tomato': 'assets/images/market/tomato.png',
+    'carrot': 'assets/images/market/carrot.png',
+    'cabbage': 'assets/images/market/cabbage.png',
+    'beans': 'assets/images/market/beans.png',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cached = prices.cached;
-    final stale = observation?.isOutdated(DateTime.now()) ?? false;
-    if (!prices.isDemo && !cached && !stale) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Wrap(
-        spacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (prices.isDemo)
-            Chip(
-              backgroundColor: farmerLightGreen,
-              side: const BorderSide(color: Color(0xFFD6E8D1)),
-              avatar: const Icon(
-                Icons.history,
-                size: 18,
-                color: farmerDarkGreen,
-              ),
-              label: Text(
-                l10n.marketDemoData,
-                style: const TextStyle(
-                  color: farmerDarkGreen,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          if (cached) Text(l10n.marketCached),
-          if (stale) Text(l10n.marketStale),
-        ],
+    final path = _photos[productId];
+    final fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        color: farmerLightGreen,
+        borderRadius: BorderRadius.circular(10),
       ),
+      child: Icon(Icons.eco_outlined, color: farmerGreen, size: size * .55),
+    );
+    return SizedBox.square(
+      dimension: size,
+      child: path == null
+          ? fallback
+          : Image.asset(
+              path,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
     );
   }
 }
@@ -139,40 +194,193 @@ class _PriceChange extends StatelessWidget {
   }
 }
 
-class _PriceCard extends StatelessWidget {
-  const _PriceCard({required this.series, required this.prices});
+class MarketPriceComparisonCard extends StatelessWidget {
+  const MarketPriceComparisonCard({
+    super.key,
+    required this.series,
+    required this.onTap,
+  });
 
   final MarketSeries series;
-  final MarketPrices prices;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final lang = Localizations.localeOf(context).languageCode;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        title: Text(
-          series.product.name(lang),
-          style: const TextStyle(fontWeight: FontWeight.w600),
+    final unit = l10n.marketPerUnit(_unit(l10n, series.unit));
+    return FarmerDashboardCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+              final sideBySide = constraints.maxWidth >= 315 * scale;
+              final image = MarketProductImage(
+                productId: series.product.id,
+                size: sideBySide ? 88 : 76,
+              );
+              final title = Text(
+                series.product.name(l10n.localeName),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: farmerText,
+                ),
+              );
+              final prices = _PriceComparisonColumns(
+                series: series,
+                unit: unit,
+              );
+              if (sideBySide) {
+                return Row(
+                  spacing: 9,
+                  children: [
+                    image,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 8,
+                        children: [title, prices],
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Row(
+                    spacing: 9,
+                    children: [
+                      image,
+                      Expanded(child: title),
+                    ],
+                  ),
+                  prices,
+                ],
+              );
+            },
+          ),
+          Text(
+            '${series.market} \u00b7 ${_kind(l10n, series.kind)}',
+            style: const TextStyle(fontSize: 14, color: farmerSecondaryText),
+          ),
+          _PriceChange(series),
+        ],
+      ),
+    );
+  }
+}
+
+class _PriceComparisonColumns extends StatelessWidget {
+  const _PriceComparisonColumns({required this.series, required this.unit});
+
+  final MarketSeries series;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget quote(MarketObservation record, bool latest) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        Text(
+          _date(context, record.date),
+          style: const TextStyle(fontSize: 16, color: farmerSecondaryText),
         ),
-        subtitle: Column(
+        Text(
+          _amount(context, record),
+          style: TextStyle(
+            fontSize: latest ? 27 : 23,
+            fontWeight: FontWeight.w900,
+            color: farmerText,
+            height: 1.12,
+          ),
+        ),
+        Text(unit, style: const TextStyle(fontSize: 16, color: farmerText)),
+      ],
+    );
+
+    final current = quote(series.current, true);
+    final previous = series.previous;
+    if (previous == null) return current;
+    final earlier = quote(previous, false);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+        if (constraints.maxWidth < 212 * scale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [current, const Divider(height: 18), earlier],
+          );
+        }
+        return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            Text(_price(context, series.current, series.unit)),
-            Text(
-              '${series.market} · ${series.district} · ${_kind(l10n, series.kind)}',
+            Expanded(child: current),
+            Expanded(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: BorderDirectional(
+                    start: BorderSide(color: Color(0xFFD5DED3)),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 8),
+                  child: earlier,
+                ),
+              ),
             ),
-            Text('${l10n.marketSource} · ${series.source}'),
-            Text(
-              '${l10n.marketReported} ${_date(context, series.current.date)}'
-              '${series.current.isOutdated(DateTime.now()) ? ' · ${l10n.marketStale}' : ''}',
-            ),
-            _PriceChange(series),
           ],
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _openSeries(context, series, prices),
+        );
+      },
+    );
+  }
+}
+
+class _MarketNotice extends StatelessWidget {
+  const _MarketNotice({required this.prices, this.observation});
+
+  final MarketPrices prices;
+  final MarketObservation? observation;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cached = prices.cached;
+    final stale = observation?.isOutdated(DateTime.now()) ?? false;
+    if (!prices.isDemo && !cached && !stale) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (prices.isDemo)
+            Chip(
+              backgroundColor: const Color(0xFFEAF3AC),
+              side: const BorderSide(color: Color(0xFFD6E8D1)),
+              avatar: const Icon(
+                Icons.history,
+                size: 18,
+                color: farmerDarkGreen,
+              ),
+              label: Text(
+                l10n.marketDemoData,
+                style: const TextStyle(
+                  color: farmerDarkGreen,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          if (cached) Text(l10n.marketCached),
+          if (stale) Text(l10n.marketStale),
+        ],
       ),
     );
   }
@@ -434,7 +642,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
     try {
       await request;
     } catch (_) {
-      // The builder shows the error and retry action.
+      // Keep errors in the same loading and retry UI.
     }
   }
 
@@ -443,155 +651,311 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: _marketBackground,
-      appBar: AppBar(title: Text(l10n.dailyMarketPrices)),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: FutureBuilder(
-          future: _prices,
-          builder: (context, snapshot) {
-            final prices = snapshot.data;
-            if (prices == null || snapshot.hasError) {
-              return ListView(
+      appBar: _marketHeader(context),
+      body: AppBackground(
+        child: RefreshIndicator(
+          color: farmerGreen,
+          onRefresh: _refresh,
+          child: FutureBuilder(
+            future: _prices,
+            builder: (context, snapshot) {
+              final prices = snapshot.data;
+              final available = prices?.series ?? const <MarketSeries>[];
+              final markets =
+                  available.map((row) => row.market).toSet().toList()..sort();
+              final selectedMarket = markets.contains(_market) || _market == ''
+                  ? _market!
+                  : (markets.length == 1 ? markets.single : '');
+              final marketRows = available.where(
+                (row) => selectedMarket.isEmpty || row.market == selectedMarket,
+              );
+              final type =
+                  _type ??
+                  (marketRows.any(
+                        (row) => row.kind == MarketPriceKind.wholesale,
+                      )
+                      ? MarketPriceKind.wholesale
+                      : MarketPriceKind.retail);
+              final typeRows = marketRows.where((row) => row.kind == type);
+              final categories = typeRows
+                  .map((row) => row.product.category)
+                  .toSet();
+              final category = categories.contains(_category)
+                  ? _category
+                  : null;
+              final filtered =
+                  typeRows
+                      .where(
+                        (row) =>
+                            (category == null ||
+                                row.product.category == category) &&
+                            row.product.lookupTerms.any(
+                              (name) =>
+                                  normalizeMarketName(name).contains(_query),
+                            ),
+                      )
+                      .toList()
+                    ..sort((a, b) => _compareSeries(a, b, l10n.localeName));
+              return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(20),
-                children: [
-                  if (snapshot.hasError) ...[
-                    Text(l10n.marketLoadError),
-                    TextButton(
-                      onPressed: _refresh,
-                      child: Text(l10n.marketRetry),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 10,
+                        children: [
+                          Text(
+                            l10n.dailyMarketPrices,
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w900,
+                              color: farmerDarkGreen,
+                            ),
+                          ),
+                          if (snapshot.hasError) ...[
+                            FarmerDashboardCard(
+                              child: Text(l10n.marketLoadError),
+                            ),
+                            TextButton(
+                              onPressed: _refresh,
+                              child: Text(l10n.marketRetry),
+                            ),
+                          ] else if (prices == null)
+                            const LinearProgressIndicator(color: farmerGreen)
+                          else ...[
+                            if (available.isEmpty) ...[
+                              if (prices.isDemo || prices.cached)
+                                _MarketNotice(prices: prices),
+                              FarmerDashboardCard(
+                                child: Text(l10n.marketUnavailable),
+                              ),
+                            ] else ...[
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final picker = _MarketMenu<String>(
+                                    label: l10n.marketLabel,
+                                    value: selectedMarket,
+                                    values: ['', ...markets],
+                                    icon: Icons.place_outlined,
+                                    name: (market) => market.isEmpty
+                                        ? l10n.marketAllMarkets
+                                        : market,
+                                    onSelected: (market) =>
+                                        setState(() => _market = market),
+                                  );
+                                  if (!prices.isDemo && !prices.cached) {
+                                    return picker;
+                                  }
+                                  final notice = _MarketNotice(prices: prices);
+                                  if (prices.cached ||
+                                      constraints.maxWidth <
+                                          340 *
+                                              MediaQuery.textScalerOf(context)
+                                                  .scale(16) /
+                                              16) {
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [notice, picker],
+                                    );
+                                  }
+                                  return Row(
+                                    spacing: 10,
+                                    children: [
+                                      Flexible(child: notice),
+                                      Expanded(child: picker),
+                                    ],
+                                  );
+                                },
+                              ),
+                              _PriceTypeSelector(
+                                type: type,
+                                onSelected: (kind) =>
+                                    setState(() => _type = kind),
+                              ),
+                              FarmerDashboardCard(
+                                padding: EdgeInsets.zero,
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    hintText: l10n.marketSearch,
+                                    prefixIcon: const Icon(
+                                      Icons.search,
+                                      color: farmerGreen,
+                                    ),
+                                    enabledBorder: InputBorder.none,
+                                    border: InputBorder.none,
+                                    filled: false,
+                                  ),
+                                  style: const TextStyle(fontSize: 16),
+                                  onChanged: (value) => setState(
+                                    () => _query = normalizeMarketName(value),
+                                  ),
+                                ),
+                              ),
+                              if (categories.length > 1)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: _MarketMenu<ProductCategory?>(
+                                    label: l10n.category,
+                                    value: category,
+                                    values: [
+                                      null,
+                                      ...ProductCategory.values.where(
+                                        categories.contains,
+                                      ),
+                                    ],
+                                    icon: Icons.filter_list,
+                                    name: (value) => value == null
+                                        ? l10n.marketAllCategories
+                                        : categoryLabel(l10n, value),
+                                    onSelected: (value) =>
+                                        setState(() => _category = value),
+                                  ),
+                                ),
+                              if (filtered.isEmpty)
+                                FarmerDashboardCard(
+                                  child: Text(l10n.marketNoResults),
+                                ),
+                            ],
+                          ],
+                        ],
+                      ),
                     ),
-                  ] else
-                    const LinearProgressIndicator(),
+                  ),
+                  if (prices != null && !snapshot.hasError)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      sliver: SliverList.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final series = filtered[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 11),
+                            child: MarketPriceComparisonCard(
+                              series: series,
+                              onTap: () => _openSeries(context, series, prices),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                 ],
               );
-            }
-            final markets =
-                prices.series.map((row) => row.market).toSet().toList()..sort();
-            final chosenMarket = markets.contains(_market) ? _market : null;
-            final categories = prices.series
-                .map((row) => row.product.category)
-                .toSet();
-            final kinds = prices.series.map((row) => row.kind).toSet();
-            final category = categories.contains(_category) ? _category : null;
-            final kind = kinds.contains(_type) ? _type : null;
-            final filtered = prices.series
-                .where(
-                  (row) =>
-                      (chosenMarket == null || row.market == chosenMarket) &&
-                      (category == null || row.product.category == category) &&
-                      (kind == null || row.kind == kind) &&
-                      row.product.lookupTerms.any(
-                        (name) => normalizeMarketName(name).contains(_query),
-                      ),
-                )
-                .toList();
-            return CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.all(16),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _MarketNotice(prices: prices),
-                        if (prices.updatedAt case final updatedAt?)
-                          Text(
-                            '${l10n.marketLastUpdated} '
-                            '${DateFormat.yMMMd(l10n.localeName).add_jm().format(updatedAt.toUtc().add(const Duration(hours: 5, minutes: 30)))} '
-                            '(UTC+05:30)',
-                          ),
-                        if (prices.series.isEmpty)
-                          Text(l10n.marketUnavailable)
-                        else ...[
-                          TextField(
-                            decoration: InputDecoration(
-                              labelText: l10n.marketSearch,
-                              prefixIcon: const Icon(Icons.search),
-                            ),
-                            onChanged: (value) => setState(
-                              () => _query = normalizeMarketName(value),
-                            ),
-                          ),
-                          DropdownButton<String>(
-                            value: chosenMarket,
-                            isExpanded: true,
-                            hint: Text(l10n.marketAllMarkets),
-                            items: [
-                              DropdownMenuItem(
-                                value: null,
-                                child: Text(l10n.marketAllMarkets),
-                              ),
-                              for (final market in markets)
-                                DropdownMenuItem(
-                                  value: market,
-                                  child: Text(market),
-                                ),
-                            ],
-                            onChanged: (value) =>
-                                setState(() => _market = value),
-                          ),
-                          DropdownButton<ProductCategory>(
-                            value: category,
-                            isExpanded: true,
-                            hint: Text(l10n.marketAllCategories),
-                            items: [
-                              DropdownMenuItem(
-                                value: null,
-                                child: Text(l10n.marketAllCategories),
-                              ),
-                              for (final option in ProductCategory.values.where(
-                                categories.contains,
-                              ))
-                                DropdownMenuItem(
-                                  value: option,
-                                  child: Text(categoryLabel(l10n, option)),
-                                ),
-                            ],
-                            onChanged: (value) =>
-                                setState(() => _category = value),
-                          ),
-                          if (kinds.length > 1)
-                            DropdownButton<MarketPriceKind>(
-                              value: kind,
-                              isExpanded: true,
-                              hint: Text(l10n.marketAllKinds),
-                              items: [
-                                DropdownMenuItem(
-                                  value: null,
-                                  child: Text(l10n.marketAllKinds),
-                                ),
-                                for (final option
-                                    in MarketPriceKind.values.where(
-                                      kinds.contains,
-                                    ))
-                                  DropdownMenuItem(
-                                    value: option,
-                                    child: Text(_kind(l10n, option)),
-                                  ),
-                              ],
-                              onChanged: (value) =>
-                                  setState(() => _type = value),
-                            ),
-                          if (filtered.isEmpty) Text(l10n.marketNoResults),
-                        ],
-                      ],
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MarketMenu<T> extends StatelessWidget {
+  const _MarketMenu({
+    required this.label,
+    required this.value,
+    required this.values,
+    required this.icon,
+    required this.name,
+    required this.onSelected,
+  });
+
+  final String label;
+  final T value;
+  final List<T> values;
+  final IconData icon;
+  final String Function(T) name;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => FarmerDashboardCard(
+    padding: EdgeInsets.zero,
+    child: PopupMenuButton<int>(
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      tooltip: label,
+      initialValue: values.indexOf(value),
+      onSelected: (index) => onSelected(values[index]),
+      itemBuilder: (_) => [
+        for (var i = 0; i < values.length; i++)
+          PopupMenuItem(value: i, child: Text(name(values[i]))),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(icon, color: farmerDarkGreen),
+            Expanded(
+              child: Text(
+                name(value),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: farmerText,
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down, color: farmerDarkGreen),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _PriceTypeSelector extends StatelessWidget {
+  const _PriceTypeSelector({required this.type, required this.onSelected});
+
+  final MarketPriceKind type;
+  final ValueChanged<MarketPriceKind> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FarmerDashboardCard(
+      padding: const EdgeInsets.all(3),
+      child: Row(
+        children: [
+          for (final option in MarketPriceKind.values)
+            Expanded(
+              child: Semantics(
+                selected: type == option,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: type == option
+                        ? farmerDarkGreen
+                        : Colors.white,
+                    foregroundColor: type == option
+                        ? Colors.white
+                        : farmerDarkGreen,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 8,
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  sliver: SliverList.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) =>
-                        _PriceCard(series: filtered[index], prices: prices),
+                  onPressed: () => onSelected(option),
+                  child: Text(
+                    option == MarketPriceKind.wholesale
+                        ? l10n.marketWholesaleTab
+                        : l10n.marketRetailTab,
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              ],
-            );
-          },
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }

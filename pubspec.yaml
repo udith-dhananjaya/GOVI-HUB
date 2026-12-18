@@ -37,6 +37,7 @@ flutter:
   assets:
     - assets/images/govihub_splash.png
     - assets/images/govihub_background.png
+    - assets/images/market/
     - assets/market_products.json
 
 flutter_launcher_icons:

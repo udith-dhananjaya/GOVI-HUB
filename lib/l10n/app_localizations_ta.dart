@@ -130,6 +130,22 @@ class AppLocalizationsTa extends AppLocalizations {
       'அறிக்கை நாளுடன் முடியும் ஏழு நாட்கள். வெற்று நாட்களுக்கு விலை அறிவிக்கப்படவில்லை. மாற்றங்களுக்கும் சராசரிக்கும் விலை வரம்பின் நடுப்புள்ளி பயன்படுத்தப்படுகிறது.';
 
   @override
+  String get marketWholesaleTab => 'மொத்த விலை';
+
+  @override
+  String get marketRetailTab => 'சில்லறை விலை';
+
+  @override
+  String marketPerUnit(String unit) {
+    return 'ஒரு $unitக்கு';
+  }
+
+  @override
+  String marketRupees(String amount) {
+    return 'ரூ. $amount';
+  }
+
+  @override
   String get marketUnitKg => 'கி.கி.';
 
   @override

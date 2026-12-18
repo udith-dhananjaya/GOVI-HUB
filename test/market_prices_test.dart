@@ -36,6 +36,31 @@ MarketSeries series(
   ],
 }, product);
 
+Widget marketApp(
+  Widget home, {
+  Map<String, WidgetBuilder> routes = const {},
+  Locale locale = const Locale('en'),
+  double scale = 1,
+}) => MaterialApp(
+  home: home,
+  routes: routes,
+  locale: locale,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+    child: child!,
+  ),
+);
+
+Future<void> tapMarket(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late MarketCatalog catalog;
@@ -84,65 +109,60 @@ void main() {
     }
   }, skip: demo.isEmpty);
 
-  testWidgets('demo shows dashboard trends, filters and both reported dates', (
-    tester,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(900, 1600));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.runAsync(() => MarketPriceService.instance.load());
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(
-          body: SingleChildScrollView(child: FarmerMarketPrices()),
+  testWidgets(
+    'demo shows dashboard trends and the two designs using reported dates',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(760, 1550));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final data = await tester.runAsync(() => MarketPriceService().load());
+      final prices = data!;
+      await tester.pumpWidget(
+        marketApp(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: FarmerMarketPrices(
+                loader: ({required refresh}) async => prices,
+              ),
+            ),
+          ),
+          routes: {
+            AppRoutes.marketPrices: (_) => MarketPricesScreen(
+              loader: ({required refresh}) async => prices,
+            ),
+          },
         ),
-        routes: {AppRoutes.marketPrices: (_) => const MarketPricesScreen()},
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Demo Data'), findsOneWidget);
-    expect(find.text('LKR 425.00 / kg'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_upward), findsNWidgets(2));
-    expect(find.byIcon(Icons.arrow_downward), findsNWidgets(2));
-    await tester.tap(find.text('View All Prices'));
-    await tester.pumpAndSettle();
-    expect(find.text('Daily Market Prices'), findsOneWidget);
-
-    final search = find.byType(TextField);
-    final tomatoCards = find.descendant(
-      of: find.byType(ListTile),
-      matching: find.text('Tomato'),
-    );
-    for (final alias in ['Tomato', 'තක්කාලි', 'தக்காளி']) {
-      await tester.enterText(search, alias);
+      );
       await tester.pumpAndSettle();
-      expect(tomatoCards, findsNWidgets(2));
-    }
-    await tester.tap(find.text('All price types'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Retail Price').last);
-    await tester.pumpAndSettle();
-    expect(find.text('LKR 455.00 / kg'), findsOneWidget);
-    expect(find.text('LKR 425.00 / kg'), findsNothing);
-    await tester.tap(find.text('Retail Price'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Wholesale Price').last);
-    await tester.pumpAndSettle();
-    expect(find.text('LKR 425.00 / kg'), findsOneWidget);
-    await tester.tap(tomatoCards);
-    await tester.pumpAndSettle();
-    expect(find.text('Demo Data'), findsOneWidget);
-    expect(find.text('Price History'), findsOneWidget);
-    final bars = tester
-        .widgetList<Tooltip>(find.byType(Tooltip))
-        .map((tooltip) => tooltip.message)
-        .whereType<String>()
-        .where((message) => message.contains('LKR'));
-    expect(bars, hasLength(2));
-    expect(bars.any((message) => message.contains('375.00')), isTrue);
-    expect(bars.any((message) => message.contains('425.00')), isTrue);
-  }, skip: demo.isEmpty);
+      expect(find.text('Demo Data'), findsOneWidget);
+      expect(find.text('LKR 425.00 / kg'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_upward), findsNWidgets(2));
+      expect(find.byIcon(Icons.arrow_downward), findsNWidgets(2));
+      await tapMarket(tester, find.text('View All Prices'));
+      expect(find.text('Daily Market Prices'), findsOneWidget);
+      expect(find.text('Demo Data'), findsOneWidget);
+      final catalogTomato = catalog.products['tomato']!;
+      final tomatoCard = find.descendant(
+        of: find.byType(MarketPriceComparisonCard),
+        matching: find.text('Tomato'),
+      );
+      for (final alias in catalogTomato.names.values) {
+        await tester.enterText(find.byType(TextField), alias);
+        await tester.pumpAndSettle();
+        expect(find.byType(MarketPriceComparisonCard), findsOneWidget);
+        expect(tomatoCard, findsOneWidget);
+      }
+      expect(find.text('Rs. 425'), findsOneWidget);
+      expect(find.text('Rs. 375'), findsOneWidget);
+      expect(find.text('06 Jan 2026'), findsOneWidget);
+      expect(find.text('05 Jan 2026'), findsOneWidget);
+      await tapMarket(tester, find.text('Retail'));
+      expect(find.text('Rs. 455'), findsOneWidget);
+      expect(find.text('Rs. 425'), findsNothing);
+      await tapMarket(tester, find.text('Wholesale'));
+      expect(find.text('Rs. 425'), findsOneWidget);
+    },
+    skip: demo.isEmpty,
+  );
 
   testWidgets('demo reference leaves the farmer selling price editable', (
     tester,
