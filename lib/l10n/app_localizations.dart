@@ -967,6 +967,18 @@ abstract class AppLocalizations {
   /// **'Search fresh products...'**
   String get customerSearchHint;
 
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @allProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allProducts;
+
   /// No description provided for @myProfile.
   ///
   /// In en, this message translates to:
@@ -988,7 +1000,7 @@ abstract class AppLocalizations {
   /// No description provided for @featuredProducts.
   ///
   /// In en, this message translates to:
-  /// **'Available Products'**
+  /// **'Featured Products'**
   String get featuredProducts;
 
   /// No description provided for @viewAll.

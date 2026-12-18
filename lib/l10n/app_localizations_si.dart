@@ -462,6 +462,12 @@ class AppLocalizationsSi extends AppLocalizations {
   String get customerSearchHint => 'නැවුම් නිෂ්පාදන සොයන්න...';
 
   @override
+  String get categories => 'කාණ්ඩ';
+
+  @override
+  String get allProducts => 'සියල්ල';
+
+  @override
   String get myProfile => 'මගේ පැතිකඩ';
 
   @override
@@ -471,7 +477,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get recentRequests => 'මෑත ඉල්ලීම්';
 
   @override
-  String get featuredProducts => 'ලබාගත හැකි නිෂ්පාදන';
+  String get featuredProducts => 'විශේෂ නිෂ්පාදන';
 
   @override
   String get viewAll => 'සියල්ල බලන්න';

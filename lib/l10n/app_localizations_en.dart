@@ -463,6 +463,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerSearchHint => 'Search fresh products...';
 
   @override
+  String get categories => 'Categories';
+
+  @override
+  String get allProducts => 'All';
+
+  @override
   String get myProfile => 'My Profile';
 
   @override
@@ -472,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentRequests => 'Recent Requests';
 
   @override
-  String get featuredProducts => 'Available Products';
+  String get featuredProducts => 'Featured Products';
 
   @override
   String get viewAll => 'View All';

@@ -465,6 +465,12 @@ class AppLocalizationsTa extends AppLocalizations {
   String get customerSearchHint => 'புதிய விளைபொருட்களைத் தேடுங்கள்...';
 
   @override
+  String get categories => 'வகைகள்';
+
+  @override
+  String get allProducts => 'அனைத்தும்';
+
+  @override
   String get myProfile => 'எனது சுயவிவரம்';
 
   @override
@@ -474,7 +480,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get recentRequests => 'சமீபத்திய கோரிக்கைகள்';
 
   @override
-  String get featuredProducts => 'கிடைக்கும் பொருட்கள்';
+  String get featuredProducts => 'சிறப்புப் பொருட்கள்';
 
   @override
   String get viewAll => 'அனைத்தையும் பார்க்க';
