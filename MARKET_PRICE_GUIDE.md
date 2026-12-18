@@ -1,6 +1,6 @@
 # GoviHub daily market prices
 
-Farmers can see dated wholesale and retail reference prices, check a seven-day chart, and compare compatible prices before entering their own selling price. The app keeps the existing product editor and camera flow. No production records, Firebase rules, or scheduled writes were activated for this implementation.
+Farmers can see dated wholesale and retail reference prices, compare the two latest reports, and review up to seven available reporting dates before entering their own selling price. The app keeps the existing product editor and camera flow. No production records, Firebase rules, or scheduled writes were activated for this implementation.
 
 ## Source investigation
 
@@ -51,7 +51,9 @@ Before production use, deploy the reader rules separately with approval, establi
 
 The app shares the recent in-memory result and falls back to the Firestore device cache on a network failure. The dashboard remains usable while prices load. The list shows report dates and marks older prices. Cached prices have an offline label. The editor matches exact catalog aliases and compatible units. When reports have the same date it prefers the chosen district and then wholesale. The reference has no effect on entered prices or whether a product can be saved.
 
-The change is the latest midpoint minus the previous comparable midpoint. The percentage is that change divided by the positive previous midpoint, multiplied by 100. For single prices the midpoint equals the reported value. In history, missing dates appear as gaps. The chart ends on the latest report date. Its high and low use published range limits, and its average uses the midpoints of reported observations within those seven calendar days.
+Each comparison uses the two latest available observations for one series, even when the reports are several days apart. A series keeps the product, market, district, source, price type and unit together. When a report contains a range, the card shows both endpoints and the change uses the range midpoint. A record with no earlier observation shows a clear unavailable message. An unchanged price has its own neutral indicator.
+
+The history page lists up to seven actual observations, newest first, and highlights the latest price. The list replaces the chart so farmers can read the dates and amounts directly. Product switching stays in the selected market and price type. The market illustrations were generated for GoviHub and optimized for use as local thumbnails. Catalog IDs without an illustration use a leaf placeholder.
 
 ## Files
 
@@ -64,13 +66,13 @@ The change is the latest midpoint minus the previous comparable midpoint. The pe
 | `.github/workflows/market-prices.yml` | Scheduled and manual jobs, validation, and gated OIDC authentication. |
 | `.gitignore` | Excludes GitHub Actions temporary Google credential files. |
 | `lib/services/market_price_service.dart` | Catalog lookup, unit-safe references, calculations, bounded loading and caching. |
-| `lib/screen/market_prices_screen.dart` | Dashboard cards, filters, price details, history chart and form reference. |
+| `lib/screen/market_prices_screen.dart` | Dashboard preview, comparison cards, filters, dated history list and form reference. |
 | `test/market_prices_test.dart` | Unit and widget checks for matching, units, dates, prices and cached UI. Test amounts are synthetic. |
 | `lib/main.dart`, `lib/routes/app_routes.dart` | Routes to the farmer's market price screen through the existing role guard. |
 | `lib/screen/farmer_dashboard.dart`, `lib/screen/add_product.dart` | Adds market prices to the dashboard and an optional reference to Add and Edit Product. |
 | `lib/l10n/app_en.arb`, `lib/l10n/app_si.arb`, `lib/l10n/app_ta.arb` | Source translations. |
 | `lib/l10n/app_localizations.dart`, `lib/l10n/app_localizations_en.dart`, `lib/l10n/app_localizations_si.dart`, `lib/l10n/app_localizations_ta.dart` | Generated localization accessors. |
-| `pubspec.yaml` | Registers the shared catalog asset. |
+| `pubspec.yaml` | Registers the shared catalog and market illustrations. |
 | `firestore.rules` | Adds read-only access to the market snapshot for app accounts. |
 | `test/firestore_product_images.mjs` | Extends the existing local Firestore rules harness with market snapshot permissions. |
 | `PROJECT_PROGRESS.md` | Records verified results and remaining setup. |
@@ -89,4 +91,4 @@ flutter test --dart-define-from-file=GoviHub_demo.json
 flutter run -d <wireless-device-id> --dart-define-from-file=GoviHub_demo.json
 ```
 
-On Windows, this snapshot can exceed the batch command limit when Flutter adds its Gradle arguments. The tested workaround builds the debug APK through the Gradle Java wrapper with the original encoded define in the process-only `ORG_GRADLE_PROJECT_dart-defines` variable. Flutter then launches the prebuilt APK with `--use-application-binary` and the same JSON file.
+On Windows, this snapshot can exceed the batch command limit when Flutter adds its Gradle arguments. The tested workaround builds the debug APK through the Gradle Java wrapper with the original encoded define in the process-only `ORG_GRADLE_PROJECT_dart-defines` variable. For an in-place update, install that APK with `adb install -r` and open GoviHub on the phone.

@@ -575,7 +575,7 @@ class _DashboardMarketMessage extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 12,
     children: [
-      const Icon(Icons.bar_chart_rounded, size: 32, color: farmerGreen),
+      const Icon(Icons.insights_outlined, size: 32, color: farmerGreen),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -620,7 +620,7 @@ class _DashboardPriceRow extends StatelessWidget {
         child: Row(
           spacing: 8,
           children: [
-            const Icon(Icons.bar_chart_rounded, size: 20, color: farmerGreen),
+            MarketProductImage(productId: series.product.id, size: 36),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,30 +632,28 @@ class _DashboardPriceRow extends StatelessWidget {
                     children: [
                       Text(
                         series.product.name(locale),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      Text(
-                        _price(context, series.current, series.unit),
                         style: const TextStyle(
-                          color: farmerDarkGreen,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
                         ),
                       ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
                       Text(
-                        '${series.market} · ${_kind(l10n, series.kind)} · ${_date(context, series.current.date)}',
+                        '${_amount(context, series.current)} / ${_unit(l10n, series.unit)}',
                         style: const TextStyle(
-                          color: farmerSecondaryText,
-                          fontSize: 12,
+                          color: farmerDarkGreen,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
                         ),
                       ),
                       PriceChangeBadge(series, compact: true),
                     ],
+                  ),
+                  Text(
+                    '${series.market} · ${_kind(l10n, series.kind)} · ${_date(context, series.current.date)}',
+                    style: const TextStyle(
+                      color: farmerSecondaryText,
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),

@@ -142,10 +142,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Demo Data'), findsOneWidget);
-      expect(find.text('LKR 425.00 / kg'), findsOneWidget);
+      expect(find.text('Rs. 425 / kg'), findsOneWidget);
       expect(find.byIcon(Icons.arrow_upward), findsNWidgets(2));
       expect(find.byIcon(Icons.arrow_downward), findsNWidgets(2));
-      await tapMarket(tester, find.text('LKR 425.00 / kg'));
+      await tapMarket(tester, find.text('Rs. 425 / kg'));
       expect(find.byType(MarketPriceHistoryList), findsOneWidget);
       expect(find.text('Up Rs. 50 per kg'), findsOneWidget);
       tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -273,4 +273,189 @@ void main() {
     expect(priceChangePercentage(100, null), isNull);
     expect(priceChangePercentage(100, 100), 0);
   });
+
+  testWidgets(
+    'market and price type filters keep navigation in the same series',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 1024));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final tomato = catalog.products['tomato']!;
+      final carrot = catalog.products['carrot']!;
+      final data = MarketPrices([
+        series(tomato),
+        series(tomato, market: 'Dambulla', kind: 'retail'),
+        series(tomato, market: 'Dambulla'),
+        series(carrot, market: 'Dambulla', kind: 'retail', unit: 'gram'),
+        series(carrot),
+      ], cached: true);
+      await tester.pumpWidget(
+        marketApp(
+          MarketPricesScreen(loader: ({required refresh}) async => data),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Showing saved prices'), findsOneWidget);
+      await tapMarket(tester, find.text('All markets'));
+      await tapMarket(tester, find.text('Dambulla'));
+      await tapMarket(tester, find.text('Retail'));
+      expect(find.byType(MarketPriceComparisonCard), findsNWidgets(2));
+      final cards = tester.widgetList<MarketPriceComparisonCard>(
+        find.byType(MarketPriceComparisonCard),
+      );
+      expect(
+        cards.every(
+          (card) =>
+              card.series.market == 'Dambulla' &&
+              card.series.kind == MarketPriceKind.retail,
+        ),
+        isTrue,
+      );
+      await tapMarket(tester, find.text('Carrot'));
+      expect(find.text('Dambulla · Retail Price'), findsOneWidget);
+      expect(find.text('Price per g'), findsOneWidget);
+      await tapMarket(tester, find.text('Next product'));
+      expect(find.text('Tomato'), findsOneWidget);
+      expect(find.text('Price per kg'), findsOneWidget);
+      await tapMarket(tester, find.text('Previous product'));
+      expect(find.text('Carrot'), findsOneWidget);
+      await tapMarket(tester, find.byType(PopupMenuButton<MarketSeries>));
+      await tapMarket(tester, find.text('Tomato'));
+      expect(find.text('Dambulla · Retail Price'), findsOneWidget);
+      expect(find.text('Price per kg'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<MarketPriceComparisonCard>(
+              find.byType(MarketPriceComparisonCard),
+            )
+            .every(
+              (card) =>
+                  card.series.market == 'Dambulla' &&
+                  card.series.kind == MarketPriceKind.retail,
+            ),
+        isTrue,
+      );
+      final search = find.byType(TextField);
+      await tester.enterText(search, 'unknown');
+      await tester.pumpAndSettle();
+      expect(find.text('No prices match these filters.'), findsOneWidget);
+      await tester.enterText(search, tomato.name('ta'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MarketPriceComparisonCard), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'renders seven available dates in order without inventing gap prices',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(450, 1100));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      const dates = [
+        '2026-12-15',
+        '2026-12-12',
+        '2026-12-11',
+        '2026-12-08',
+        '2026-12-05',
+        '2026-12-04',
+        '2026-12-01',
+      ];
+      final history = series(
+        catalog.products['lime']!,
+        history: [for (final date in dates) observation(date, 123450, 123450)],
+      );
+      final prices = MarketPrices([history], cached: false);
+      await tester.pumpWidget(
+        marketApp(
+          MarketPricesScreen(loader: ({required refresh}) async => prices),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final comparison = find.byType(MarketPriceComparisonCard);
+      expect(
+        find.descendant(
+          of: comparison,
+          matching: find.byIcon(Icons.eco_outlined),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('No Change'), findsOneWidget);
+      expect(find.byIcon(Icons.horizontal_rule), findsOneWidget);
+      await tapMarket(tester, find.text('Lime'));
+      double lastTop = 0;
+      for (final day in dates) {
+        final row = find.byKey(ValueKey(DateTime.parse('${day}T00:00:00Z')));
+        expect(row, findsOneWidget);
+        final y = tester.getTopLeft(row).dy;
+        expect(y, greaterThan(lastTop));
+        lastTop = y;
+      }
+      expect(find.text('14 Dec 2026'), findsNothing);
+      expect(find.text('Rs. 1,234.50'), findsNWidgets(7));
+    },
+  );
+
+  testWidgets('one reported price has no previous price or direction', (
+    tester,
+  ) async {
+    final only = series(
+      catalog.products['carrot']!,
+      history: [observation('2026-12-15', 3325, 3325)],
+    );
+    final data = MarketPrices([only], cached: false);
+    await tester.pumpWidget(
+      marketApp(MarketPricesScreen(loader: ({required refresh}) async => data)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Previous price unavailable'), findsOneWidget);
+    expect(find.text('Rs. 33.25'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
+    await tapMarket(tester, find.text('Carrot'));
+    expect(find.text('Previous price unavailable'), findsOneWidget);
+    expect(find.byType(MarketPriceHistoryList), findsOneWidget);
+    expect(find.text('15 Dec 2026'), findsOneWidget);
+    expect(find.text('Next product'), findsNothing);
+  });
+
+  for (final language in ['en', 'si', 'ta']) {
+    testWidgets(
+      'comparison and history fit 320px with 200% text in $language',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(320, 720));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final tomato = catalog.products['tomato']!;
+        final record = series(tomato);
+        final prices = MarketPrices([record], cached: false, isDemo: true);
+        await tester.pumpWidget(
+          marketApp(
+            MarketPricesScreen(loader: ({required refresh}) async => prices),
+            locale: Locale(language),
+            scale: 2,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final scroll = find.byType(Scrollable).first;
+        final name = find.text(tomato.name(language));
+        await tester.scrollUntilVisible(
+          name.hitTestable(),
+          130,
+          scrollable: scroll,
+        );
+        await tapMarket(tester, name);
+        final context = tester.element(find.byType(MarketPriceDetailsScreen));
+        final l10n = AppLocalizations.of(context)!;
+        expect(find.text(l10n.marketDemoData), findsOneWidget);
+        final historyTitle = find.text(l10n.marketPriceHistory).hitTestable();
+        await tester.scrollUntilVisible(
+          historyTitle,
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(historyTitle, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }
