@@ -144,6 +144,19 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
+  String marketUpBy(String amount) {
+    return '$amount කින් ඉහළට';
+  }
+
+  @override
+  String marketDownBy(String amount) {
+    return '$amount කින් පහළට';
+  }
+
+  @override
+  String get marketPreviousUnavailable => 'පෙර මිල ලබාගත නොහැක';
+
+  @override
   String get marketUnitKg => 'කි.ග්‍රෑ.';
 
   @override

@@ -194,6 +194,88 @@ class _PriceChange extends StatelessWidget {
   }
 }
 
+class PriceChangeBadge extends StatelessWidget {
+  const PriceChangeBadge(
+    this.series, {
+    super.key,
+    this.compact = false,
+    this.withUnit = false,
+  });
+
+  final MarketSeries series;
+  final bool compact;
+  final bool withUnit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final change = series.change;
+    final (icon, foreground, background) = switch (change?.sign) {
+      1 => (
+        Icons.arrow_upward,
+        const Color(0xFF185A2B),
+        const Color(0xFFD8F0D1),
+      ),
+      -1 => (
+        Icons.arrow_downward,
+        const Color(0xFF9B2118),
+        const Color(0xFFFCE4DF),
+      ),
+      0 => (
+        Icons.horizontal_rule,
+        const Color(0xFF424B48),
+        const Color(0xFFF0F2F1),
+      ),
+      _ => (
+        Icons.info_outline,
+        const Color(0xFF424B48),
+        const Color(0xFFF0F2F1),
+      ),
+    };
+    final money = change == null ? '' : _comparisonMoney(context, change.abs());
+    final amount = withUnit
+        ? '$money ${l10n.marketPerUnit(_unit(l10n, series.unit))}'
+        : money;
+    final label = switch (change?.sign) {
+      1 => l10n.marketUpBy(amount),
+      -1 => l10n.marketDownBy(amount),
+      0 => l10n.marketNoChange,
+      _ => l10n.marketPreviousUnavailable,
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(compact ? 8 : 13),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 6 : 10,
+          vertical: compact ? 2 : 9,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 5,
+          children: [
+            Icon(icon, color: foreground, size: compact ? 16 : 24),
+            Flexible(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: foreground,
+                  fontWeight: FontWeight.w800,
+                  fontSize: compact ? 13 : 19,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class MarketPriceComparisonCard extends StatelessWidget {
   const MarketPriceComparisonCard({
     super.key,
@@ -269,7 +351,7 @@ class MarketPriceComparisonCard extends StatelessWidget {
             '${series.market} \u00b7 ${_kind(l10n, series.kind)}',
             style: const TextStyle(fontSize: 14, color: farmerSecondaryText),
           ),
-          _PriceChange(series),
+          PriceChangeBadge(series),
         ],
       ),
     );

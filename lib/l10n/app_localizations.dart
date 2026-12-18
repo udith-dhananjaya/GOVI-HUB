@@ -349,6 +349,24 @@ abstract class AppLocalizations {
   /// **'Rs. {amount}'**
   String marketRupees(String amount);
 
+  /// No description provided for @marketUpBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {amount}'**
+  String marketUpBy(String amount);
+
+  /// No description provided for @marketDownBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {amount}'**
+  String marketDownBy(String amount);
+
+  /// No description provided for @marketPreviousUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous price unavailable'**
+  String get marketPreviousUnavailable;
+
   /// No description provided for @marketUnitKg.
   ///
   /// In en, this message translates to:

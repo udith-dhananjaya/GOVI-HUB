@@ -153,6 +153,7 @@ void main() {
       }
       expect(find.text('Rs. 425'), findsOneWidget);
       expect(find.text('Rs. 375'), findsOneWidget);
+      expect(find.text('Up Rs. 50'), findsOneWidget);
       expect(find.text('06 Jan 2026'), findsOneWidget);
       expect(find.text('05 Jan 2026'), findsOneWidget);
       await tapMarket(tester, find.text('Retail'));

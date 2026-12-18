@@ -146,6 +146,19 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String marketUpBy(String amount) {
+    return '$amount உயர்வு';
+  }
+
+  @override
+  String marketDownBy(String amount) {
+    return '$amount குறைவு';
+  }
+
+  @override
+  String get marketPreviousUnavailable => 'முந்தைய விலை கிடைக்கவில்லை';
+
+  @override
   String get marketUnitKg => 'கி.கி.';
 
   @override

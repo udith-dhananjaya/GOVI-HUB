@@ -144,6 +144,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String marketUpBy(String amount) {
+    return 'Up $amount';
+  }
+
+  @override
+  String marketDownBy(String amount) {
+    return 'Down $amount';
+  }
+
+  @override
+  String get marketPreviousUnavailable => 'Previous price unavailable';
+
+  @override
   String get marketUnitKg => 'kg';
 
   @override
