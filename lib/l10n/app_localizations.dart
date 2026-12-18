@@ -961,6 +961,18 @@ abstract class AppLocalizations {
   /// **'Discover fresh products and connect directly with local farmers.'**
   String get customerDashboardDescription;
 
+  /// No description provided for @customerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search fresh products...'**
+  String get customerSearchHint;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My Profile'**
+  String get myProfile;
+
   /// No description provided for @quickActions.
   ///
   /// In en, this message translates to:

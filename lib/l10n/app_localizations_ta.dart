@@ -462,6 +462,12 @@ class AppLocalizationsTa extends AppLocalizations {
       'புதிய விளைபொருட்களைக் கண்டறிந்து உள்ளூர் விவசாயிகளுடன் நேரடியாக இணையுங்கள்.';
 
   @override
+  String get customerSearchHint => 'புதிய விளைபொருட்களைத் தேடுங்கள்...';
+
+  @override
+  String get myProfile => 'எனது சுயவிவரம்';
+
+  @override
   String get quickActions => 'விரைவான செயல்கள்';
 
   @override

@@ -358,13 +358,15 @@ class _GoviHubAppState extends State<GoviHubApp> {
             );
 
           case AppRoutes.browseProducts:
-            return MaterialPageRoute(
-              builder: (_) => const BrowseProductsScreen(),
-            );
-
           case AppRoutes.matchProducts:
+            final arguments = settings.arguments;
             return MaterialPageRoute(
-              builder: (_) => const BrowseProductsScreen(matching: true),
+              builder: (_) => BrowseProductsScreen(
+                matching: settings.name == AppRoutes.matchProducts,
+                arguments: arguments is BrowseProductsArguments
+                    ? arguments
+                    : null,
+              ),
             );
 
           case AppRoutes.customerProductDetails:

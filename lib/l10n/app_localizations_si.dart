@@ -459,6 +459,12 @@ class AppLocalizationsSi extends AppLocalizations {
       'නැවුම් නිෂ්පාදන සොයා දේශීය ගොවීන් සමඟ සෘජුව සම්බන්ධ වන්න.';
 
   @override
+  String get customerSearchHint => 'නැවුම් නිෂ්පාදන සොයන්න...';
+
+  @override
+  String get myProfile => 'මගේ පැතිකඩ';
+
+  @override
   String get quickActions => 'ඉක්මන් ක්‍රියාමාර්ග';
 
   @override

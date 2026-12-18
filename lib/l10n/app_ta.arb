@@ -144,6 +144,8 @@
   "customerWelcome": "வரவேற்கிறோம்!",
   "customerWelcomeNamed": "வணக்கம், {name}!",
   "customerDashboardDescription": "புதிய விளைபொருட்களைக் கண்டறிந்து உள்ளூர் விவசாயிகளுடன் நேரடியாக இணையுங்கள்.",
+  "customerSearchHint": "புதிய விளைபொருட்களைத் தேடுங்கள்...",
+  "myProfile": "எனது சுயவிவரம்",
   "quickActions": "விரைவான செயல்கள்",
   "recentRequests": "சமீபத்திய கோரிக்கைகள்",
   "featuredProducts": "கிடைக்கும் பொருட்கள்",

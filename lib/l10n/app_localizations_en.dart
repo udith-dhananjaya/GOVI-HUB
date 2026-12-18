@@ -460,6 +460,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Discover fresh products and connect directly with local farmers.';
 
   @override
+  String get customerSearchHint => 'Search fresh products...';
+
+  @override
+  String get myProfile => 'My Profile';
+
+  @override
   String get quickActions => 'Quick Actions';
 
   @override

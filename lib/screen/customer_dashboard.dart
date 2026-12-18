@@ -1,31 +1,73 @@
-import '../routes/app_routes.dart';
-import '../services/product_service.dart';
-import 'product_widgets.dart';
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../routes/app_routes.dart';
+import '../services/product_service.dart';
 import '../widgets/app_background.dart';
 import '../widgets/customer_welcome_banner.dart';
 import '../widgets/dashboard_chrome.dart';
+import '../widgets/farmer_dashboard_card.dart';
+import 'browse_products.dart';
+import 'product_widgets.dart';
 
 class CustomerDashboard extends StatefulWidget {
-  const CustomerDashboard({super.key, this.customerName});
+  const CustomerDashboard({super.key, this.customerName, this.products});
 
   final String? customerName;
+  final Stream<List<Product>>? products;
 
   @override
   State<CustomerDashboard> createState() => _CustomerDashboardState();
 }
 
 class _CustomerDashboardState extends State<CustomerDashboard> {
-  late final _products = ProductService.instance.watchMarketplace();
+  final _search = TextEditingController();
+  final _products = ValueNotifier(const AsyncSnapshot<List<Product>>.waiting());
+  late final StreamSubscription<List<Product>> _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // The preview and browsing routes share one live marketplace subscription.
+    final stream =
+        widget.products ?? ProductService.instance.watchMarketplace();
+    _subscription = stream.listen(
+      (products) => _products.value = AsyncSnapshot.withData(
+        ConnectionState.active,
+        products,
+      ),
+      onError: (Object error, StackTrace stack) => _products.value =
+          AsyncSnapshot.withError(ConnectionState.active, error, stack),
+    );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    _products.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _browse([String query = '']) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.pushNamed(
+      context,
+      AppRoutes.browseProducts,
+      arguments: BrowseProductsArguments(
+        products: _products,
+        query: query.trim(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final name = widget.customerName?.trim() ?? '';
-
+    final browse = BrowseProductsArguments(products: _products);
     return Scaffold(
       backgroundColor: const Color(0xFFF5F9F3),
       appBar: dashboardHeader(
@@ -49,182 +91,157 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                         : l10n.customerWelcomeNamed(name),
                     description: l10n.customerDashboardDescription,
                   ),
-                  const SizedBox(height: 24),
-
-                  Text(
-                    l10n.quickActions,
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
+                  const SizedBox(height: 10),
+                  FarmerDashboardCard(
+                    padding: EdgeInsets.zero,
+                    child: TextField(
+                      controller: _search,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: _browse,
+                      decoration: InputDecoration(
+                        hintText: l10n.customerSearchHint,
+                        hintStyle: const TextStyle(color: farmerSecondaryText),
+                        contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                          14,
+                          10,
+                          0,
+                          10,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        suffixIcon: IconButton(
+                          tooltip: l10n.search,
+                          onPressed: () => _browse(_search.text),
+                          icon: const Icon(Icons.search, color: farmerGreen),
+                        ),
+                      ),
                     ),
                   ),
-
-                  const SizedBox(height: 14),
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _actionCard(
-                          context,
-                          l10n.browseProducts,
-                          Icons.storefront_outlined,
-                          '/browse-products',
-                        ),
+                  const SizedBox(height: 18),
+                  FarmerSectionHeading(l10n.quickActions),
+                  const SizedBox(height: 8),
+                  DashboardQuickActions(
+                    actions: [
+                      DashboardQuickAction(
+                        label: l10n.browseProducts,
+                        icon: Icons.shopping_basket_outlined,
+                        color: farmerGreen,
+                        route: AppRoutes.browseProducts,
+                        arguments: browse,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _actionCard(
-                          context,
-                          l10n.myRequests,
-                          Icons.shopping_bag_outlined,
-                          '/my-requests',
-                        ),
+                      DashboardQuickAction(
+                        label: l10n.myRequests,
+                        icon: Icons.assignment_outlined,
+                        color: const Color(0xFFCE7509),
+                        route: AppRoutes.myRequests,
                       ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.featuredProducts,
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      DashboardQuickAction(
+                        label: l10n.matchProducts,
+                        icon: Icons.manage_search,
+                        color: const Color(0xFF3B82F6),
+                        route: AppRoutes.matchProducts,
+                        arguments: browse,
                       ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/browse-products');
-                        },
-                        child: Text(l10n.viewAll),
+                      DashboardQuickAction(
+                        label: l10n.myProfile,
+                        icon: Icons.person_outline_rounded,
+                        color: const Color(0xFF09847C),
+                        route: AppRoutes.customerProfile,
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 12),
-
-                  TextButton.icon(
-                    icon: const Icon(Icons.tune),
-                    onPressed: () =>
-                        Navigator.pushNamed(context, AppRoutes.matchProducts),
-                    label: Text(l10n.matchProducts),
-                  ),
-                  StreamBuilder<List<Product>>(
-                    stream: _products,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return Text(l10n.productLoadFailed);
-                      }
-                      final products = snapshot.data;
-                      if (products == null) {
-                        return const LinearProgressIndicator();
-                      }
-                      final featured = products
-                          .where((product) => product.inStock)
-                          .take(3)
-                          .toList();
-                      return Column(
-                        children: [
-                          if (featured.isEmpty) Text(l10n.noProducts),
-                          for (final product in featured)
-                            Card(
-                              child: ListTile(
-                                leading: SizedBox(
-                                  width: 52,
-                                  child: ProductImage(
-                                    product: product,
-                                    height: 52,
-                                  ),
-                                ),
-                                title: Text(product.name),
-                                subtitle: Text(
-                                  '${product.priceText} · ${product.district}',
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.customerProductDetails,
-                                  arguments: product.id,
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+                  const SizedBox(height: 16),
+                  _FeaturedProducts(products: _products, onViewAll: _browse),
                 ],
               ),
             ),
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
-        selectedItemColor: const Color(0xFF247A3D),
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          if (index == 1) {
-            Navigator.pushNamed(context, '/browse-products');
-          } else if (index == 2) {
-            Navigator.pushNamed(context, '/my-requests');
-          } else if (index == 3) {
-            Navigator.pushNamed(context, '/customer-profile');
-          }
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home_outlined),
-            label: l10n.home,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.storefront_outlined),
-            label: l10n.products,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.shopping_bag_outlined),
-            label: l10n.requests,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline),
-            label: l10n.profile,
-          ),
-        ],
+      bottomNavigationBar: DashboardNavigation(
+        productsRoute: AppRoutes.browseProducts,
+        requestsRoute: AppRoutes.myRequests,
+        profileRoute: AppRoutes.customerProfile,
+        productsArguments: browse,
       ),
     );
   }
+}
 
-  Widget _actionCard(
-    BuildContext context,
-    String title,
-    IconData icon,
-    String route,
-  ) {
-    return InkWell(
-      onTap: () => Navigator.pushNamed(context, route),
-      borderRadius: BorderRadius.circular(15),
-      child: Container(
-        height: 120,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+class _FeaturedProducts extends StatelessWidget {
+  const _FeaturedProducts({required this.products, required this.onViewAll});
+
+  final ValueNotifier<AsyncSnapshot<List<Product>>> products;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Icon(icon, color: const Color(0xFF247A3D), size: 32),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            Expanded(child: FarmerSectionHeading(l10n.featuredProducts)),
+            Flexible(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: onViewAll,
+                  style: TextButton.styleFrom(foregroundColor: farmerDarkGreen),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(l10n.viewAll, textAlign: TextAlign.end),
+                      ),
+                      const Icon(Icons.chevron_right, size: 18),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ],
         ),
-      ),
+        ValueListenableBuilder<AsyncSnapshot<List<Product>>>(
+          valueListenable: products,
+          builder: (context, snapshot, _) {
+            if (snapshot.hasError) return Text(l10n.productLoadFailed);
+            final products = snapshot.data;
+            if (products == null) return const LinearProgressIndicator();
+            final featured = products
+                .where((product) => product.inStock)
+                .take(3)
+                .toList();
+            return Column(
+              children: [
+                if (featured.isEmpty) Text(l10n.noProducts),
+                for (final product in featured)
+                  Card(
+                    child: ListTile(
+                      leading: SizedBox(
+                        width: 52,
+                        child: ProductImage(product: product, height: 52),
+                      ),
+                      title: Text(product.name),
+                      subtitle: Text(
+                        '${product.priceText} · ${product.district}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.customerProductDetails,
+                        arguments: product.id,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

@@ -147,6 +147,8 @@
   "customerWelcomeNamed": "Welcome, {name}!",
   "@customerWelcomeNamed": {"placeholders": {"name": {"type": "String"}}},
   "customerDashboardDescription": "Discover fresh products and connect directly with local farmers.",
+  "customerSearchHint": "Search fresh products...",
+  "myProfile": "My Profile",
   "quickActions": "Quick Actions",
   "recentRequests": "Recent Requests",
   "featuredProducts": "Available Products",
