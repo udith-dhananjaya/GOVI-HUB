@@ -175,6 +175,54 @@ class AppLocalizationsTa extends AppLocalizations {
   String get marketLoading => 'சந்தை விலைகள் ஏற்றப்படுகின்றன…';
 
   @override
+  String get splashTagline => 'இலங்கைப் பண்ணைகளிலிருந்து புதிய விளைபொருட்கள்.';
+
+  @override
+  String get roleWelcomeTitle =>
+      'GoviHub ஐ எப்படிப் பயன்படுத்த விரும்புகிறீர்கள்?';
+
+  @override
+  String get roleFarmerDescription =>
+      'உங்கள் அறுவடையை விற்று விளைபொருட்களை நிர்வகியுங்கள்.';
+
+  @override
+  String get roleCustomerDescription =>
+      'உள்ளூர் விவசாயிகளின் புதிய விளைபொருட்களைக் கண்டறியுங்கள்.';
+
+  @override
+  String get welcomeBack => 'மீண்டும் வரவேற்கிறோம்';
+
+  @override
+  String get continueToAccount => 'உங்கள் GoviHub கணக்கில் உள்நுழையுங்கள்.';
+
+  @override
+  String get contactDetails => 'தொடர்பு விவரங்கள்';
+
+  @override
+  String get accountSecurity => 'உங்கள் கணக்கைப் பாதுகாக்கவும்';
+
+  @override
+  String get showPassword => 'கடவுச்சொல்லைக் காண்பி';
+
+  @override
+  String get hidePassword => 'கடவுச்சொல்லை மறை';
+
+  @override
+  String get otpEntryHint =>
+      'குறுஞ்செய்தியிலுள்ள 6 இலக்கக் குறியீட்டை உள்ளிடுங்கள்.';
+
+  @override
+  String get changePhoneNumber => 'தொலைபேசி எண்ணை மாற்று';
+
+  @override
+  String get saveAndContinue => 'சேமித்துத் தொடரவும்';
+
+  @override
+  String onboardingProgress(int step) {
+    return 'படி $step / 3';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

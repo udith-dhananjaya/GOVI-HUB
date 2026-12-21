@@ -397,6 +397,90 @@ abstract class AppLocalizations {
   /// **'Loading market prices…'**
   String get marketLoading;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh from Sri Lankan farms.'**
+  String get splashTagline;
+
+  /// No description provided for @roleWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you like to use GoviHub?'**
+  String get roleWelcomeTitle;
+
+  /// No description provided for @roleFarmerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell your harvest and manage your products.'**
+  String get roleFarmerDescription;
+
+  /// No description provided for @roleCustomerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find fresh produce from local farmers.'**
+  String get roleCustomerDescription;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @continueToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue to your GoviHub account.'**
+  String get continueToAccount;
+
+  /// No description provided for @contactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get contactDetails;
+
+  /// No description provided for @accountSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure your account'**
+  String get accountSecurity;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @otpEntryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your SMS.'**
+  String get otpEntryHint;
+
+  /// No description provided for @changePhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phone number'**
+  String get changePhoneNumber;
+
+  /// No description provided for @saveAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get saveAndContinue;
+
+  /// No description provided for @onboardingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 3'**
+  String onboardingProgress(int step);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

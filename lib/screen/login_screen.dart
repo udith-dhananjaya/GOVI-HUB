@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'auth_feedback.dart';
 import 'phone_verification_screen.dart';
 
@@ -55,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
             builder: (_) => PhoneVerificationScreen(
               auth: widget.auth,
               phone: normalizeSriLankanMobile(_phone.text)!,
-              color: Colors.green,
+              color: goviGreen,
             ),
           ),
         );
@@ -100,160 +101,130 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  InputDecoration _decoration(String label, IconData icon, {Widget? suffix}) =>
-      InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-        suffixIcon: suffix,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-      );
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          foregroundColor: Colors.green,
-        ),
-        body: SafeArea(
-          child: Form(
-            key: _form,
-            child: ListView(
-              padding: const EdgeInsets.all(25),
+      child: GoviHubScaffold(
+        title: l10n.login,
+        body: Form(
+          key: _form,
+          child: AutofillGroup(
+            child: GoviHubScroll(
               children: [
-                const Icon(Icons.eco, color: Colors.green, size: 75),
-                const SizedBox(height: 15),
-                Text(
-                  l10n.appTitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.green,
-                  ),
-                ),
-                const SizedBox(height: 35),
-                Text(
-                  l10n.login,
-                  style: const TextStyle(
-                    fontSize: 27,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(l10n.welcome),
-                const SizedBox(height: 24),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.emailSignIn),
-                      selected: !_phoneLogin,
-                      onSelected: _busy
-                          ? null
-                          : (_) => setState(() => _phoneLogin = false),
-                    ),
-                    ChoiceChip(
-                      label: Text(l10n.phoneSignIn),
-                      selected: _phoneLogin,
-                      onSelected: _busy
-                          ? null
-                          : (_) => setState(() => _phoneLogin = true),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                if (_phoneLogin)
-                  TextFormField(
-                    key: const ValueKey('phone-login'),
-                    controller: _phone,
-                    enabled: !_busy,
-                    keyboardType: TextInputType.phone,
-                    decoration: _decoration(
-                      l10n.phoneNumber,
-                      Icons.phone_outlined,
-                    ),
-                    validator: (value) =>
-                        normalizeSriLankanMobile(value ?? '') == null
-                        ? l10n.validMobile
-                        : null,
-                  )
-                else ...[
-                  TextFormField(
-                    key: const ValueKey('email-login'),
-                    controller: _email,
-                    enabled: !_busy,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: _decoration(l10n.email, Icons.email_outlined),
-                    validator: (value) =>
-                        isValidEmail(value ?? '') ? null : l10n.validEmail,
-                  ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _password,
-                    enabled: !_busy,
-                    obscureText: _hidePassword,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: _decoration(
-                      l10n.password,
-                      Icons.lock_outline,
-                      suffix: IconButton(
-                        onPressed: () =>
-                            setState(() => _hidePassword = !_hidePassword),
-                        icon: Icon(
-                          _hidePassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
+                const GoviHubBrand(),
+                GoviHubCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 13,
+                    children: [
+                      GoviHubHeading(l10n.welcomeBack, large: true),
+                      Text(
+                        l10n.continueToAccount,
+                        style: const TextStyle(fontSize: 16, color: goviMuted),
                       ),
-                    ),
-                    validator: (value) => value == null || value.isEmpty
-                        ? l10n.fillAllFields
-                        : null,
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: _busy ? null : _reset,
-                      child: Text(l10n.forgotPassword),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _busy ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final (phone, label) in [
+                            (false, l10n.emailSignIn),
+                            (true, l10n.phoneSignIn),
+                          ])
+                            ChoiceChip(
+                              label: Text(label),
+                              selected: _phoneLogin == phone,
+                              selectedColor: goviLight,
+                              onSelected: _busy
+                                  ? null
+                                  : (_) => setState(() => _phoneLogin = phone),
+                            ),
+                        ],
                       ),
-                    ),
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            l10n.login,
-                            style: const TextStyle(fontSize: 17),
+                      if (_phoneLogin)
+                        TextFormField(
+                          key: const ValueKey('phone-login'),
+                          controller: _phone,
+                          enabled: !_busy,
+                          keyboardType: TextInputType.phone,
+                          autofillHints: const [AutofillHints.telephoneNumber],
+                          decoration: goviField(
+                            l10n.phoneNumber,
+                            icon: Icons.phone_outlined,
+                            hint: '+94 7X XXX XXXX',
+                            required: true,
                           ),
+                          validator: (value) =>
+                              normalizeSriLankanMobile(value ?? '') == null
+                              ? l10n.validMobile
+                              : null,
+                        )
+                      else ...[
+                        TextFormField(
+                          key: const ValueKey('email-login'),
+                          controller: _email,
+                          enabled: !_busy,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: goviField(
+                            l10n.email,
+                            icon: Icons.email_outlined,
+                            required: true,
+                          ),
+                          validator: (value) => isValidEmail(value ?? '')
+                              ? null
+                              : l10n.validEmail,
+                        ),
+                        TextFormField(
+                          controller: _password,
+                          enabled: !_busy,
+                          obscureText: _hidePassword,
+                          autofillHints: const [AutofillHints.password],
+                          decoration: goviField(
+                            l10n.password,
+                            icon: Icons.lock_outline,
+                            required: true,
+                            suffix: IconButton(
+                              tooltip: _hidePassword
+                                  ? l10n.showPassword
+                                  : l10n.hidePassword,
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(
+                                      () => _hidePassword = !_hidePassword,
+                                    ),
+                              icon: Icon(
+                                _hidePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                          validator: (value) => (value?.isEmpty ?? true)
+                              ? l10n.fillAllFields
+                              : null,
+                        ),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: TextButton(
+                            onPressed: _busy ? null : _reset,
+                            child: Text(l10n.forgotPassword),
+                          ),
+                        ),
+                      ],
+                      GoviHubButton(
+                        onPressed: _submit,
+                        busy: _busy,
+                        label: _phoneLogin ? l10n.verifyPhone : l10n.login,
+                        icon: Icons.arrow_forward,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                Center(
-                  child: TextButton(
-                    onPressed: _busy ? null : widget.onRegister,
-                    child: Text(l10n.register),
-                  ),
+                GoviHubButton(
+                  label: l10n.register,
+                  secondary: true,
+                  onPressed: _busy ? null : widget.onRegister,
                 ),
               ],
             ),

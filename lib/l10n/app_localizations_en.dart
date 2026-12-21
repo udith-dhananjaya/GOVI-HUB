@@ -173,6 +173,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marketLoading => 'Loading market prices…';
 
   @override
+  String get splashTagline => 'Fresh from Sri Lankan farms.';
+
+  @override
+  String get roleWelcomeTitle => 'How would you like to use GoviHub?';
+
+  @override
+  String get roleFarmerDescription =>
+      'Sell your harvest and manage your products.';
+
+  @override
+  String get roleCustomerDescription =>
+      'Find fresh produce from local farmers.';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get continueToAccount =>
+      'Sign in to continue to your GoviHub account.';
+
+  @override
+  String get contactDetails => 'Contact details';
+
+  @override
+  String get accountSecurity => 'Secure your account';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get otpEntryHint => 'Enter the 6-digit code from your SMS.';
+
+  @override
+  String get changePhoneNumber => 'Change phone number';
+
+  @override
+  String get saveAndContinue => 'Save and continue';
+
+  @override
+  String onboardingProgress(int step) {
+    return 'Step $step of 3';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

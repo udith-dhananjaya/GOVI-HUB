@@ -13,12 +13,19 @@ Future<void> openRoleSelection(
   String next,
   String start,
 ) async {
-  await tester.tap(find.text('Get Started'));
+  final splash = find.text(start);
+  await tester.ensureVisible(splash);
+  await tester.pumpAndSettle();
+  await tester.tap(splash);
   await tester.pumpAndSettle();
   for (var step = 0; step < 2; step++) {
+    await tester.ensureVisible(find.text(next));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(next));
     await tester.pumpAndSettle();
   }
+  await tester.ensureVisible(find.text(start));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(start));
   await tester.pumpAndSettle();
 }
@@ -38,9 +45,12 @@ void main() {
       await openRoleSelection(tester, labels.next, labels.getStarted);
 
       expect(find.byType(RoleSelectionScreen), findsOneWidget);
-      await tester.tap(
-        find.text(role == 'farmer' ? labels.farmer : labels.customer),
+      final roleChoice = find.text(
+        role == 'farmer' ? labels.farmer : labels.customer,
       );
+      await tester.ensureVisible(roleChoice);
+      await tester.pumpAndSettle();
+      await tester.tap(roleChoice);
       await tester.pumpAndSettle();
 
       final registration = tester.widget<RegisterScreen>(

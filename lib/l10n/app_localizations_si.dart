@@ -173,6 +173,52 @@ class AppLocalizationsSi extends AppLocalizations {
   String get marketLoading => 'වෙළඳපොළ මිල පූරණය වෙමින්…';
 
   @override
+  String get splashTagline => 'ශ්‍රී ලංකාවේ ගොවිබිම්වලින් නැවුම් නිෂ්පාදන.';
+
+  @override
+  String get roleWelcomeTitle => 'ඔබ GoviHub භාවිත කිරීමට කැමති කෙසේද?';
+
+  @override
+  String get roleFarmerDescription =>
+      'ඔබේ අස්වැන්න විකුණා නිෂ්පාදන කළමනාකරණය කරන්න.';
+
+  @override
+  String get roleCustomerDescription =>
+      'දේශීය ගොවීන්ගෙන් නැවුම් නිෂ්පාදන සොයා ගන්න.';
+
+  @override
+  String get welcomeBack => 'නැවත සාදරයෙන් පිළිගනිමු';
+
+  @override
+  String get continueToAccount => 'ඔබේ GoviHub ගිණුමට පිවිසෙන්න.';
+
+  @override
+  String get contactDetails => 'සම්බන්ධතා විස්තර';
+
+  @override
+  String get accountSecurity => 'ඔබේ ගිණුම ආරක්ෂා කරන්න';
+
+  @override
+  String get showPassword => 'මුරපදය පෙන්වන්න';
+
+  @override
+  String get hidePassword => 'මුරපදය සඟවන්න';
+
+  @override
+  String get otpEntryHint => 'SMS පණිවිඩයේ ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.';
+
+  @override
+  String get changePhoneNumber => 'දුරකථන අංකය වෙනස් කරන්න';
+
+  @override
+  String get saveAndContinue => 'සුරකින්න සහ ඉදිරියට යන්න';
+
+  @override
+  String onboardingProgress(int step) {
+    return 'පියවර $step / 3';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

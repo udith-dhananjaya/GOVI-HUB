@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'auth_feedback.dart';
 import 'register_screen.dart';
+import 'splash_screen.dart';
 
 class AuthSessionScreen extends StatefulWidget {
   const AuthSessionScreen({
@@ -95,32 +97,25 @@ class _AuthSessionScreenState extends State<AuthSessionScreen> {
       );
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      body: SafeArea(
-        child: Center(
-          child: _loading
-              ? const CircularProgressIndicator(color: Colors.green)
-              : Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.profileLoadFailed),
-                      if (_error != null) Text(authErrorMessage(l10n, _error!)),
-                      const SizedBox(height: 12),
-                      FilledButton(
-                        onPressed: _load,
-                        child: Text(l10n.tryAgain),
-                      ),
-                      TextButton(
-                        onPressed: widget.onLogout,
-                        child: Text(l10n.logout),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
+    if (_loading) return const SplashScreen();
+    return GoviHubScaffold(
+      body: GoviHubScroll(
+        center: true,
+        children: [
+          const GoviHubBrand(),
+          GoviHubNotice(
+            _error == null
+                ? l10n.profileLoadFailed
+                : authErrorMessage(l10n, _error!),
+            icon: Icons.error_outline,
+          ),
+          GoviHubButton(label: l10n.tryAgain, onPressed: _load),
+          GoviHubButton(
+            label: l10n.logout,
+            secondary: true,
+            onPressed: widget.onLogout,
+          ),
+        ],
       ),
     );
   }
