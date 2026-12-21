@@ -93,10 +93,10 @@ void main() {
       tester
           .widgetList<TextFormField>(fields)
           .map((field) => field.controller!.text),
-      ['Mangoes', '125.5', '4.25', 'Weligama', 'Picked this week '],
+      ['Mangoes', 'Picked this week ', '125.5', '4.25', 'Weligama'],
     );
     expect(find.text('Fruits'), findsOneWidget);
-    expect(find.text('litre'), findsOneWidget);
+    expect(find.text('L'), findsOneWidget);
     expect(find.text('Matara'), findsOneWidget);
     expect(
       tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
@@ -111,9 +111,12 @@ void main() {
       _listing.imageUrl,
     );
 
-    await tester.enterText(fields.at(1), '150.75');
+    await tester.ensureVisible(fields.at(2));
+    await tester.pumpAndSettle();
+    await tester.enterText(fields.at(2), '150.75');
     final update = find.widgetWithText(FilledButton, 'Update Product');
     await tester.ensureVisible(update);
+    await tester.pumpAndSettle();
     await tester.tap(update);
     await tester.pumpAndSettle();
 
@@ -149,29 +152,34 @@ void main() {
     await tester.tap(find.text('Open new listing'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add New Product'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Add New Product'), findsOneWidget);
     expect(find.text('Update Product'), findsNothing);
     final fields = tester.widgetList<TextFormField>(find.byType(TextFormField));
     expect(fields.map((field) => field.controller!.text), ['', '', '', '', '']);
 
     for (final (index, value) in [
       'Mangoes',
+      'Fresh',
       '125',
       '2',
       'Matara',
-      'Fresh',
     ].indexed) {
-      await tester.enterText(find.byType(TextFormField).at(index), value);
+      final field = find.byType(TextFormField).at(index);
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, value);
     }
     final district = find.byType(DropdownButtonFormField<String>);
     await tester.ensureVisible(district);
+    await tester.pumpAndSettle();
     await tester.tap(district);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ampara').last);
     await tester.pumpAndSettle();
 
-    final save = find.widgetWithText(FilledButton, 'Save');
+    final save = find.widgetWithText(FilledButton, 'Add New Product');
     await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Take a product photo before saving.'), findsOneWidget);

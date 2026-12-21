@@ -6,6 +6,8 @@ import '../services/product_service.dart';
 import 'product_camera.dart';
 import 'market_prices_screen.dart';
 import 'product_widgets.dart';
+import 'marketplace_widgets.dart';
+import '../widgets/govihub_ui.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key, this.product, this.service});
@@ -41,7 +43,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   bool _busy = false;
   ProductPhoto? _photo;
   String? _photoVersion;
-  static const _green = Color(0xFF247A3D);
 
   @override
   void initState() {
@@ -102,7 +103,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
         original: original,
         photo: _photo,
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.productSaved)));
+        Navigator.pop(context);
+      }
     } catch (error) {
       if (!mounted) return;
       _showError(
@@ -168,16 +173,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  InputDecoration _decoration(String title, IconData icon) => InputDecoration(
-    labelText: title,
-    prefixIcon: Icon(icon, color: _green),
-    filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide.none,
-    ),
-  );
+  InputDecoration _decoration(String title, IconData icon) =>
+      goviField(title, icon: icon);
 
   @override
   Widget build(BuildContext context) {
@@ -190,61 +187,75 @@ class _AddProductScreenState extends State<AddProductScreen> {
           !sriLankanDistricts.contains(existingDistrict))
         existingDistrict,
     ];
+    final canRetake =
+        _photo != null ||
+        widget.product?.imageVersion != null ||
+        widget.product?.imageUrl != null;
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(
-          title: Text(editing ? l10n.editProduct : l10n.addProduct),
-          foregroundColor: _green,
-          backgroundColor: Colors.white,
-        ),
-        body: SafeArea(
-          child: Form(
-            key: _form,
-            child: ListView(
-              padding: const EdgeInsets.all(18),
-              children: [
+      child: GoviHubScaffold(
+        title: editing ? l10n.editProduct : l10n.addProduct,
+        body: Form(
+          key: _form,
+          child: GoviHubScroll(
+            children: [
+              _section(l10n.photoPreview, [
                 ProductImage(
                   product: widget.product,
                   preview: _photo,
                   cameraPlaceholder: true,
                   showCaptureInfo: true,
-                  height: 150,
+                  height: 188,
                 ),
-                OutlinedButton.icon(
+                Text(
+                  l10n.productPhotoInstructions,
+                  style: const TextStyle(fontSize: 15, color: goviMuted),
+                ),
+                GoviHubButton(
+                  label: canRetake ? l10n.retakePhoto : l10n.takeProductPhoto,
                   onPressed: _busy ? null : _takePhoto,
-                  icon: const Icon(Icons.camera_alt_outlined),
-                  label: Text(
-                    _photo != null ||
-                            widget.product?.imageVersion != null ||
-                            widget.product?.imageUrl != null
-                        ? l10n.retakePhoto
-                        : l10n.takeProductPhoto,
-                  ),
+                  icon: Icons.camera_alt_outlined,
+                  secondary: true,
                 ),
-                Text(l10n.productPhotoInstructions),
+              ]),
+              _section(l10n.marketProductInfo, [
                 _textField(_name, l10n.productName, Icons.eco_outlined),
                 DropdownButtonFormField<ProductCategory>(
                   initialValue: _category,
+                  isExpanded: true,
                   decoration: _decoration(
                     l10n.category,
                     Icons.category_outlined,
                   ),
-                  items: ProductCategory.values
-                      .map(
-                        (category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(categoryLabel(l10n, category)),
-                        ),
-                      )
-                      .toList(),
+                  items: [
+                    for (final category in ProductCategory.values)
+                      DropdownMenuItem(
+                        value: category,
+                        child: Text(categoryLabel(l10n, category)),
+                      ),
+                  ],
                   onChanged: _busy ? null : (value) => _category = value!,
                 ),
-                ProductMarketReference(
-                  name: _name,
-                  unit: _unit,
-                  district: _district,
+                _textField(
+                  _description,
+                  l10n.description,
+                  Icons.description_outlined,
+                  maxLines: 4,
+                  maxLength: 1000,
+                ),
+              ]),
+              _section(l10n.marketPriceQuantity, [
+                CardTheme(
+                  data: const CardThemeData(
+                    color: goviLight,
+                    elevation: 0,
+                    surfaceTintColor: Colors.transparent,
+                  ),
+                  child: ProductMarketReference(
+                    name: _name,
+                    unit: _unit,
+                    district: _district,
+                  ),
                 ),
                 _textField(
                   _price,
@@ -255,18 +266,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 DropdownButtonFormField<ProductUnit>(
                   initialValue: _unit,
+                  isExpanded: true,
                   decoration: _decoration(
                     l10n.measurementUnit,
                     Icons.scale_outlined,
                   ),
-                  items: ProductUnit.values
-                      .map(
-                        (unit) => DropdownMenuItem(
-                          value: unit,
-                          child: Text(unit.name),
-                        ),
-                      )
-                      .toList(),
+                  items: [
+                    for (final unit in ProductUnit.values)
+                      DropdownMenuItem(
+                        value: unit,
+                        child: Text(marketplaceUnit(l10n, unit)),
+                      ),
+                  ],
                   onChanged: _busy
                       ? null
                       : (value) => setState(() => _unit = value!),
@@ -279,6 +290,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   invalid: l10n.validQuantity,
                   zeroAllowed: true,
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.availability),
+                  value: _available,
+                  activeThumbColor: goviGreen,
+                  onChanged: _busy
+                      ? null
+                      : (value) => setState(() => _available = value),
+                ),
+              ]),
+              _section(l10n.location, [
                 DropdownButtonFormField<String>(
                   initialValue: _district,
                   isExpanded: true,
@@ -286,14 +308,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     l10n.district,
                     Icons.location_city_outlined,
                   ),
-                  items: districts
-                      .map(
-                        (district) => DropdownMenuItem(
-                          value: district,
-                          child: Text(district),
-                        ),
-                      )
-                      .toList(),
+                  items: [
+                    for (final district in districts)
+                      DropdownMenuItem(value: district, child: Text(district)),
+                  ],
                   onChanged: _busy
                       ? null
                       : (value) => setState(() => _district = value),
@@ -305,37 +323,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   l10n.location,
                   Icons.location_on_outlined,
                 ),
-                _textField(
-                  _description,
-                  l10n.description,
-                  Icons.description_outlined,
-                  maxLines: 4,
-                  maxLength: 1000,
-                ),
-                SwitchListTile(
-                  title: Text(l10n.availability),
-                  value: _available,
-                  activeThumbColor: _green,
-                  onChanged: _busy
-                      ? null
-                      : (value) => setState(() => _available = value),
-                ),
-                const SizedBox(height: 14),
-                FilledButton(
-                  onPressed: _busy ? null : _save,
-                  style: FilledButton.styleFrom(backgroundColor: _green),
-                  child: _busy
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(editing ? l10n.updateProduct : l10n.save),
-                ),
-              ].expand((item) => [item, const SizedBox(height: 12)]).toList(),
-            ),
+              ]),
+              GoviHubButton(
+                label: editing ? l10n.updateProduct : l10n.addProduct,
+                icon: Icons.check,
+                busy: _busy,
+                onPressed: _save,
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _section(String title, List<Widget> fields) => GoviHubCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [GoviHubHeading(title), ...fields],
+    ),
+  );
 }
