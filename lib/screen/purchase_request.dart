@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/govihub_ui.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import 'marketplace_widgets.dart';
+import 'product_widgets.dart';
 
 class PurchaseRequestScreen extends StatefulWidget {
   const PurchaseRequestScreen({super.key, required this.product});
@@ -17,7 +20,7 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
   final _form = GlobalKey<FormState>();
   final _message = TextEditingController();
   final _quantity = TextEditingController();
-  final _service = PurchaseRequestService.instance;
+  late final _service = PurchaseRequestService.instance;
   late final _requestId = _service.newId();
   bool _sending = false;
 
@@ -29,7 +32,11 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
   }
 
   Future<void> _send() async {
-    if (_sending || !_form.currentState!.validate()) return;
+    if (_sending ||
+        !widget.product.inStock ||
+        !_form.currentState!.validate()) {
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending = true);
     try {
@@ -57,6 +64,13 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
     }
   }
 
+  bool _isValidQuantity(int quantity) {
+    final product = widget.product;
+    return quantity > 0 &&
+        quantity <= product.quantityMilli &&
+        (product.unit != ProductUnit.piece || quantity % 1000 == 0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -64,65 +78,89 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
     final quantity = parseDecimal(_quantity.text, 3);
     return PopScope(
       canPop: !_sending,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(
-          title: Text(l10n.purchaseRequests),
-          foregroundColor: const Color(0xFF247A3D),
-        ),
+      child: GoviHubScaffold(
+        title: l10n.purchaseRequests,
         body: Form(
           key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(20),
+          child: GoviHubScroll(
             children: [
-              Text(
-                product.name,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              Text('${product.priceText} · ${product.quantityText}'),
-              const SizedBox(height: 20),
-              TextFormField(
-                controller: _quantity,
-                enabled: !_sending,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+              GoviHubCard(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    ProductImage(product: product, height: 164),
+                    GoviHubHeading(product.name, large: true),
+                    Text(
+                      marketplacePrice(l10n, product),
+                      style: const TextStyle(
+                        color: goviDark,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 24,
+                      ),
+                    ),
+                    ProductDetailLine(
+                      icon: Icons.scale_outlined,
+                      text:
+                          '${l10n.quantity}: ${marketplaceQuantity(l10n, product)}',
+                    ),
+                    ProductAvailabilityBadge(product: product),
+                  ],
                 ),
-                decoration: InputDecoration(
-                  labelText: '${l10n.quantity} (${product.unit.name})',
-                ),
-                onChanged: (_) => setState(() {}),
-                validator: (value) {
-                  final amount = parseDecimal(value ?? '', 3);
-                  return amount == null ||
-                          amount <= 0 ||
-                          amount > product.quantityMilli ||
-                          (product.unit == ProductUnit.piece &&
-                              amount % 1000 != 0)
-                      ? l10n.validQuantity
-                      : null;
-                },
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _message,
-                enabled: !_sending,
-                decoration: InputDecoration(labelText: l10n.description),
-                maxLength: 500,
-                maxLines: 3,
-              ),
-              if (quantity != null)
-                Text(
-                  '${l10n.estimatedTotal} Rs. ${decimalText(estimateTotal(product.priceCents, quantity), 2)}',
+              GoviHubCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 13,
+                  children: [
+                    GoviHubHeading(l10n.purchaseRequests),
+                    TextFormField(
+                      controller: _quantity,
+                      enabled: !_sending && product.inStock,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: goviField(
+                        '${l10n.quantity} (${marketplaceUnit(l10n, product.unit)})',
+                        icon: Icons.scale_outlined,
+                        required: true,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (value) {
+                        final amount = parseDecimal(value ?? '', 3);
+                        return amount != null && _isValidQuantity(amount)
+                            ? null
+                            : l10n.validQuantity;
+                      },
+                    ),
+                    TextFormField(
+                      controller: _message,
+                      enabled: !_sending && product.inStock,
+                      decoration: goviField(
+                        l10n.purchaseMessage,
+                        icon: Icons.notes_outlined,
+                      ),
+                      maxLength: 500,
+                      maxLines: 3,
+                    ),
+                    if (quantity != null && _isValidQuantity(quantity))
+                      Text(
+                        '${l10n.estimatedTotal}: ${marketplaceMoney(l10n, estimateTotal(product.priceCents, quantity))}',
+                        style: const TextStyle(
+                          color: goviDark,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                  ],
                 ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _sending ? null : _send,
-                child: _sending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.submit),
+              ),
+              GoviHubButton(
+                label: l10n.sendRequest,
+                icon: Icons.send_outlined,
+                busy: _sending,
+                onPressed: product.inStock ? _send : null,
               ),
             ],
           ),

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/govihub_ui.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
+import 'marketplace_widgets.dart';
 import 'product_widgets.dart';
 import 'trust_widgets.dart';
 
@@ -32,23 +34,8 @@ class _CustomerProductDetailsScreenState
   Future<void> _delete(Product product) async {
     if (_deleting) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.deleteProductQuestion),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true || !mounted || _deleting) return;
+    final confirm = await confirmMarketplaceDeletion(context);
+    if (!confirm || !mounted || _deleting) return;
     setState(() => _deleting = true);
     try {
       await _service.archive(product);
@@ -66,118 +53,178 @@ class _CustomerProductDetailsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    const green = Color(0xFF247A3D);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(
-        title: Text(l10n.viewDetails),
-        foregroundColor: green,
-        backgroundColor: Colors.white,
-      ),
-      body: StreamBuilder<Product?>(
-        stream: _product,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text(l10n.productLoadFailed));
-          }
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final product = snapshot.data;
-          if (product == null || product.archived) {
-            return Center(child: Text(l10n.productUnavailable));
-          }
-          return ListView(
-            padding: const EdgeInsets.all(18),
+    return StreamBuilder<Product?>(
+      stream: _product,
+      builder: (context, snapshot) {
+        final product = snapshot.data;
+        final visible =
+            product != null && !product.archived && !snapshot.hasError;
+        return GoviHubScaffold(
+          title: l10n.viewDetails,
+          bottom: !widget.ownerView && visible
+              ? ColoredBox(
+                  color: Colors.white,
+                  child: SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                      child: GoviHubButton(
+                        label: product.inStock
+                            ? l10n.purchaseRequests
+                            : l10n.productUnavailable,
+                        icon: Icons.shopping_basket_outlined,
+                        onPressed: product.inStock
+                            ? () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.purchaseRequest,
+                                arguments: product,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+          body: snapshot.hasError
+              ? GoviHubScroll(
+                  center: true,
+                  children: [
+                    GoviHubNotice(
+                      l10n.productLoadFailed,
+                      icon: Icons.error_outline,
+                    ),
+                  ],
+                )
+              : snapshot.connectionState == ConnectionState.waiting
+              ? const Center(child: CircularProgressIndicator(color: goviGreen))
+              : !visible
+              ? GoviHubScroll(
+                  center: true,
+                  children: [GoviHubNotice(l10n.productUnavailable)],
+                )
+              : _details(context, l10n, product),
+        );
+      },
+    );
+  }
+
+  Widget _details(
+    BuildContext context,
+    AppLocalizations l10n,
+    Product product,
+  ) {
+    final location = marketplaceLocation(product);
+    return GoviHubScroll(
+      children: [
+        GoviHubCard(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 9,
             children: [
               ProductImage(
                 product: product,
-                height: 210,
+                height: 224,
                 showCaptureInfo: true,
               ),
-              const SizedBox(height: 16),
+              GoviHubHeading(product.name, large: true),
               Text(
-                product.name,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.category_outlined),
-                      title: Text(categoryLabel(l10n, product.category)),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.currency_rupee),
-                      title: Text(product.priceText),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.scale_outlined),
-                      title: Text(product.quantityText),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.location_on_outlined),
-                      title: Text(product.district),
-                      subtitle: Text(product.location),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.check_circle_outline),
-                      title: Text(
-                        product.inStock ? l10n.available : l10n.unavailable,
-                      ),
-                    ),
-                  ],
+                marketplacePrice(l10n, product),
+                style: const TextStyle(
+                  color: goviDark,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 25,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.description,
-                style: Theme.of(context).textTheme.titleLarge,
+              ProductAvailabilityBadge(product: product),
+            ],
+          ),
+        ),
+        GoviHubCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 9,
+            children: [
+              GoviHubHeading(l10n.marketProductInfo),
+              ProductDetailLine(
+                icon: Icons.category_outlined,
+                text: categoryLabel(l10n, product.category),
               ),
-              Text(product.description),
-              const SizedBox(height: 18),
-              if (widget.ownerView) ...[
-                FilledButton.icon(
-                  onPressed: _deleting
-                      ? null
-                      : () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.addProduct,
-                          arguments: product,
-                        ),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(l10n.edit),
+              ProductDetailLine(
+                icon: Icons.scale_outlined,
+                text: '${l10n.quantity}: ${marketplaceQuantity(l10n, product)}',
+              ),
+              if (location.isNotEmpty)
+                ProductDetailLine(icon: Icons.place_outlined, text: location),
+              if (product.description.trim().isNotEmpty) ...[
+                const Divider(),
+                GoviHubHeading(l10n.description),
+                Text(
+                  product.description,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: goviMuted,
+                    height: 1.4,
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: _deleting ? null : () => _delete(product),
-                  icon: const Icon(Icons.delete_outline),
-                  label: Text(l10n.delete),
-                ),
-              ] else ...[
-                FilledButton(
-                  onPressed: product.inStock
-                      ? () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.purchaseRequest,
-                          arguments: product,
-                        )
-                      : null,
-                  child: Text(l10n.purchaseRequests),
-                ),
-                TextButton(
+              ],
+            ],
+          ),
+        ),
+        if (widget.ownerView) ...[
+          GoviHubButton(
+            label: l10n.edit,
+            icon: Icons.edit_outlined,
+            onPressed: _deleting
+                ? null
+                : () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.addProduct,
+                    arguments: product,
+                  ),
+          ),
+          GoviHubButton(
+            label: l10n.delete,
+            icon: Icons.delete_outline,
+            secondary: true,
+            busy: _deleting,
+            onPressed: () => _delete(product),
+          ),
+        ] else ...[
+          GoviHubCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 7,
+              children: [
+                GoviHubHeading(l10n.farmerDetails),
+                GoviHubButton(
+                  label: l10n.farmerProfile,
+                  secondary: true,
+                  icon: Icons.person_outline,
                   onPressed: () => Navigator.pushNamed(
                     context,
                     AppRoutes.farmerDetails,
                     arguments: product.ownerUid,
                   ),
-                  child: Text(l10n.farmerProfile),
                 ),
-                ReportButton(targetType: 'product', targetId: product.id),
+                ExpansionTile(
+                  key: ValueKey(product.ownerUid),
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(l10n.ratingsReviews),
+                  children: [
+                    ProductFarmerName(farmerUid: product.ownerUid),
+                    FarmerReviews(
+                      farmerUid: product.ownerUid,
+                      showEntries: false,
+                    ),
+                  ],
+                ),
               ],
-            ],
-          );
-        },
-      ),
+            ),
+          ),
+          ReportButton(targetType: 'product', targetId: product.id),
+        ],
+      ],
     );
   }
 }

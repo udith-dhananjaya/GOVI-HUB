@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/govihub_ui.dart';
 import '../services/user_profile_service.dart';
 import 'trust_widgets.dart';
 
@@ -21,41 +22,61 @@ class _FarmerDetailsScreenState extends State<FarmerDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(title: Text(l10n.farmerProfile)),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
+
+    return GoviHubScaffold(
+      title: l10n.farmerProfile,
+      body: GoviHubScroll(
         children: [
-          const CircleAvatar(
-            radius: 42,
-            backgroundColor: Color(0xFFE7F3E8),
-            child: Icon(Icons.agriculture, size: 42),
+          GoviHubCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                const Icon(
+                  Icons.agriculture_outlined,
+                  size: 52,
+                  color: goviGreen,
+                ),
+                StreamBuilder<FarmerPublicProfile?>(
+                  stream: _profile,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) return Text(l10n.profileLoadFailed);
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const LinearProgressIndicator(color: goviGreen);
+                    }
+                    final profile = snapshot.data;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 8,
+                      children: [
+                        GoviHubHeading(
+                          profile?.name ?? l10n.farmer,
+                          large: true,
+                        ),
+                        if (profile?.district.isNotEmpty ?? false)
+                          Text(
+                            profile!.district,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: goviMuted,
+                            ),
+                          ),
+                        if (profile?.description.isNotEmpty ?? false)
+                          Text(
+                            profile!.description,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: goviMuted,
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-          StreamBuilder<FarmerPublicProfile?>(
-            stream: _profile,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return Text(l10n.profileLoadFailed);
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const LinearProgressIndicator();
-              }
-              final profile = snapshot.data;
-              return Column(
-                children: [
-                  Text(
-                    profile?.name ?? l10n.farmer,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  if (profile?.district.isNotEmpty ?? false)
-                    Text(profile!.district),
-                  if (profile?.description.isNotEmpty ?? false)
-                    Text(profile!.description),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          FarmerReviews(farmerUid: widget.farmerUid),
+          GoviHubCard(child: FarmerReviews(farmerUid: widget.farmerUid)),
           ReportButton(targetType: 'user', targetId: widget.farmerUid),
         ],
       ),
