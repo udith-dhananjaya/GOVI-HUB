@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'auth_feedback.dart';
 import 'phone_verification_screen.dart';
 
@@ -42,7 +43,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _hideConfirmation = true;
 
   bool get _farmer => widget.role == 'farmer';
-  Color get _color => _farmer ? Colors.green.shade700 : Colors.orange.shade700;
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             builder: (_) => PhoneVerificationScreen(
               auth: widget.auth,
               phone: normalizeSriLankanMobile(_phone.text)!,
-              color: _color,
+              color: goviGreen,
             ),
           ),
         );
@@ -125,35 +125,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
     String label,
     IconData icon, {
     TextInputType? keyboard,
-    String? Function(String?)? validator,
+    FormFieldValidator<String>? validator,
     bool locked = false,
     bool obscure = false,
+    bool requiredField = true,
     Widget? toggle,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: TextFormField(
-        controller: controller,
-        readOnly: locked,
-        enabled: !_busy,
-        obscureText: obscure,
-        keyboardType: keyboard,
-        validator: validator,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: Icon(icon),
-          suffixIcon: toggle,
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: _color, width: 1.5),
-          ),
-        ),
-      ),
-    );
-  }
+    String? hint,
+    Iterable<String>? autofillHints,
+  }) => TextFormField(
+    controller: controller,
+    readOnly: locked,
+    enabled: !_busy,
+    obscureText: obscure,
+    keyboardType: keyboard,
+    autofillHints: autofillHints,
+    validator: validator,
+    decoration: goviField(
+      label,
+      icon: icon,
+      suffix: toggle,
+      hint: hint,
+      required: requiredField,
+    ),
+  );
+
+  Widget _passwordToggle(
+    bool hidden,
+    VoidCallback onChanged,
+    AppLocalizations l10n,
+  ) => IconButton(
+    tooltip: hidden ? l10n.showPassword : l10n.hidePassword,
+    onPressed: _busy ? null : onChanged,
+    icon: Icon(
+      hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -163,156 +169,137 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final roleLabel = _farmer ? l10n.farmer : l10n.customer;
     return PopScope(
       canPop: !_busy && !verified,
-      child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          foregroundColor: Colors.black,
-          title: Text(recovering ? l10n.completeProfile : l10n.register),
-        ),
-        body: SafeArea(
-          child: Form(
-            key: _form,
-            child: ListView(
-              padding: const EdgeInsets.all(24),
+      child: GoviHubScaffold(
+        title: recovering ? l10n.completeProfile : l10n.register,
+        body: Form(
+          key: _form,
+          child: AutofillGroup(
+            child: GoviHubScroll(
               children: [
-                Center(
-                  child: CircleAvatar(
-                    radius: 38,
-                    backgroundColor: _color.withValues(alpha: 0.12),
-                    child: Icon(
-                      _farmer ? Icons.agriculture : Icons.shopping_bag,
-                      size: 42,
-                      color: _color,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  roleLabel,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                if (recovering) ...[
-                  const SizedBox(height: 8),
-                  Text(l10n.missingProfile, textAlign: TextAlign.center),
-                ],
-                const SizedBox(height: 26),
-                _field(
-                  _name,
-                  l10n.fullName,
-                  Icons.person_outline,
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? l10n.fillAllFields
-                      : null,
-                ),
-                _field(
-                  _email,
-                  _farmer ? l10n.optionalEmail : l10n.email,
-                  Icons.email_outlined,
-                  keyboard: TextInputType.emailAddress,
-                  locked: !_farmer && verified,
-                  validator: (value) {
-                    final email = value?.trim() ?? '';
-                    return (_farmer && email.isEmpty) || isValidEmail(email)
-                        ? null
-                        : l10n.validEmail;
-                  },
-                ),
-                _field(
-                  _phone,
-                  l10n.phoneNumber,
-                  Icons.phone_outlined,
-                  keyboard: TextInputType.phone,
-                  locked: _farmer && verified,
-                  validator: (value) {
-                    final phone = value?.trim() ?? '';
-                    final valid = _farmer
-                        ? normalizeSriLankanMobile(phone) != null
-                        : RegExp(r'^[0-9]{10}$').hasMatch(phone);
-                    return valid ? null : l10n.validMobile;
-                  },
-                ),
-                _field(
-                  _district,
-                  l10n.optionalDistrict,
-                  Icons.location_on_outlined,
-                ),
-                if (!_farmer && !verified) ...[
-                  _field(
-                    _password,
-                    l10n.password,
-                    Icons.lock_outline,
-                    obscure: _hidePassword,
-                    toggle: IconButton(
-                      icon: Icon(
-                        _hidePassword ? Icons.visibility_off : Icons.visibility,
-                      ),
-                      onPressed: () =>
-                          setState(() => _hidePassword = !_hidePassword),
-                    ),
-                    validator: (value) =>
-                        (value?.length ?? 0) < 6 ? l10n.passwordLength : null,
-                  ),
-                  _field(
-                    _confirmPassword,
-                    l10n.confirmPassword,
-                    Icons.lock_outline,
-                    obscure: _hideConfirmation,
-                    toggle: IconButton(
-                      icon: Icon(
-                        _hideConfirmation
-                            ? Icons.visibility_off
-                            : Icons.visibility,
-                      ),
-                      onPressed: () => setState(
-                        () => _hideConfirmation = !_hideConfirmation,
-                      ),
-                    ),
-                    validator: (value) =>
-                        value != _password.text ? l10n.passwordMismatch : null,
-                  ),
-                ],
-                SizedBox(
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _busy ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _color,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: _busy
-                        ? const SizedBox.square(
-                            dimension: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            verified
-                                ? l10n.completeProfile
-                                : _farmer
-                                ? l10n.verifyPhone
-                                : l10n.register,
+                const GoviHubBrand(),
+                GoviHubCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 13,
+                    children: [
+                      GoviHubHeading(roleLabel, large: true),
+                      if (recovering)
+                        Text(
+                          l10n.missingProfile,
+                          style: const TextStyle(
+                            color: goviMuted,
+                            fontSize: 16,
                           ),
+                        ),
+                      GoviHubHeading(l10n.contactDetails),
+                      _field(
+                        _name,
+                        l10n.fullName,
+                        Icons.person_outline,
+                        autofillHints: const [AutofillHints.name],
+                        validator: (value) => (value?.trim().isEmpty ?? true)
+                            ? l10n.fillAllFields
+                            : null,
+                      ),
+                      _field(
+                        _email,
+                        _farmer ? l10n.optionalEmail : l10n.email,
+                        Icons.email_outlined,
+                        keyboard: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        locked: !_farmer && verified,
+                        requiredField: !_farmer,
+                        validator: (value) {
+                          final email = value?.trim() ?? '';
+                          return (_farmer && email.isEmpty) ||
+                                  isValidEmail(email)
+                              ? null
+                              : l10n.validEmail;
+                        },
+                      ),
+                      _field(
+                        _phone,
+                        l10n.phoneNumber,
+                        Icons.phone_outlined,
+                        keyboard: TextInputType.phone,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        hint: _farmer ? '+94 7X XXX XXXX' : '07X XXX XXXX',
+                        locked: _farmer && verified,
+                        validator: (value) {
+                          final phone = value?.trim() ?? '';
+                          final valid = _farmer
+                              ? normalizeSriLankanMobile(phone) != null
+                              : RegExp(r'^[0-9]{10}$').hasMatch(phone);
+                          return valid ? null : l10n.validMobile;
+                        },
+                      ),
+                      _field(
+                        _district,
+                        l10n.optionalDistrict,
+                        Icons.place_outlined,
+                        requiredField: false,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                if (verified)
-                  TextButton(
-                    onPressed: _busy ? null : widget.onLogout,
-                    child: Text(l10n.logout),
-                  )
-                else
-                  TextButton(
-                    onPressed: _busy ? null : widget.onLogin,
-                    child: Text(l10n.login),
+                if (!_farmer && !verified)
+                  GoviHubCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 13,
+                      children: [
+                        GoviHubHeading(l10n.accountSecurity),
+                        _field(
+                          _password,
+                          l10n.password,
+                          Icons.lock_outline,
+                          obscure: _hidePassword,
+                          autofillHints: const [AutofillHints.newPassword],
+                          toggle: _passwordToggle(
+                            _hidePassword,
+                            () =>
+                                setState(() => _hidePassword = !_hidePassword),
+                            l10n,
+                          ),
+                          validator: (value) => (value?.length ?? 0) < 6
+                              ? l10n.passwordLength
+                              : null,
+                        ),
+                        _field(
+                          _confirmPassword,
+                          l10n.confirmPassword,
+                          Icons.lock_outline,
+                          obscure: _hideConfirmation,
+                          toggle: _passwordToggle(
+                            _hideConfirmation,
+                            () => setState(
+                              () => _hideConfirmation = !_hideConfirmation,
+                            ),
+                            l10n,
+                          ),
+                          validator: (value) => value != _password.text
+                              ? l10n.passwordMismatch
+                              : null,
+                        ),
+                      ],
+                    ),
                   ),
+                GoviHubButton(
+                  onPressed: _submit,
+                  busy: _busy,
+                  label: verified
+                      ? l10n.saveAndContinue
+                      : _farmer
+                      ? l10n.verifyPhone
+                      : l10n.register,
+                ),
+                GoviHubButton(
+                  label: verified ? l10n.logout : l10n.login,
+                  secondary: true,
+                  onPressed: _busy
+                      ? null
+                      : (verified ? widget.onLogout : widget.onLogin),
+                ),
               ],
             ),
           ),

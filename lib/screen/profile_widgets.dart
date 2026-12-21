@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
 import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'trust_widgets.dart';
 
 class OwnProfile extends StatefulWidget {
@@ -172,6 +173,8 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     bool readOnly = false,
     int maxLength = 120,
     int lines = 1,
+    IconData? icon,
+    bool requiredField = false,
     TextInputType? keyboard,
     String? Function(String?)? validate,
   }) => TextFormField(
@@ -182,7 +185,11 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     maxLines: lines,
     keyboardType: keyboard,
     validator: validate,
-    decoration: InputDecoration(labelText: label, counterText: ''),
+    decoration: goviField(
+      label,
+      icon: icon,
+      required: requiredField,
+    ).copyWith(counterText: ''),
   );
 
   @override
@@ -190,57 +197,70 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     final l10n = AppLocalizations.of(context)!;
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(title: Text(l10n.edit)),
+      child: GoviHubScaffold(
+        title: l10n.edit,
         body: Form(
           key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(18),
+          child: GoviHubScroll(
             children: [
-              _field(
-                _name,
-                l10n.fullName,
-                validate: (value) =>
-                    (value?.trim().isEmpty ?? true) ? l10n.fillAllFields : null,
-              ),
-              _field(
-                _email,
-                _farmer ? l10n.optionalEmail : l10n.email,
-                readOnly: !_farmer,
-                keyboard: TextInputType.emailAddress,
-                validate: (value) =>
-                    !_farmer ||
-                        (value?.trim().isEmpty ?? true) ||
-                        isValidEmail(value!)
-                    ? null
-                    : l10n.validEmail,
-              ),
-              _field(
-                _phone,
-                l10n.phoneNumber,
-                readOnly: _farmer,
-                keyboard: TextInputType.phone,
-                validate: (value) =>
-                    _farmer ||
-                        (value?.trim().isEmpty ?? true) ||
-                        normalizeSriLankanMobile(value!) != null
-                    ? null
-                    : l10n.validMobile,
-              ),
-              _field(_district, l10n.optionalDistrict),
-              if (_farmer)
-                _field(
-                  _description,
-                  l10n.description,
-                  lines: 3,
-                  maxLength: 500,
+              GoviHubCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    GoviHubHeading(l10n.contactDetails),
+                    _field(
+                      _name,
+                      l10n.fullName,
+                      icon: Icons.person_outline,
+                      requiredField: true,
+                      validate: (value) => (value?.trim().isEmpty ?? true)
+                          ? l10n.fillAllFields
+                          : null,
+                    ),
+                    _field(
+                      _email,
+                      _farmer ? l10n.optionalEmail : l10n.email,
+                      icon: Icons.email_outlined,
+                      readOnly: !_farmer,
+                      keyboard: TextInputType.emailAddress,
+                      validate: (value) =>
+                          !_farmer ||
+                              (value?.trim().isEmpty ?? true) ||
+                              isValidEmail(value!)
+                          ? null
+                          : l10n.validEmail,
+                    ),
+                    _field(
+                      _phone,
+                      l10n.phoneNumber,
+                      icon: Icons.phone_outlined,
+                      readOnly: _farmer,
+                      keyboard: TextInputType.phone,
+                      validate: (value) =>
+                          _farmer ||
+                              (value?.trim().isEmpty ?? true) ||
+                              normalizeSriLankanMobile(value!) != null
+                          ? null
+                          : l10n.validMobile,
+                    ),
+                    _field(
+                      _district,
+                      l10n.optionalDistrict,
+                      icon: Icons.place_outlined,
+                    ),
+                    if (_farmer)
+                      _field(
+                        _description,
+                        l10n.description,
+                        icon: Icons.notes_outlined,
+                        lines: 3,
+                        maxLength: 500,
+                      ),
+                  ],
                 ),
-              const SizedBox(height: 15),
-              FilledButton(
-                onPressed: _busy ? null : _save,
-                child: Text(l10n.save),
               ),
+              GoviHubButton(onPressed: _save, busy: _busy, label: l10n.save),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'profile_widgets.dart';
 
 class EditFarmerProfileScreen extends StatefulWidget {
@@ -25,15 +26,22 @@ class _EditFarmerProfileScreenState extends State<EditFarmerProfileScreen> {
       future: _publicProfile,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return const GoviHubScaffold(
+            body: Center(child: CircularProgressIndicator(color: goviGreen)),
           );
         }
         if (snapshot.hasError) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: Center(
-              child: Text(AppLocalizations.of(context)!.profileLoadFailed),
+          final l10n = AppLocalizations.of(context)!;
+          return GoviHubScaffold(
+            title: l10n.edit,
+            body: GoviHubScroll(
+              center: true,
+              children: [
+                GoviHubNotice(
+                  l10n.profileLoadFailed,
+                  icon: Icons.error_outline,
+                ),
+              ],
             ),
           );
         }

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../widgets/govihub_ui.dart';
 import 'auth_feedback.dart';
 
 class PhoneVerificationScreen extends StatefulWidget {
@@ -136,72 +137,113 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
     final l10n = AppLocalizations.of(context)!;
     final canVerify = _verificationId != null && !_sending && !_verifying;
     final sendLabel = _verificationId == null ? l10n.sendSms : l10n.resendSms;
-
+    final number = widget.phone;
+    final masked = number.length > 7
+        ? '${number.substring(0, 3)} •••• ${number.substring(number.length - 4)}'
+        : number;
     return PopScope(
       canPop: !_verifying,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(title: Text(l10n.verifyPhone)),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(widget.phone, style: Theme.of(context).textTheme.titleLarge),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _consent,
-                onChanged: _sending || _verifying || _verificationId != null
-                    ? null
-                    : (value) => setState(() => _consent = value ?? false),
-                title: Text(l10n.smsConsent),
-              ),
-              if (_verificationId != null) ...[
-                TextField(
-                  controller: _code,
-                  enabled: canVerify,
-                  onChanged: (_) => setState(() {}),
-                  keyboardType: TextInputType.number,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(6),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: l10n.smsCode,
-                    border: const OutlineInputBorder(),
+      child: GoviHubScaffold(
+        title: l10n.verifyPhone,
+        body: GoviHubScroll(
+          children: [
+            const GoviHubBrand(),
+            GoviHubCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  Icon(
+                    Icons.mark_email_read_outlined,
+                    color: widget.color,
+                    size: 46,
                   ),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: widget.color),
-                  onPressed: canVerify && _code.text.length == 6
-                      ? () => _verify(
-                          PhoneAuthProvider.credential(
-                            verificationId: _verificationId!,
-                            smsCode: _code.text,
-                          ),
-                        )
-                      : null,
-                  child: Text(l10n.verifyPhone),
-                ),
-              ],
-              TextButton(
-                onPressed:
-                    _consent && !_sending && !_verifying && _remaining == 0
-                    ? _send
-                    : null,
-                child: Text(
-                  _remaining > 0 ? '$sendLabel (${_remaining}s)' : sendLabel,
-                ),
+                  Center(
+                    child: Text(
+                      masked,
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        color: goviDark,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.otpEntryHint,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: goviMuted, fontSize: 16),
+                  ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _consent,
+                    onChanged: _sending || _verifying || _verificationId != null
+                        ? null
+                        : (value) => setState(() => _consent = value ?? false),
+                    title: Text(l10n.smsConsent),
+                  ),
+                  TextField(
+                    controller: _code,
+                    enabled: canVerify,
+                    onChanged: (_) => setState(() {}),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 25,
+                      letterSpacing: 6,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    decoration: goviField(
+                      l10n.smsCode,
+                      icon: Icons.pin_outlined,
+                    ),
+                  ),
+                  if (_verificationId != null || _verifying)
+                    GoviHubButton(
+                      label: l10n.verifyPhone,
+                      busy: _verifying,
+                      onPressed: canVerify && _code.text.length == 6
+                          ? () => _verify(
+                              PhoneAuthProvider.credential(
+                                verificationId: _verificationId!,
+                                smsCode: _code.text,
+                              ),
+                            )
+                          : null,
+                    ),
+                  GoviHubButton(
+                    label: _remaining > 0
+                        ? '$sendLabel ($_remaining)'
+                        : sendLabel,
+                    secondary: _verificationId != null,
+                    busy: _sending,
+                    onPressed:
+                        _consent && !_sending && !_verifying && _remaining == 0
+                        ? _send
+                        : null,
+                  ),
+                  if (_error != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: goviError, fontSize: 16),
+                      ),
+                    ),
+                ],
               ),
-              if (_sending || _verifying) const LinearProgressIndicator(),
-              if (_error != null)
-                Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-            ],
-          ),
+            ),
+            GoviHubButton(
+              label: l10n.changePhoneNumber,
+              secondary: true,
+              onPressed: _verifying ? null : () => Navigator.maybePop(context),
+            ),
+          ],
         ),
       ),
     );
