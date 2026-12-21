@@ -18,13 +18,13 @@ class CustomerWelcomeBanner extends StatelessWidget {
   Widget build(BuildContext context) => DashboardWelcomeBanner(
     greeting: greeting,
     description: description,
-    illustration: const _CustomerPortrait(),
+    illustration: const CustomerPortrait(),
   );
 }
 
 // The shopper and basket are drawn locally in the same space as the farmer art.
-class _CustomerPortrait extends CustomPainter {
-  const _CustomerPortrait();
+class CustomerPortrait extends CustomPainter {
+  const CustomerPortrait();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -202,5 +202,5 @@ class _CustomerPortrait extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CustomerPortrait oldDelegate) => false;
+  bool shouldRepaint(CustomerPortrait oldDelegate) => false;
 }

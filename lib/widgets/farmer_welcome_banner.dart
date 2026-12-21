@@ -16,7 +16,7 @@ class FarmerWelcomeBanner extends StatelessWidget {
   Widget build(BuildContext context) => DashboardWelcomeBanner(
     greeting: greeting,
     description: description,
-    illustration: const _FarmerPortrait(),
+    illustration: const FarmerPortrait(),
   );
 }
 
@@ -146,8 +146,8 @@ class _LeafMark extends CustomPainter {
 }
 
 // Drawn locally so the portrait needs neither a network request nor an asset.
-class _FarmerPortrait extends CustomPainter {
-  const _FarmerPortrait();
+class FarmerPortrait extends CustomPainter {
+  const FarmerPortrait();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -374,5 +374,5 @@ class _FarmerPortrait extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FarmerPortrait oldDelegate) => false;
+  bool shouldRepaint(FarmerPortrait oldDelegate) => false;
 }
