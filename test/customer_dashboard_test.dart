@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:govihub/l10n/app_localizations.dart';
 import 'package:govihub/routes/app_routes.dart';
 import 'package:govihub/screen/browse_products.dart';
+import 'package:govihub/screen/marketplace_widgets.dart';
 import 'package:govihub/screen/customer_dashboard.dart';
 import 'package:govihub/screen/product_widgets.dart';
 import 'package:govihub/services/product_service.dart';
@@ -215,7 +216,10 @@ void main() {
               .text,
           query.trim(),
         );
-        expect(find.widgetWithText(ListTile, result), findsOneWidget);
+        expect(
+          find.widgetWithText(MarketplaceProductCard, result),
+          findsOneWidget,
+        );
         expect(find.text(excluded), findsNothing);
         if (query == ' TOM ') {
           controller.add([

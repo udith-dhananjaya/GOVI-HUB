@@ -223,6 +223,47 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String get marketFilters => 'வடிகட்டிகள்';
+
+  @override
+  String get applyMarketFilters => 'வடிகட்டிகளைப் பயன்படுத்து';
+
+  @override
+  String get resetMarketFilters => 'வடிகட்டிகளை மீட்டமை';
+
+  @override
+  String get activeMarketFilters => 'வடிகட்டிகள் பயன்படுத்தப்பட்டுள்ளன';
+
+  @override
+  String get marketProductInfo => 'விளைபொருள் விவரங்கள்';
+
+  @override
+  String get marketPriceQuantity => 'விலையும் அளவும்';
+
+  @override
+  String get findMatches => 'பொருந்தும் விளைபொருட்களைத் தேடு';
+
+  @override
+  String get matchesHelp =>
+      'விளைபொருள், ஓர் அலகுக்கான வரவு மற்றும் தேவையான அளவை உள்ளிடுங்கள்.';
+
+  @override
+  String get noProductMatches =>
+      'உங்கள் வடிகட்டிகளுக்குப் பொருந்தும் விளைபொருட்கள் இல்லை.';
+
+  @override
+  String get purchaseMessage => 'விவசாயிக்கான செய்தி (விருப்பம்)';
+
+  @override
+  String get outOfStock => 'கையிருப்பு இல்லை';
+
+  @override
+  String get productSaved => 'விளைபொருள் சேமிக்கப்பட்டது';
+
+  @override
+  String get chooseDistrict => 'எந்த மாவட்டமும்';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

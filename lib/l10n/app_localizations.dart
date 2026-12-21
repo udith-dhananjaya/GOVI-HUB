@@ -481,6 +481,84 @@ abstract class AppLocalizations {
   /// **'Step {step} of 3'**
   String onboardingProgress(int step);
 
+  /// No description provided for @marketFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get marketFilters;
+
+  /// No description provided for @applyMarketFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get applyMarketFilters;
+
+  /// No description provided for @resetMarketFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get resetMarketFilters;
+
+  /// No description provided for @activeMarketFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters applied'**
+  String get activeMarketFilters;
+
+  /// No description provided for @marketProductInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Product information'**
+  String get marketProductInfo;
+
+  /// No description provided for @marketPriceQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Price and quantity'**
+  String get marketPriceQuantity;
+
+  /// No description provided for @findMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Find matches'**
+  String get findMatches;
+
+  /// No description provided for @matchesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a product, your budget per unit, and the quantity you need.'**
+  String get matchesHelp;
+
+  /// No description provided for @noProductMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your filters.'**
+  String get noProductMatches;
+
+  /// No description provided for @purchaseMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to the farmer (optional)'**
+  String get purchaseMessage;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @productSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Product saved'**
+  String get productSaved;
+
+  /// No description provided for @chooseDistrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Any district'**
+  String get chooseDistrict;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

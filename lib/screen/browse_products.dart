@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import '../widgets/govihub_ui.dart';
+import 'marketplace_widgets.dart';
 import 'product_widgets.dart';
 
 class BrowseProductsArguments {
@@ -187,30 +191,23 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    const green = Color(0xFF247A3D);
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(
-        title: Text(widget.matching ? l10n.matchProducts : l10n.browseProducts),
-        foregroundColor: green,
-        backgroundColor: Colors.white,
-        actions: [
-          if (!widget.matching)
-            IconButton(
-              tooltip: l10n.matchProducts,
-              onPressed: () => Navigator.pushNamed(
-                context,
-                AppRoutes.matchProducts,
-                arguments: widget.arguments == null
-                    ? null
-                    : BrowseProductsArguments(
-                        products: widget.arguments!.products,
-                      ),
-              ),
-              icon: const Icon(Icons.tune),
+    final shared = widget.arguments?.products;
+    return GoviHubScaffold(
+      title: widget.matching ? l10n.matchProducts : l10n.browseProducts,
+      actions: [
+        if (!widget.matching)
+          IconButton(
+            tooltip: l10n.matchProducts,
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRoutes.matchProducts,
+              arguments: shared == null
+                  ? null
+                  : BrowseProductsArguments(products: shared),
             ),
-        ],
-      ),
+            icon: const Icon(Icons.manage_search),
+          ),
+      ],
       body: widget.arguments != null
           ? ValueListenableBuilder(
               valueListenable: widget.arguments!.products,
@@ -274,59 +271,60 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
     );
     return Form(
       key: _filters,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            sliver: SliverToBoxAdapter(child: filters),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            sliver: SliverList.builder(
-              itemCount: results.length,
-              itemBuilder: (context, index) {
-                final product = results[index];
-                return Card(
-                  child: ListTile(
-                    leading: SizedBox(
-                      width: 52,
-                      child: ProductImage(product: product, height: 52),
-                    ),
-                    title: Text(
-                      product.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final usable = math.min(constraints.maxWidth, 900.0);
+          final inset = (constraints.maxWidth - usable) / 2 + 16;
+          final columns =
+              usable >= 350 && MediaQuery.textScalerOf(context).scale(16) < 23
+              ? 2
+              : 1;
+          return CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(inset, 12, inset, 10),
+                sliver: SliverToBoxAdapter(child: filters),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(inset, 0, inset, 20),
+                sliver: SliverList.builder(
+                  itemCount: (results.length + columns - 1) ~/ columns,
+                  itemBuilder: (context, row) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
                       children: [
-                        Text(
-                          [
-                            '${categoryLabel(l10n, product.category)} · ${product.district}',
-                            '${product.priceText} · ${product.quantityText}',
-                            if (widget.matching)
-                              '${l10n.estimatedTotal} Rs. ${decimalText(estimateTotal(product.priceCents, _quantityMilli(_quantity.text)!), 2)}',
-                          ].join('\n'),
-                        ),
-                        if (widget.matching)
-                          ProductFarmerName(
-                            key: ValueKey(product.ownerUid),
-                            farmerUid: product.ownerUid,
+                        for (var col = 0; col < columns; col++)
+                          Expanded(
+                            child: row * columns + col < results.length
+                                ? _productCard(results[row * columns + col])
+                                : const SizedBox.shrink(),
                           ),
                       ],
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.customerProductDetails,
-                      arguments: product.id,
-                    ),
                   ),
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  Widget _productCard(Product product) => MarketplaceProductCard(
+    key: ValueKey(product.id),
+    product: product,
+    showFarmer: widget.matching,
+    estimatedCents: widget.matching
+        ? estimateTotal(product.priceCents, _quantityMilli(_quantity.text)!)
+        : null,
+    onTap: () => Navigator.pushNamed(
+      context,
+      AppRoutes.customerProductDetails,
+      arguments: product.id,
+    ),
+  );
 }

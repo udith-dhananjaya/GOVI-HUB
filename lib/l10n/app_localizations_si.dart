@@ -219,6 +219,46 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
+  String get marketFilters => 'පෙරහන්';
+
+  @override
+  String get applyMarketFilters => 'පෙරහන් යොදන්න';
+
+  @override
+  String get resetMarketFilters => 'පෙරහන් ඉවත් කරන්න';
+
+  @override
+  String get activeMarketFilters => 'පෙරහන් යොදා ඇත';
+
+  @override
+  String get marketProductInfo => 'නිෂ්පාදන තොරතුරු';
+
+  @override
+  String get marketPriceQuantity => 'මිල සහ ප්‍රමාණය';
+
+  @override
+  String get findMatches => 'ගැළපෙන නිෂ්පාදන සොයන්න';
+
+  @override
+  String get matchesHelp =>
+      'නිෂ්පාදනය, ඒකකයකට වැය කළ හැකි මුදල සහ අවශ්‍ය ප්‍රමාණය ඇතුළත් කරන්න.';
+
+  @override
+  String get noProductMatches => 'ඔබේ පෙරහන්වලට ගැළපෙන නිෂ්පාදන නැත.';
+
+  @override
+  String get purchaseMessage => 'ගොවියාට පණිවිඩයක් (විකල්ප)';
+
+  @override
+  String get outOfStock => 'තොග අවසන්';
+
+  @override
+  String get productSaved => 'නිෂ්පාදනය සුරකින ලදී';
+
+  @override
+  String get chooseDistrict => 'ඕනෑම දිස්ත්‍රික්කයක්';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

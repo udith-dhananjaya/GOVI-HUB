@@ -220,6 +220,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get marketFilters => 'Filters';
+
+  @override
+  String get applyMarketFilters => 'Apply filters';
+
+  @override
+  String get resetMarketFilters => 'Reset filters';
+
+  @override
+  String get activeMarketFilters => 'Filters applied';
+
+  @override
+  String get marketProductInfo => 'Product information';
+
+  @override
+  String get marketPriceQuantity => 'Price and quantity';
+
+  @override
+  String get findMatches => 'Find matches';
+
+  @override
+  String get matchesHelp =>
+      'Enter a product, your budget per unit, and the quantity you need.';
+
+  @override
+  String get noProductMatches => 'No products match your filters.';
+
+  @override
+  String get purchaseMessage => 'Message to the farmer (optional)';
+
+  @override
+  String get outOfStock => 'Out of stock';
+
+  @override
+  String get productSaved => 'Product saved';
+
+  @override
+  String get chooseDistrict => 'Any district';
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override
