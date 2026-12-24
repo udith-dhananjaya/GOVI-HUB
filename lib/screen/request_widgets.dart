@@ -213,6 +213,11 @@ class _RequestListState extends State<RequestList> {
                           arguments: request.id,
                         ),
                       ),
+                      RequestActions(
+                        request: request,
+                        farmer: widget.farmer,
+                        service: _service,
+                      ),
                     ],
                   ),
                 ),
@@ -304,35 +309,182 @@ class _RequestSummary extends StatelessWidget {
 }
 
 class LiveRequestDetails extends StatefulWidget {
-  const LiveRequestDetails({super.key, required this.id, required this.farmer});
-
+  const LiveRequestDetails({
+    super.key,
+    required this.id,
+    required this.farmer,
+    this.service,
+    this.products,
+  });
   final String id;
   final bool farmer;
-
+  final PurchaseRequestService? service;
+  final ProductService? products;
   @override
   State<LiveRequestDetails> createState() => _LiveRequestDetailsState();
 }
 
 class _LiveRequestDetailsState extends State<LiveRequestDetails> {
-  final _service = PurchaseRequestService.instance;
+  late final _service = widget.service ?? PurchaseRequestService.instance;
   late final _request = _service.watch(widget.id);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return GoviHubScaffold(
+      title: l10n.viewDetails,
+      body: StreamBuilder(
+        stream: _request,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return GoviHubScroll(children: [GoviHubNotice(l10n.authFailed)]);
+          }
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator(color: goviGreen));
+          }
+          final request = snapshot.data;
+          if (request == null) {
+            return GoviHubScroll(children: [GoviHubNotice(l10n.noRequests)]);
+          }
+          return GoviHubScroll(
+            children: [
+              GoviHubCard(
+                child: _RequestSummary(
+                  request: request,
+                  products: widget.products,
+                ),
+              ),
+              GoviHubCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    GoviHubHeading(l10n.status),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.check_circle_outline,
+                        color: goviGreen,
+                      ),
+                      title: Text(l10n.requestSubmitted),
+                    ),
+                    if (request.status == RequestStatus.completed)
+                      const RequestStatusBadge(RequestStatus.accepted),
+                    RequestStatusBadge(request.status),
+                    if (request.updatedAt case final date?)
+                      Text(
+                        '${l10n.updatedOn}: ${DateFormat.yMMMd(l10n.localeName).add_jm().format(date.toLocal())}',
+                      ),
+                  ],
+                ),
+              ),
+              if (!widget.farmer)
+                GoviHubCard(
+                  child: ListTile(
+                    leading: Icon(Icons.agriculture, color: goviGreen),
+                    title: ProductFarmerName(
+                      farmerUid: request.farmerUid,
+                      showDistrict: true,
+                    ),
+                    subtitle: Text(l10n.farmerProfile),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.farmerDetails,
+                      arguments: request.farmerUid,
+                    ),
+                  ),
+                ),
+              if (request.message.trim().isNotEmpty)
+                GoviHubCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      GoviHubHeading(l10n.description),
+                      Text(request.message),
+                    ],
+                  ),
+                ),
+              RequestActions(
+                request: request,
+                farmer: widget.farmer,
+                service: _service,
+              ),
+              ReportButton(
+                targetType: 'user',
+                targetId: widget.farmer
+                    ? request.customerUid
+                    : request.farmerUid,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class RequestActions extends StatefulWidget {
+  const RequestActions({
+    super.key,
+    required this.request,
+    required this.farmer,
+    required this.service,
+  });
+  final PurchaseRequest request;
+  final bool farmer;
+  final PurchaseRequestService service;
+  @override
+  State<RequestActions> createState() => _RequestActionsState();
+}
+
+class _RequestActionsState extends State<RequestActions> {
   bool _busy = false;
 
-  Future<void> _change(RequestStatus target) async {
+  Future<void> _change(RequestStatus target, String label) async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
+    final request = widget.request;
     setState(() => _busy = true);
     try {
-      await _service.transition(widget.id, target);
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error is StateError ? l10n.quantityChanged : l10n.authFailed,
-          ),
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          title: Text(label),
+          content: Text(l10n.confirmRequestAction),
+          actions: [
+            GoviHubButton(
+              label: l10n.cancel,
+              secondary: true,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            GoviHubButton(
+              label: label,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
         ),
       );
+      if (confirmed != true ||
+          !mounted ||
+          request.id != widget.request.id ||
+          request.status != widget.request.status) {
+        return;
+      }
+      await widget.service.transition(request.id, target);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is StateError ? l10n.quantityChanged : l10n.authFailed,
+            ),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -341,118 +493,55 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(
-        title: Text(l10n.viewDetails),
-        foregroundColor: const Color(0xFF247A3D),
-      ),
-      body: StreamBuilder<PurchaseRequest?>(
-        stream: _request,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text(l10n.authFailed));
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final request = snapshot.data;
-          if (request == null) return Center(child: Text(l10n.noRequests));
-          final createdAt = request.createdAt;
-          return ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              Text(
-                request.productName,
-                style: Theme.of(context).textTheme.headlineSmall,
+    final request = widget.request;
+    final actions = switch ((widget.farmer, request.status)) {
+      (true, RequestStatus.pending) => [
+        (RequestStatus.accepted, l10n.acceptRequest),
+        (RequestStatus.rejected, l10n.rejectRequest),
+      ],
+      (true, RequestStatus.accepted) => [
+        (RequestStatus.completed, l10n.markCompleted),
+      ],
+      (false, RequestStatus.pending) => [
+        (RequestStatus.cancelled, l10n.cancelRequest),
+      ],
+      _ => <(RequestStatus, String)>[],
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        if (_busy) LinearProgressIndicator(color: goviGreen),
+        for (final (target, label) in actions)
+          if (target == RequestStatus.rejected)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: goviError,
+                minimumSize: const Size(48, 50),
+                side: BorderSide(color: goviError),
               ),
-              const SizedBox(height: 12),
-              LinkedProductImage(
-                key: ValueKey(request.productId),
-                productId: request.productId,
-                height: 180,
-                showCaptureInfo: true,
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      title: Text(l10n.status),
-                      trailing: Text(requestStatusLabel(l10n, request.status)),
-                    ),
-                    ListTile(
-                      title: Text(l10n.quantity),
-                      trailing: Text(
-                        '${decimalText(request.quantityMilli, 3)} ${request.unit.name}',
-                      ),
-                    ),
-                    ListTile(
-                      title: Text(l10n.estimatedTotal),
-                      trailing: Text(
-                        'Rs. ${decimalText(request.totalCents, 2)}',
-                      ),
-                    ),
-                    if (createdAt != null)
-                      ListTile(
-                        title: Text(l10n.requestDate),
-                        trailing: Text(
-                          MaterialLocalizations.of(context)
-                              .formatCompactDate(createdAt),
-                        ),
-                      ),
-                    if (request.message.isNotEmpty)
-                      ListTile(title: Text(request.message)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (_busy) const LinearProgressIndicator(),
-              if (widget.farmer && request.status == RequestStatus.pending) ...[
-                FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _change(RequestStatus.accepted),
-                  child: Text(l10n.acceptRequest),
-                ),
-                OutlinedButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _change(RequestStatus.rejected),
-                  child: Text(l10n.rejectRequest),
-                ),
-              ],
-              if (widget.farmer && request.status == RequestStatus.accepted)
-                FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _change(RequestStatus.completed),
-                  child: Text(l10n.markCompleted),
-                ),
-              if (!widget.farmer && request.status == RequestStatus.pending)
-                OutlinedButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _change(RequestStatus.cancelled),
-                  child: Text(l10n.cancelRequest),
-                ),
-              ReportButton(
-                targetType: 'user',
-                targetId: widget.farmer
-                    ? request.customerUid
-                    : request.farmerUid,
-              ),
-              if (!widget.farmer && request.status == RequestStatus.completed)
-                FilledButton(
-                  onPressed: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.rateFarmer,
-                    arguments: request,
-                  ),
-                  child: Text(l10n.rateFarmer),
-                ),
-            ],
-          );
-        },
-      ),
+              onPressed: _busy ? null : () => _change(target, label),
+              child: Text(label),
+            )
+          else
+            GoviHubButton(
+              label: label,
+              secondary: target == RequestStatus.cancelled,
+              onPressed: _busy ? null : () => _change(target, label),
+            ),
+        if (!widget.farmer &&
+            request.status == RequestStatus.completed &&
+            request.customerUid != request.farmerUid &&
+            request.customerUid == widget.service.uid)
+          GoviHubButton(
+            label: l10n.rateFarmer,
+            onPressed: () => Navigator.pushNamed(
+              context,
+              AppRoutes.rateFarmer,
+              arguments: request,
+            ),
+          ),
+      ],
     );
   }
 }

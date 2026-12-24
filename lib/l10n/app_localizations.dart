@@ -577,6 +577,24 @@ abstract class AppLocalizations {
   /// **'No requests match this status.'**
   String get noFilteredRequests;
 
+  /// No description provided for @confirmRequestAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this change to the request.'**
+  String get confirmRequestAction;
+
+  /// No description provided for @requestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request submitted'**
+  String get requestSubmitted;
+
+  /// No description provided for @updatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get updatedOn;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:

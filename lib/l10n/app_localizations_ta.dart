@@ -274,6 +274,16 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த நிலைக்குப் பொருந்தும் கோரிக்கைகள் இல்லை.';
 
   @override
+  String get confirmRequestAction =>
+      'கோரிக்கையின் இந்த மாற்றத்தை உறுதிப்படுத்துங்கள்.';
+
+  @override
+  String get requestSubmitted => 'கோரிக்கை அனுப்பப்பட்டது';
+
+  @override
+  String get updatedOn => 'கடைசிப் புதுப்பிப்பு';
+
+  @override
   String requestCountText(int count) {
     return 'கோரிக்கைகள்: $count';
   }

@@ -269,6 +269,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noFilteredRequests => 'No requests match this status.';
 
   @override
+  String get confirmRequestAction => 'Confirm this change to the request.';
+
+  @override
+  String get requestSubmitted => 'Request submitted';
+
+  @override
+  String get updatedOn => 'Last updated';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }

@@ -268,6 +268,15 @@ class AppLocalizationsSi extends AppLocalizations {
   String get noFilteredRequests => 'මෙම තත්ත්වයට ගැළපෙන ඉල්ලීම් නැත.';
 
   @override
+  String get confirmRequestAction => 'ඉල්ලීමේ මෙම වෙනස තහවුරු කරන්න.';
+
+  @override
+  String get requestSubmitted => 'ඉල්ලීම යවා ඇත';
+
+  @override
+  String get updatedOn => 'අවසන් යාවත්කාලීනය';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
   }

@@ -228,23 +228,40 @@ class _LinkedProductImageState extends State<LinkedProductImage> {
 }
 
 class ProductFarmerName extends StatefulWidget {
-  const ProductFarmerName({super.key, required this.farmerUid});
+  const ProductFarmerName({
+    super.key,
+    required this.farmerUid,
+    this.showDistrict = false,
+    this.profiles,
+  });
 
   final String farmerUid;
+  final bool showDistrict;
+  final Stream<FarmerPublicProfile?>? profiles;
 
   @override
   State<ProductFarmerName> createState() => _ProductFarmerNameState();
 }
 
 class _ProductFarmerNameState extends State<ProductFarmerName> {
-  late final _profile = UserProfileService.instance.watchFarmer(
-    widget.farmerUid,
-  );
+  late final _profile =
+      widget.profiles ??
+      UserProfileService.instance.watchFarmer(widget.farmerUid);
 
   @override
   Widget build(BuildContext context) => StreamBuilder<FarmerPublicProfile?>(
     stream: _profile,
-    builder: (context, snapshot) =>
-        Text(snapshot.data?.name ?? AppLocalizations.of(context)!.farmer),
+    builder: (context, snapshot) {
+      final profile = snapshot.data;
+      return Text(
+        [
+          profile?.name ?? AppLocalizations.of(context)!.farmer,
+          if (widget.showDistrict &&
+              profile != null &&
+              profile.district.trim().isNotEmpty)
+            profile.district,
+        ].join(' · '),
+      );
+    },
   );
 }
