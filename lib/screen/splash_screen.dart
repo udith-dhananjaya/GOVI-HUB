@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../widgets/govihub_ui.dart';
 
@@ -23,8 +25,8 @@ class SplashScreen extends StatelessWidget {
                 Text(
                   l10n.splashTagline,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: goviMuted,
+                  style: TextStyle(
+                    color: context.mutedColor,
                     fontSize: 18,
                     height: 1.35,
                   ),
@@ -33,7 +35,7 @@ class SplashScreen extends StatelessWidget {
             ),
           ),
           if (onContinue == null)
-            const Center(child: CircularProgressIndicator(color: goviGreen))
+            Center(child: CircularProgressIndicator(color: context.accentColor))
           else
             GoviHubButton(
               label: l10n.getStarted,

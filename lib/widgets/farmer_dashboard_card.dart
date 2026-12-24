@@ -1,10 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-const farmerGreen = Color(0xFF247A3D);
-const farmerDarkGreen = Color(0xFF185A2B);
-const farmerLightGreen = Color(0xFFE8F5E9);
-const farmerText = Color(0xFF202020);
-const farmerSecondaryText = Color(0xFF667085);
+import 'govihub_theme.dart';
 
 class FarmerDashboardCard extends StatelessWidget {
   const FarmerDashboardCard({
@@ -35,10 +31,10 @@ class FarmerDashboardCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: Colors.white,
-        shape: const RoundedRectangleBorder(
+        color: context.cardColor,
+        shape: RoundedRectangleBorder(
           borderRadius: _radius,
-          side: BorderSide(color: Color(0xFFE3EBDE)),
+          side: BorderSide(color: context.borderColor),
         ),
         clipBehavior: Clip.antiAlias,
         child: onTap == null ? content : InkWell(onTap: onTap, child: content),
@@ -55,8 +51,8 @@ class FarmerSectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     title,
-    style: const TextStyle(
-      color: farmerText,
+    style: TextStyle(
+      color: context.inkColor,
       fontSize: 19,
       fontWeight: FontWeight.w800,
       height: 1.2,

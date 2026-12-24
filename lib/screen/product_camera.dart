@@ -5,6 +5,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/product_photo.dart';
 
@@ -25,7 +27,6 @@ class _ProductCameraScreenState extends State<ProductCameraScreen>
   bool _flash = false;
   bool _flashAvailable = true;
   String? _error;
-  static const _green = Color(0xFF247A3D);
 
   @override
   void initState() {
@@ -179,9 +180,9 @@ class _ProductCameraScreenState extends State<ProductCameraScreen>
       'CameraAccessRestricted',
     }.contains(_error);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
+      backgroundColor: context.tone(const Color(0xFFF5F8F3), context.pageColor),
       appBar: AppBar(
-        foregroundColor: _green,
+        foregroundColor: context.accentColor,
         title: Text(photo == null ? l10n.takeProductPhoto : l10n.photoPreview),
         leading: IconButton(
           tooltip: l10n.cancel,

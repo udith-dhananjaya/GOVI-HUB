@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/product_photo.dart';
 import '../services/product_service.dart';
@@ -112,7 +114,7 @@ class _ProductImageState extends State<ProductImage> {
             ? Icons.camera_alt_outlined
             : Icons.eco,
         size: height * .42,
-        color: const Color(0xFF247A3D),
+        color: context.accentColor,
         semanticLabel: failed ? l10n.photoUnavailable : null,
       ),
     );
@@ -122,7 +124,7 @@ class _ProductImageState extends State<ProductImage> {
     final surface = ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: ColoredBox(
-        color: const Color(0xFFE7F3E8),
+        color: context.tone(const Color(0xFFE7F3E8), context.selectedColor),
         child: SizedBox(
           height: height,
           width: double.infinity,

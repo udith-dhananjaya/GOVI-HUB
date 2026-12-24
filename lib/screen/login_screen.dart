@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -56,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
             builder: (_) => PhoneVerificationScreen(
               auth: widget.auth,
               phone: normalizeSriLankanMobile(_phone.text)!,
-              color: goviGreen,
+              color: context.accentColor,
             ),
           ),
         );
@@ -122,7 +124,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       GoviHubHeading(l10n.welcomeBack, large: true),
                       Text(
                         l10n.continueToAccount,
-                        style: const TextStyle(fontSize: 16, color: goviMuted),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: context.mutedColor,
+                        ),
                       ),
                       Wrap(
                         spacing: 8,
@@ -134,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ChoiceChip(
                               label: Text(label),
                               selected: _phoneLogin == phone,
-                              selectedColor: goviLight,
+                              selectedColor: context.selectedColor,
                               onSelected: _busy
                                   ? null
                                   : (_) => setState(() => _phoneLogin = phone),
@@ -149,6 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.phone,
                           autofillHints: const [AutofillHints.telephoneNumber],
                           decoration: goviField(
+                            context,
                             l10n.phoneNumber,
                             icon: Icons.phone_outlined,
                             hint: '+94 7X XXX XXXX',
@@ -167,6 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
                           decoration: goviField(
+                            context,
                             l10n.email,
                             icon: Icons.email_outlined,
                             required: true,
@@ -181,6 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscureText: _hidePassword,
                           autofillHints: const [AutofillHints.password],
                           decoration: goviField(
+                            context,
                             l10n.password,
                             icon: Icons.lock_outline,
                             required: true,

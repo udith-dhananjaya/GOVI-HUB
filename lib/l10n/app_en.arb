@@ -330,5 +330,10 @@
   "rejected": "Rejected",
   "completed": "Completed",
   "acceptRequest": "Accept request",
-  "rejectRequest": "Reject request"
+  "rejectRequest": "Reject request",
+  "appearance": "Appearance",
+  "appearanceLight": "Light Mode",
+  "appearanceDark": "Dark Mode",
+  "appearanceSystem": "System Default",
+  "appearanceSaveFailed": "Could not save your appearance preference. Please try again."
 }

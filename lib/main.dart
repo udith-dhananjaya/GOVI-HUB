@@ -7,6 +7,7 @@ import 'package:govihub/l10n/app_localizations.dart';
 
 import 'routes/app_routes.dart';
 import 'services/language_service.dart';
+import 'services/appearance_service.dart';
 import 'services/auth_service.dart';
 import 'services/user_profile_service.dart';
 import 'screen/auth_session_screen.dart';
@@ -48,6 +49,7 @@ import 'screen/settings_screen.dart';
 import 'screen/language_settings_screen.dart';
 import 'screen/help_support.dart';
 import 'screen/about_screen.dart';
+import 'widgets/govihub_theme.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 
@@ -58,13 +60,24 @@ void main() async {
 
   await Firebase.initializeApp();
 
-  runApp(GoviHubApp(auth: AuthService()));
+  var appearance = ThemeMode.system;
+  try {
+    appearance = await AppearanceService.load();
+  } catch (_) {
+    debugPrint('Could not restore the saved appearance preference.');
+  }
+  runApp(GoviHubApp(auth: AuthService(), initialThemeMode: appearance));
 }
 
 class GoviHubApp extends StatefulWidget {
-  const GoviHubApp({super.key, this.auth});
+  const GoviHubApp({
+    super.key,
+    this.auth,
+    this.initialThemeMode = ThemeMode.system,
+  });
 
   final AuthService? auth;
+  final ThemeMode initialThemeMode;
 
   @override
   State<GoviHubApp> createState() => _GoviHubAppState();
@@ -75,6 +88,26 @@ class _GoviHubAppState extends State<GoviHubApp> {
   late final AuthService _auth = widget.auth ?? AuthService();
   UserProfile? _profile;
   bool _signingOut = false;
+  late final _appearance = ValueNotifier(widget.initialThemeMode);
+
+  Future<void> _changeAppearance(ThemeMode mode) async {
+    final previous = _appearance.value;
+    setState(() => _appearance.value = mode);
+    try {
+      await AppearanceService.save(mode);
+    } catch (_) {
+      if (mounted && _appearance.value == mode) {
+        setState(() => _appearance.value = previous);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  void dispose() {
+    _appearance.dispose();
+    super.dispose();
+  }
 
   void _showSession(User user) {
     _profile = null;
@@ -176,6 +209,9 @@ class _GoviHubAppState extends State<GoviHubApp> {
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'GoviHub',
+      theme: goviHubLightTheme,
+      darkTheme: goviHubDarkTheme,
+      themeMode: _appearance.value,
 
       locale: _locale,
 
@@ -426,8 +462,12 @@ class _GoviHubAppState extends State<GoviHubApp> {
           // COMMON SCREENS
           case AppRoutes.settings:
             return MaterialPageRoute(
-              builder: (_) =>
-                  SettingsScreen(onLogout: _logout, profile: profile),
+              builder: (_) => SettingsScreen(
+                onLogout: _logout,
+                profile: profile,
+                appearance: _appearance,
+                onAppearanceChanged: _changeAppearance,
+              ),
             );
 
           case AppRoutes.languageSettings:

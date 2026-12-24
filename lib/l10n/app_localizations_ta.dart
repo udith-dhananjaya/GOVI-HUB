@@ -1039,4 +1039,20 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get rejectRequest => 'கோரிக்கையை நிராகரிக்கவும்';
+
+  @override
+  String get appearance => 'தோற்றம்';
+
+  @override
+  String get appearanceLight => 'வெளிச்சப் பயன்முறை';
+
+  @override
+  String get appearanceDark => 'இருண்ட பயன்முறை';
+
+  @override
+  String get appearanceSystem => 'சாதனத்தின் இயல்புநிலை';
+
+  @override
+  String get appearanceSaveFailed =>
+      'தோற்ற விருப்பத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.';
 }

@@ -1025,4 +1025,20 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get rejectRequest => 'ඉල්ලීම ප්‍රතික්ෂේප කරන්න';
+
+  @override
+  String get appearance => 'පෙනුම';
+
+  @override
+  String get appearanceLight => 'ආලෝක ප්‍රකාරය';
+
+  @override
+  String get appearanceDark => 'අඳුරු ප්‍රකාරය';
+
+  @override
+  String get appearanceSystem => 'පද්ධති පෙරනිමිය';
+
+  @override
+  String get appearanceSaveFailed =>
+      'පෙනුම සඳහා ඔබේ තේරීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න.';
 }

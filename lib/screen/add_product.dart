@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/product_photo.dart';
 import '../services/product_service.dart';
@@ -174,7 +176,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   InputDecoration _decoration(String title, IconData icon) =>
-      goviField(title, icon: icon);
+      goviField(context, title, icon: icon);
 
   @override
   Widget build(BuildContext context) {
@@ -209,7 +211,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 Text(
                   l10n.productPhotoInstructions,
-                  style: const TextStyle(fontSize: 15, color: goviMuted),
+                  style: TextStyle(fontSize: 15, color: context.mutedColor),
                 ),
                 GoviHubButton(
                   label: canRetake ? l10n.retakePhoto : l10n.takeProductPhoto,
@@ -246,8 +248,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ]),
               _section(l10n.marketPriceQuantity, [
                 CardTheme(
-                  data: const CardThemeData(
-                    color: goviLight,
+                  data: CardThemeData(
+                    color: context.selectedColor,
                     elevation: 0,
                     surfaceTintColor: Colors.transparent,
                   ),
@@ -294,7 +296,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.availability),
                   value: _available,
-                  activeThumbColor: goviGreen,
+                  activeThumbColor: context.accentColor,
                   onChanged: _busy
                       ? null
                       : (value) => setState(() => _available = value),

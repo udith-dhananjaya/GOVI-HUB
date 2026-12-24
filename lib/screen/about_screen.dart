@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../widgets/govihub_ui.dart';
 
@@ -46,7 +48,7 @@ class AboutScreen extends StatelessWidget {
                 Text(l10n.appPurpose, textAlign: TextAlign.center),
                 Text(
                   l10n.appVersionText(version),
-                  style: TextStyle(color: goviMuted),
+                  style: TextStyle(color: context.mutedColor),
                 ),
               ],
             ),
@@ -57,7 +59,7 @@ class AboutScreen extends StatelessWidget {
               children: [
                 for (final (icon, title, description) in features)
                   ListTile(
-                    leading: Icon(icon, color: goviGreen),
+                    leading: Icon(icon, color: context.accentColor),
                     title: Text(title),
                     subtitle: Text(description),
                   ),

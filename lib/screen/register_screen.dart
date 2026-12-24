@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -81,7 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             builder: (_) => PhoneVerificationScreen(
               auth: widget.auth,
               phone: normalizeSriLankanMobile(_phone.text)!,
-              color: goviGreen,
+              color: context.accentColor,
             ),
           ),
         );
@@ -141,6 +143,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     autofillHints: autofillHints,
     validator: validator,
     decoration: goviField(
+      context,
       label,
       icon: icon,
       suffix: toggle,
@@ -186,8 +189,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       if (recovering)
                         Text(
                           l10n.missingProfile,
-                          style: const TextStyle(
-                            color: goviMuted,
+                          style: TextStyle(
+                            color: context.mutedColor,
                             fontSize: 16,
                           ),
                         ),

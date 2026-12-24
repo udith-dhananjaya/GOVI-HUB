@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
@@ -74,10 +76,10 @@ class _ProfileLogoutState extends State<ProfileLogout> {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(Icons.logout, color: goviError),
+    leading: Icon(Icons.logout, color: context.dangerColor),
     title: Text(
       AppLocalizations.of(context)!.logout,
-      style: TextStyle(color: goviError),
+      style: TextStyle(color: context.dangerColor),
     ),
     onTap: _busy ? null : _logout,
   );
@@ -262,7 +264,7 @@ class _OwnProfileState extends State<OwnProfile> {
     IconData icon,
     String route,
   ) => ListTile(
-    leading: Icon(icon, color: goviGreen),
+    leading: Icon(icon, color: context.accentColor),
     title: Text(label),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.pushNamed(context, route),
@@ -377,6 +379,7 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     keyboardType: keyboard,
     validator: validate,
     decoration: goviField(
+      context,
       label,
       icon: icon,
       required: requiredField,

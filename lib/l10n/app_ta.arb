@@ -318,5 +318,10 @@
   "rejected": "நிராகரிக்கப்பட்டது",
   "completed": "நிறைவடைந்தது",
   "acceptRequest": "கோரிக்கையை ஏற்கவும்",
-  "rejectRequest": "கோரிக்கையை நிராகரிக்கவும்"
+  "rejectRequest": "கோரிக்கையை நிராகரிக்கவும்",
+  "appearance": "தோற்றம்",
+  "appearanceLight": "வெளிச்சப் பயன்முறை",
+  "appearanceDark": "இருண்ட பயன்முறை",
+  "appearanceSystem": "சாதனத்தின் இயல்புநிலை",
+  "appearanceSaveFailed": "தோற்ற விருப்பத்தைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்."
 }

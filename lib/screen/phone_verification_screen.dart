@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../widgets/govihub_theme.dart';
+
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
@@ -155,15 +158,15 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                 children: [
                   Icon(
                     Icons.mark_email_read_outlined,
-                    color: widget.color,
+                    color: context.tone(widget.color, context.accentColor),
                     size: 46,
                   ),
                   Center(
                     child: Text(
                       masked,
                       textDirection: TextDirection.ltr,
-                      style: const TextStyle(
-                        color: goviDark,
+                      style: TextStyle(
+                        color: context.headingColor,
                         fontWeight: FontWeight.w800,
                         fontSize: 22,
                       ),
@@ -172,7 +175,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                   Text(
                     l10n.otpEntryHint,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: goviMuted, fontSize: 16),
+                    style: TextStyle(color: context.mutedColor, fontSize: 16),
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -199,6 +202,7 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       LengthLimitingTextInputFormatter(6),
                     ],
                     decoration: goviField(
+                      context,
                       l10n.smsCode,
                       icon: Icons.pin_outlined,
                     ),
@@ -232,7 +236,10 @@ class _PhoneVerificationScreenState extends State<PhoneVerificationScreen> {
                       liveRegion: true,
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: goviError, fontSize: 16),
+                        style: TextStyle(
+                          color: context.dangerColor,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                 ],

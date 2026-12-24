@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/purchase_request_service.dart';
 import '../services/trust_service.dart';
@@ -112,7 +114,7 @@ class _RateFarmerScreenState extends State<RateFarmerScreen> {
                                 value <= _rating
                                     ? Icons.star
                                     : Icons.star_border,
-                                color: const Color(0xFFA65F00),
+                                color: context.warningColor,
                               ),
                             ),
                           ),
@@ -125,6 +127,7 @@ class _RateFarmerScreenState extends State<RateFarmerScreen> {
                       maxLength: 500,
                       maxLines: 4,
                       decoration: goviField(
+                        context,
                         l10n.writeReview,
                         icon: Icons.edit_note,
                       ),

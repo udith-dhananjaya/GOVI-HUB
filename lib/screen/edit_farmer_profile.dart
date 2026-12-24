@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/user_profile_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -26,8 +28,10 @@ class _EditFarmerProfileScreenState extends State<EditFarmerProfileScreen> {
       future: _publicProfile,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const GoviHubScaffold(
-            body: Center(child: CircularProgressIndicator(color: goviGreen)),
+          return GoviHubScaffold(
+            body: Center(
+              child: CircularProgressIndicator(color: context.accentColor),
+            ),
           );
         }
         if (snapshot.hasError) {

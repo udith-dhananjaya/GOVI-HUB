@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/purchase_request_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -147,7 +149,9 @@ class _RequestNotificationsState extends State<RequestNotifications> {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                 ),
-                                tileColor: event.read ? null : goviLight,
+                                tileColor: event.read
+                                    ? null
+                                    : context.selectedColor,
                                 leading: Icon(icon, color: color),
                                 title: Text(
                                   event.productName,

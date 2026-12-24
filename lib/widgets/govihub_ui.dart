@@ -2,18 +2,14 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import 'app_background.dart';
 import 'farmer_dashboard_card.dart';
 import 'farmer_welcome_banner.dart';
 
-const goviGreen = farmerGreen;
-const goviDark = farmerDarkGreen;
-const goviLight = farmerLightGreen;
-const goviText = farmerText;
-const goviMuted = Color(0xFF546158);
-const goviError = Color(0xFFC62828);
-const goviBackground = Color(0xFFF5F9F3);
+export 'govihub_theme.dart' show goviGreen;
 
 class GoviHubScaffold extends StatelessWidget {
   const GoviHubScaffold({
@@ -30,52 +26,42 @@ class GoviHubScaffold extends StatelessWidget {
   final Widget body;
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).copyWith(
-      colorScheme: ColorScheme.fromSeed(seedColor: goviGreen).copyWith(
-        primary: goviDark,
-        onPrimary: Colors.white,
-        surface: Colors.white,
-        error: goviError,
-      ),
-    ),
-    child: Scaffold(
-      backgroundColor: goviBackground,
-      appBar: title == null
-          ? null
-          : AppBar(
-              backgroundColor: goviBackground,
-              foregroundColor: goviDark,
-              surfaceTintColor: Colors.transparent,
-              scrolledUnderElevation: 0,
-              toolbarHeight: math.max(
-                60,
-                MediaQuery.textScalerOf(context).scale(23) * 2.4 + 8,
-              ),
-              title: Row(
-                spacing: 7,
-                children: [
-                  const GoviHubLeafMark(),
-                  Expanded(
-                    child: Text(
-                      title!,
-                      maxLines: 2,
-                      style: const TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w800,
-                        height: 1.08,
-                      ),
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.pageColor,
+    appBar: title == null
+        ? null
+        : AppBar(
+            backgroundColor: context.pageColor,
+            foregroundColor: context.headingColor,
+            surfaceTintColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            toolbarHeight: math.max(
+              60,
+              MediaQuery.textScalerOf(context).scale(23) * 2.4 + 8,
+            ),
+            title: Row(
+              spacing: 7,
+              children: [
+                const GoviHubLeafMark(),
+                Expanded(
+                  child: Text(
+                    title!,
+                    maxLines: 2,
+                    style: const TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      height: 1.08,
                     ),
                   ),
-                ],
-              ),
-              actions: actions,
+                ),
+              ],
             ),
-      body: AppBackground(
-        child: SafeArea(top: title == null, child: body),
-      ),
-      bottomNavigationBar: bottom,
+            actions: actions,
+          ),
+    body: AppBackground(
+      child: SafeArea(top: title == null, child: body),
     ),
+    bottomNavigationBar: bottom,
   );
 }
 
@@ -139,7 +125,7 @@ class GoviHubHeading extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(
-        color: goviDark,
+        color: context.headingColor,
         fontSize: large ? 26 : 20,
         fontWeight: FontWeight.w800,
       ),
@@ -159,8 +145,8 @@ class GoviHubBrand extends StatelessWidget {
       const GoviHubLeafMark(),
       Text(
         AppLocalizations.of(context)!.appTitle,
-        style: const TextStyle(
-          color: goviDark,
+        style: TextStyle(
+          color: context.headingColor,
           fontSize: 34,
           fontWeight: FontWeight.w900,
         ),
@@ -170,6 +156,7 @@ class GoviHubBrand extends StatelessWidget {
 }
 
 InputDecoration goviField(
+  BuildContext context,
   String label, {
   IconData? icon,
   Widget? suffix,
@@ -178,24 +165,29 @@ InputDecoration goviField(
 }) => InputDecoration(
   labelText: required ? '$label *' : label,
   hintText: hint,
-  prefixIcon: icon == null ? null : Icon(icon, color: goviGreen),
+  prefixIcon: icon == null ? null : Icon(icon, color: context.accentColor),
   suffixIcon: suffix,
-  labelStyle: const TextStyle(fontSize: 16, color: goviMuted),
-  floatingLabelStyle: const TextStyle(
-    color: goviDark,
+  labelStyle: TextStyle(fontSize: 16, color: context.mutedColor),
+  floatingLabelStyle: TextStyle(
+    color: context.headingColor,
     fontWeight: FontWeight.w700,
   ),
   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
   filled: true,
-  fillColor: const Color(0xFFF8FBF7),
+  fillColor: context.tone(const Color(0xFFF8FBF7), context.panelColor),
   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
   enabledBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: Color(0xFFB8C8B9)),
+    borderSide: BorderSide(
+      color: context.tone(
+        const Color(0xFFB8C8B9),
+        Theme.of(context).colorScheme.outline,
+      ),
+    ),
   ),
   focusedBorder: OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: goviGreen, width: 2),
+    borderSide: BorderSide(color: context.accentColor, width: 2),
   ),
   errorMaxLines: 5,
 );
@@ -228,7 +220,7 @@ class GoviHubButton extends StatelessWidget {
             dimension: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: secondary ? goviDark : goviGreen,
+              color: secondary ? context.headingColor : context.accentColor,
             ),
           )
         else if (icon != null)
@@ -250,9 +242,9 @@ class GoviHubButton extends StatelessWidget {
               padding: padding,
               shape: shape,
               textStyle: textStyle,
-              foregroundColor: goviDark,
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: goviGreen),
+              foregroundColor: context.headingColor,
+              backgroundColor: context.panelColor,
+              side: BorderSide(color: context.accentColor),
             ),
             child: child,
           )
@@ -263,8 +255,8 @@ class GoviHubButton extends StatelessWidget {
               padding: padding,
               shape: shape,
               textStyle: textStyle,
-              backgroundColor: goviGreen,
-              foregroundColor: Colors.white,
+              backgroundColor: context.accentColor,
+              foregroundColor: context.tone(Colors.white, context.pageColor),
             ),
             child: child,
           );
@@ -286,11 +278,11 @@ class GoviHubNotice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        Icon(icon, color: goviGreen, size: 34),
+        Icon(icon, color: context.accentColor, size: 34),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 16, color: goviMuted),
+          style: TextStyle(fontSize: 16, color: context.mutedColor),
         ),
       ],
     ),

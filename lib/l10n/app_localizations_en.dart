@@ -1028,4 +1028,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectRequest => 'Reject request';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get appearanceLight => 'Light Mode';
+
+  @override
+  String get appearanceDark => 'Dark Mode';
+
+  @override
+  String get appearanceSystem => 'System Default';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Could not save your appearance preference. Please try again.';
 }

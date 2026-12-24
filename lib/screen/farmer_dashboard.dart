@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/purchase_request_service.dart';
@@ -38,7 +40,7 @@ class _FarmerDashboardState extends State<FarmerDashboard> {
     final farmerName = widget.farmerName?.trim() ?? '';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F9F3),
+      backgroundColor: context.tone(const Color(0xFFF5F9F3), context.pageColor),
       appBar: dashboardHeader(
         context,
         subtitle: l10n.farmerDashboard,
@@ -103,25 +105,25 @@ class _QuickActions extends StatelessWidget {
         DashboardQuickAction(
           label: l10n.addProduct,
           icon: Icons.add_box_rounded,
-          color: const Color(0xFF43A047),
+          color: context.tone(const Color(0xFF43A047), context.successColor),
           route: AppRoutes.addProduct,
         ),
         DashboardQuickAction(
           label: l10n.myProducts,
           icon: Icons.inventory_2_outlined,
-          color: const Color(0xFFF59E0B),
+          color: context.tone(const Color(0xFFF59E0B), context.warningColor),
           route: AppRoutes.myProducts,
         ),
         DashboardQuickAction(
           label: l10n.purchaseRequests,
           icon: Icons.shopping_cart_outlined,
-          color: const Color(0xFF3B82F6),
+          color: context.tone(const Color(0xFF3B82F6), context.infoColor),
           route: AppRoutes.manageRequests,
         ),
         DashboardQuickAction(
           label: l10n.ratingsReviews,
           icon: Icons.star_border_rounded,
-          color: const Color(0xFFEAB308),
+          color: context.tone(const Color(0xFFEAB308), context.warningColor),
           route: AppRoutes.ratingsReviews,
         ),
       ],
@@ -145,7 +147,7 @@ class _RecentRequests extends StatelessWidget {
         }
         final requests = snapshot.data;
         if (requests == null) {
-          return const LinearProgressIndicator(color: farmerGreen);
+          return LinearProgressIndicator(color: context.accentColor);
         }
         if (requests.isEmpty) {
           return FarmerDashboardCard(child: Text(l10n.noRequests));
@@ -201,16 +203,19 @@ class _RecentRequestCard extends StatelessWidget {
                   children: [
                     Text(
                       request.productName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: farmerText,
+                        color: context.inkColor,
                       ),
                     ),
                     Text(
                       l10n.farmerRequestSubtitle,
-                      style: const TextStyle(
-                        color: farmerSecondaryText,
+                      style: TextStyle(
+                        color: context.tone(
+                          const Color(0xFF667085),
+                          const Color(0xFFB0BEB3),
+                        ),
                         fontSize: 12,
                       ),
                     ),
@@ -225,7 +230,7 @@ class _RecentRequestCard extends StatelessWidget {
                   ),
                   child: badge,
                 ),
-              const Icon(Icons.chevron_right, size: 19, color: farmerDarkGreen),
+              Icon(Icons.chevron_right, size: 19, color: context.headingColor),
             ],
           );
         },
@@ -242,22 +247,28 @@ class _RequestBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = switch (status) {
-      RequestStatus.accepted => (const Color(0xFFDEF0CC), farmerDarkGreen),
+      RequestStatus.accepted => (
+        context.tone(const Color(0xFFDEF0CC), context.selectedColor),
+        context.headingColor,
+      ),
       RequestStatus.pending => (
-        const Color(0xFFFFEAD5),
-        const Color(0xFF984400),
+        context.tone(const Color(0xFFFFEAD5), context.selectedColor),
+        context.tone(const Color(0xFF984400), context.warningColor),
       ),
       RequestStatus.rejected => (
-        const Color(0xFFFFE3E3),
-        const Color(0xFFA21D28),
+        context.tone(
+          const Color(0xFFFFE3E3),
+          Theme.of(context).colorScheme.errorContainer,
+        ),
+        context.tone(const Color(0xFFA21D28), context.dangerColor),
       ),
       RequestStatus.completed => (
-        const Color(0xFFE0EEFF),
-        const Color(0xFF1E4A8D),
+        context.tone(const Color(0xFFE0EEFF), context.selectedColor),
+        context.tone(const Color(0xFF1E4A8D), context.infoColor),
       ),
       RequestStatus.cancelled => (
-        const Color(0xFFEDEFF1),
-        const Color(0xFF45505B),
+        context.tone(const Color(0xFFEDEFF1), context.selectedColor),
+        context.tone(const Color(0xFF45505B), context.mutedColor),
       ),
     };
     return DecoratedBox(

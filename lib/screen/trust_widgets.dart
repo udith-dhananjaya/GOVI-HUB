@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/trust_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -61,7 +63,7 @@ class _FarmerReviewsState extends State<FarmerReviews> {
                                 : average >= value - .5
                                 ? Icons.star_half
                                 : Icons.star_outline,
-                            color: const Color(0xFFA65F00),
+                            color: context.warningColor,
                           ),
                       ],
                     ),
@@ -98,8 +100,11 @@ class _FarmerReviewsState extends State<FarmerReviews> {
                   child: ExpansionTile(
                     enabled: review.comment.trim().isNotEmpty,
                     leading: CircleAvatar(
-                      backgroundColor: goviLight,
-                      child: Icon(Icons.person_outline, color: goviGreen),
+                      backgroundColor: context.selectedColor,
+                      child: Icon(
+                        Icons.person_outline,
+                        color: context.accentColor,
+                      ),
                     ),
                     title: Text(l10n.starsLabelText(review.rating)),
                     subtitle: review.createdAt == null
@@ -219,6 +224,7 @@ class _ReportDialogState extends State<_ReportDialog> {
           maxLines: 4,
           onChanged: (_) => setState(() {}),
           decoration: goviField(
+            context,
             l10n.reportReason,
             icon: Icons.flag_outlined,
           ).copyWith(errorText: _failed ? l10n.authFailed : null),

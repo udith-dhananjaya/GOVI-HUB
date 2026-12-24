@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
@@ -79,14 +81,17 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                           icon: Icons.error_outline,
                         )
                       else if (!snapshot.hasData)
-                        const Center(
-                          child: CircularProgressIndicator(color: goviGreen),
+                        Center(
+                          child: CircularProgressIndicator(
+                            color: context.accentColor,
+                          ),
                         )
                       else ...[
                         GoviHubCard(
                           padding: const EdgeInsets.all(8),
                           child: TextField(
                             decoration: goviField(
+                              context,
                               l10n.searchProducts,
                               icon: Icons.search,
                             ),
@@ -108,8 +113,8 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                                 ChoiceChip(
                                   label: Text(label),
                                   selected: _inStock == filter,
-                                  selectedColor: goviLight,
-                                  backgroundColor: Colors.white,
+                                  selectedColor: context.selectedColor,
+                                  backgroundColor: context.panelColor,
                                   onSelected: (_) =>
                                       setState(() => _inStock = filter),
                                 ),
@@ -173,21 +178,24 @@ class _MyProductsScreenState extends State<MyProductsScreen> {
                       GoviHubHeading(product.name),
                       Text(
                         marketplacePrice(l10n, product),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 20,
-                          color: goviDark,
+                          color: context.headingColor,
                         ),
                       ),
                       Text(
                         '${l10n.quantity}: ${marketplaceQuantity(l10n, product)}',
-                        style: const TextStyle(color: goviMuted, fontSize: 15),
+                        style: TextStyle(
+                          color: context.mutedColor,
+                          fontSize: 15,
+                        ),
                       ),
                       ProductAvailabilityBadge(product: product),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: goviGreen),
+                Icon(Icons.chevron_right, color: context.accentColor),
               ],
             ),
           ),

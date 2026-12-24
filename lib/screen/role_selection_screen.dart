@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../widgets/customer_welcome_banner.dart';
 import '../widgets/farmer_welcome_banner.dart';
@@ -71,9 +73,9 @@ class _RoleCard extends StatelessWidget {
               GoviHubHeading(title),
               Text(
                 description,
-                style: const TextStyle(fontSize: 16, color: goviMuted),
+                style: TextStyle(fontSize: 16, color: context.mutedColor),
               ),
-              const Icon(Icons.arrow_forward, color: goviGreen),
+              Icon(Icons.arrow_forward, color: context.accentColor),
             ],
           ),
         ),
@@ -84,7 +86,7 @@ class _RoleCard extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
               child: ColoredBox(
-                color: goviLight,
+                color: context.selectedColor,
                 child: CustomPaint(painter: portrait),
               ),
             ),

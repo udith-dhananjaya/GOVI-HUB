@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
@@ -71,7 +73,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
     final name = widget.customerName?.trim() ?? '';
     final browse = BrowseProductsArguments(products: _products);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F9F3),
+      backgroundColor: context.tone(const Color(0xFFF5F9F3), context.pageColor),
       appBar: dashboardHeader(
         context,
         subtitle: l10n.customerDashboard,
@@ -102,7 +104,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                       onSubmitted: _browse,
                       decoration: InputDecoration(
                         hintText: l10n.customerSearchHint,
-                        hintStyle: const TextStyle(color: farmerSecondaryText),
+                        hintStyle: TextStyle(color: context.supportingColor),
                         contentPadding: const EdgeInsetsDirectional.fromSTEB(
                           14,
                           10,
@@ -116,7 +118,7 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                         suffixIcon: IconButton(
                           tooltip: l10n.search,
                           onPressed: () => _browse(_search.text),
-                          icon: const Icon(Icons.search, color: farmerGreen),
+                          icon: Icon(Icons.search, color: context.accentColor),
                         ),
                       ),
                     ),
@@ -129,27 +131,36 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                       DashboardQuickAction(
                         label: l10n.browseProducts,
                         icon: Icons.shopping_basket_outlined,
-                        color: farmerGreen,
+                        color: context.accentColor,
                         route: AppRoutes.browseProducts,
                         arguments: browse,
                       ),
                       DashboardQuickAction(
                         label: l10n.myRequests,
                         icon: Icons.assignment_outlined,
-                        color: const Color(0xFFCE7509),
+                        color: context.tone(
+                          const Color(0xFFCE7509),
+                          context.warningColor,
+                        ),
                         route: AppRoutes.myRequests,
                       ),
                       DashboardQuickAction(
                         label: l10n.matchProducts,
                         icon: Icons.manage_search,
-                        color: const Color(0xFF3B82F6),
+                        color: context.tone(
+                          const Color(0xFF3B82F6),
+                          context.infoColor,
+                        ),
                         route: AppRoutes.matchProducts,
                         arguments: browse,
                       ),
                       DashboardQuickAction(
                         label: l10n.myProfile,
                         icon: Icons.person_outline_rounded,
-                        color: const Color(0xFF09847C),
+                        color: context.tone(
+                          const Color(0xFF09847C),
+                          context.accentColor,
+                        ),
                         route: AppRoutes.customerProfile,
                       ),
                     ],
@@ -198,35 +209,58 @@ class _CategoryPicker extends StatelessWidget {
         spacing: 7,
         children: [
           for (final category in [null, ...ProductCategory.values])
-            _chip(l10n, category),
+            _chip(context, l10n, category),
         ],
       ),
     );
   }
 
-  Widget _chip(AppLocalizations l10n, ProductCategory? category) {
+  Widget _chip(
+    BuildContext context,
+    AppLocalizations l10n,
+    ProductCategory? category,
+  ) {
     final active = category == selected;
     final (icon, color) = switch (category) {
-      null => (Icons.grid_view_rounded, farmerGreen),
-      ProductCategory.vegetables => (Icons.eco_outlined, farmerGreen),
-      ProductCategory.fruits => (Icons.apple, Color(0xFFBC4732)),
-      ProductCategory.grains => (Icons.grass, Color(0xFF93620E)),
-      ProductCategory.other => (Icons.category_outlined, Color(0xFF30717A)),
+      null => (Icons.grid_view_rounded, context.accentColor),
+      ProductCategory.vegetables => (Icons.eco_outlined, context.accentColor),
+      ProductCategory.fruits => (
+        Icons.apple,
+        context.tone(const Color(0xFFBC4732), context.dangerColor),
+      ),
+      ProductCategory.grains => (
+        Icons.grass,
+        context.tone(const Color(0xFF93620E), context.warningColor),
+      ),
+      ProductCategory.other => (
+        Icons.category_outlined,
+        context.tone(const Color(0xFF30717A), context.infoColor),
+      ),
     };
     return ChoiceChip(
       selected: active,
       showCheckmark: false,
-      selectedColor: farmerGreen,
-      backgroundColor: Colors.white,
+      selectedColor: context.accentColor,
+      backgroundColor: context.panelColor,
       surfaceTintColor: Colors.transparent,
-      side: BorderSide(color: active ? farmerGreen : const Color(0xFFDAE6D8)),
+      side: BorderSide(
+        color: active
+            ? context.accentColor
+            : context.tone(const Color(0xFFDAE6D8), context.borderColor),
+      ),
       shape: const StadiumBorder(),
-      avatar: Icon(icon, size: 17, color: active ? Colors.white : color),
+      avatar: Icon(
+        icon,
+        size: 17,
+        color: active ? context.tone(Colors.white, context.pageColor) : color,
+      ),
       label: Text(
         category == null ? l10n.allProducts : categoryLabel(l10n, category),
       ),
       labelStyle: TextStyle(
-        color: active ? Colors.white : farmerDarkGreen,
+        color: active
+            ? context.tone(Colors.white, context.pageColor)
+            : context.headingColor,
         fontWeight: FontWeight.w700,
       ),
       onSelected: (_) => onSelected(category),
@@ -259,7 +293,9 @@ class _FeaturedProducts extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: onViewAll,
-                  style: TextButton.styleFrom(foregroundColor: farmerDarkGreen),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.headingColor,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -282,8 +318,8 @@ class _FeaturedProducts extends StatelessWidget {
             }
             final listings = snapshot.data;
             if (listings == null) {
-              return const FarmerDashboardCard(
-                child: LinearProgressIndicator(color: farmerGreen),
+              return FarmerDashboardCard(
+                child: LinearProgressIndicator(color: context.accentColor),
               );
             }
             final featured = filterProducts(
@@ -376,37 +412,37 @@ class _FeaturedProductCard extends StatelessWidget {
           ProductImage(product: product, height: photoHeight),
           Text(
             product.name,
-            style: const TextStyle(
-              color: farmerText,
+            style: TextStyle(
+              color: context.inkColor,
               fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
           ),
           Text(
             'LKR $price / $unit',
-            style: const TextStyle(
-              color: farmerDarkGreen,
+            style: TextStyle(
+              color: context.headingColor,
               fontWeight: FontWeight.w800,
             ),
           ),
           Text(
             '${l10n.quantity}: $quantity $unit',
-            style: const TextStyle(color: farmerSecondaryText),
+            style: TextStyle(color: context.supportingColor),
           ),
           if (area.isNotEmpty)
             Row(
               spacing: 4,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.place_outlined,
                   size: 16,
-                  color: farmerSecondaryText,
+                  color: context.supportingColor,
                 ),
                 Expanded(
                   child: Text(
                     area,
-                    style: const TextStyle(color: farmerSecondaryText),
+                    style: TextStyle(color: context.supportingColor),
                   ),
                 ),
               ],
@@ -414,16 +450,16 @@ class _FeaturedProductCard extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: DecoratedBox(
-              decoration: const ShapeDecoration(
-                color: farmerLightGreen,
+              decoration: ShapeDecoration(
+                color: context.selectedColor,
                 shape: StadiumBorder(),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 child: Text(
                   l10n.available,
-                  style: const TextStyle(
-                    color: farmerDarkGreen,
+                  style: TextStyle(
+                    color: context.headingColor,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

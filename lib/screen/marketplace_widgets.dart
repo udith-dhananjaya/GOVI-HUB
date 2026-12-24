@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/product_service.dart';
 import '../widgets/govihub_ui.dart';
@@ -36,12 +38,16 @@ class ProductAvailabilityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final inStock = product.inStock;
-    final color = inStock ? goviDark : const Color(0xFF7A4810);
+    final color = inStock
+        ? context.headingColor
+        : context.tone(const Color(0xFF7A4810), context.warningColor);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: inStock ? goviLight : const Color(0xFFFFF0D5),
+          color: inStock
+              ? context.selectedColor
+              : context.tone(const Color(0xFFFFF0D5), context.selectedColor),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Padding(
@@ -106,15 +112,15 @@ class MarketplaceProductCard extends StatelessWidget {
             GoviHubHeading(product.name),
             Text(
               marketplacePrice(l10n, product),
-              style: const TextStyle(
-                color: goviDark,
+              style: TextStyle(
+                color: context.headingColor,
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
               ),
             ),
             Text(
               '${l10n.quantity}: ${marketplaceQuantity(l10n, product)}',
-              style: const TextStyle(color: goviMuted, fontSize: 15),
+              style: TextStyle(color: context.mutedColor, fontSize: 15),
             ),
             if (location.isNotEmpty)
               ProductDetailLine(icon: Icons.place_outlined, text: location),
@@ -126,8 +132,8 @@ class MarketplaceProductCard extends StatelessWidget {
             if (estimatedCents case final amount?)
               Text(
                 '${l10n.estimatedTotal}: ${marketplaceMoney(l10n, amount)}',
-                style: const TextStyle(
-                  color: goviDark,
+                style: TextStyle(
+                  color: context.headingColor,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -149,11 +155,11 @@ class ProductDetailLine extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 7,
     children: [
-      Icon(icon, size: 18, color: goviGreen),
+      Icon(icon, size: 18, color: context.accentColor),
       Expanded(
         child: Text(
           text,
-          style: const TextStyle(fontSize: 16, color: goviMuted),
+          style: TextStyle(fontSize: 16, color: context.mutedColor),
         ),
       ),
     ],
@@ -165,7 +171,7 @@ Future<bool> confirmMarketplaceDeletion(BuildContext context) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: context.panelColor,
           surfaceTintColor: Colors.transparent,
           title: GoviHubHeading(l10n.delete),
           content: Text(l10n.deleteProductQuestion),

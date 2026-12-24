@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
@@ -150,6 +152,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
   }) => TextFormField(
     controller: controller,
     decoration: goviField(
+      context,
       label,
       icon: isQuantity ? Icons.scale_outlined : Icons.currency_rupee,
       required: required,
@@ -178,6 +181,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
       initialValue: _district,
       isExpanded: true,
       decoration: goviField(
+        context,
         widget.matching ? l10n.preferredDistrict : l10n.district,
         icon: Icons.place_outlined,
       ),
@@ -195,6 +199,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
       initialValue: _unit,
       isExpanded: true,
       decoration: goviField(
+        context,
         l10n.measurementUnit,
         icon: Icons.straighten_outlined,
       ),
@@ -268,7 +273,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
 
   Widget _searchField(AppLocalizations l10n) => TextFormField(
     controller: _search,
-    decoration: goviField(l10n.searchProducts, icon: Icons.search),
+    decoration: goviField(context, l10n.searchProducts, icon: Icons.search),
     textInputAction: TextInputAction.search,
     onChanged: (_) => setState(() => _applied = false),
     onFieldSubmitted: widget.matching ? (_) => _applyFilters() : null,
@@ -294,7 +299,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
                 children: [
                   Text(
                     l10n.matchesHelp,
-                    style: const TextStyle(fontSize: 16, color: goviMuted),
+                    style: TextStyle(fontSize: 16, color: context.mutedColor),
                   ),
                   _searchField(l10n),
                   ..._filterFields(l10n),
@@ -325,8 +330,8 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
                           : categoryLabel(l10n, category),
                     ),
                     selected: category == _category,
-                    selectedColor: goviLight,
-                    backgroundColor: Colors.white,
+                    selectedColor: context.selectedColor,
+                    backgroundColor: context.panelColor,
                     onSelected: (_) => setState(() => _category = category),
                   ),
               ],
@@ -369,7 +374,7 @@ class _BrowseProductsScreenState extends State<BrowseProductsScreen> {
         if (snapshot.hasError)
           GoviHubNotice(l10n.productLoadFailed, icon: Icons.error_outline)
         else if (!snapshot.hasData)
-          const Center(child: CircularProgressIndicator(color: goviGreen))
+          Center(child: CircularProgressIndicator(color: context.accentColor))
         else if (results.isEmpty && (!widget.matching || _applied))
           GoviHubNotice(l10n.noProductMatches),
       ],

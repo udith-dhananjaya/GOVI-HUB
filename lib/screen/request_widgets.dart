@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
@@ -24,14 +26,14 @@ String requestStatusLabel(AppLocalizations l10n, RequestStatus status) =>
   BuildContext context,
   RequestStatus status,
 ) => switch (status) {
-  RequestStatus.pending => (Icons.schedule, const Color(0xFF995208)),
-  RequestStatus.accepted => (
-    Icons.check_circle_outline,
-    const Color(0xFF2E7D32),
+  RequestStatus.pending => (
+    Icons.schedule,
+    context.tone(const Color(0xFF995208), context.warningColor),
   ),
-  RequestStatus.rejected => (Icons.cancel_outlined, goviError),
-  RequestStatus.completed => (Icons.task_alt, const Color(0xFF1565C0)),
-  RequestStatus.cancelled => (Icons.remove_circle_outline, goviMuted),
+  RequestStatus.accepted => (Icons.check_circle_outline, context.successColor),
+  RequestStatus.rejected => (Icons.cancel_outlined, context.dangerColor),
+  RequestStatus.completed => (Icons.task_alt, context.infoColor),
+  RequestStatus.cancelled => (Icons.remove_circle_outline, context.mutedColor),
 };
 
 String requestDetailsRoute(bool farmer) =>
@@ -111,7 +113,9 @@ class _RequestListState extends State<RequestList> {
           }
           final requests = snapshot.data;
           if (requests == null) {
-            return Center(child: CircularProgressIndicator(color: goviGreen));
+            return Center(
+              child: CircularProgressIndicator(color: context.accentColor),
+            );
           }
           final visible = requests
               .where((r) => _filter == null || r.status == _filter)
@@ -144,7 +148,7 @@ class _RequestListState extends State<RequestList> {
                                       : requestStatusLabel(l10n, status),
                                 ),
                                 selected: status == _filter,
-                                selectedColor: goviLight,
+                                selectedColor: context.selectedColor,
                                 materialTapTargetSize:
                                     MaterialTapTargetSize.padded,
                                 onSelected: (_) =>
@@ -279,7 +283,7 @@ class _RequestSummary extends StatelessWidget {
         Text(
           '${l10n.estimatedTotal}: ${marketplaceMoney(l10n, request.totalCents)}',
           style: TextStyle(
-            color: goviDark,
+            color: context.headingColor,
             fontSize: 18,
             fontWeight: FontWeight.w800,
           ),
@@ -287,7 +291,7 @@ class _RequestSummary extends StatelessWidget {
         if (request.createdAt case final date?)
           Text(
             '${l10n.requestDate}: ${DateFormat.yMMMd(l10n.localeName).format(date.toLocal())}',
-            style: TextStyle(color: goviMuted, fontSize: 15),
+            style: TextStyle(color: context.mutedColor, fontSize: 15),
           ),
       ],
     );
@@ -340,7 +344,9 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
             return GoviHubScroll(children: [GoviHubNotice(l10n.authFailed)]);
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: goviGreen));
+            return Center(
+              child: CircularProgressIndicator(color: context.accentColor),
+            );
           }
           final request = snapshot.data;
           if (request == null) {
@@ -364,7 +370,7 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(
                         Icons.check_circle_outline,
-                        color: goviGreen,
+                        color: context.accentColor,
                       ),
                       title: Text(l10n.requestSubmitted),
                     ),
@@ -381,7 +387,10 @@ class _LiveRequestDetailsState extends State<LiveRequestDetails> {
               if (!widget.farmer)
                 GoviHubCard(
                   child: ListTile(
-                    leading: Icon(Icons.agriculture, color: goviGreen),
+                    leading: Icon(
+                      Icons.agriculture,
+                      color: context.accentColor,
+                    ),
                     title: ProductFarmerName(
                       farmerUid: request.farmerUid,
                       showDistrict: true,
@@ -451,7 +460,7 @@ class _RequestActionsState extends State<RequestActions> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: context.panelColor,
           surfaceTintColor: Colors.transparent,
           title: Text(label),
           content: Text(l10n.confirmRequestAction),
@@ -511,14 +520,14 @@ class _RequestActionsState extends State<RequestActions> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        if (_busy) LinearProgressIndicator(color: goviGreen),
+        if (_busy) LinearProgressIndicator(color: context.accentColor),
         for (final (target, label) in actions)
           if (target == RequestStatus.rejected)
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: goviError,
+                foregroundColor: context.dangerColor,
                 minimumSize: const Size(48, 50),
-                side: BorderSide(color: goviError),
+                side: BorderSide(color: context.dangerColor),
               ),
               onPressed: _busy ? null : () => _change(target, label),
               child: Text(label),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../widgets/govihub_ui.dart';
 import '../services/product_service.dart';
@@ -94,8 +96,8 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
                     GoviHubHeading(product.name, large: true),
                     Text(
                       marketplacePrice(l10n, product),
-                      style: const TextStyle(
-                        color: goviDark,
+                      style: TextStyle(
+                        color: context.headingColor,
                         fontWeight: FontWeight.w800,
                         fontSize: 24,
                       ),
@@ -122,6 +124,7 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
                         decimal: true,
                       ),
                       decoration: goviField(
+                        context,
                         '${l10n.quantity} (${marketplaceUnit(l10n, product.unit)})',
                         icon: Icons.scale_outlined,
                         required: true,
@@ -138,6 +141,7 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
                       controller: _message,
                       enabled: !_sending && product.inStock,
                       decoration: goviField(
+                        context,
                         l10n.purchaseMessage,
                         icon: Icons.notes_outlined,
                       ),
@@ -147,8 +151,8 @@ class _PurchaseRequestScreenState extends State<PurchaseRequestScreen> {
                     if (quantity != null && _isValidQuantity(quantity))
                       Text(
                         '${l10n.estimatedTotal}: ${marketplaceMoney(l10n, estimateTotal(product.priceCents, quantity))}',
-                        style: const TextStyle(
-                          color: goviDark,
+                        style: TextStyle(
+                          color: context.headingColor,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),

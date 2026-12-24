@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import 'customer_welcome_banner.dart';
 import 'farmer_welcome_banner.dart';
@@ -40,9 +42,9 @@ class GoviHubOnboarding extends StatelessWidget {
                   child: Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
-                      color: goviDark,
+                      color: context.headingColor,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -50,8 +52,8 @@ class GoviHubOnboarding extends StatelessWidget {
                 Text(
                   description,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: goviMuted,
+                  style: TextStyle(
+                    color: context.mutedColor,
                     fontSize: 16,
                     height: 1.35,
                   ),
@@ -68,8 +70,11 @@ class GoviHubOnboarding extends StatelessWidget {
                           height: 9,
                           decoration: BoxDecoration(
                             color: step == page
-                                ? goviGreen
-                                : const Color(0xFFB9D1B7),
+                                ? context.accentColor
+                                : context.tone(
+                                    const Color(0xFFB9D1B7),
+                                    context.borderColor,
+                                  ),
                             borderRadius: BorderRadius.circular(9),
                           ),
                         ),
@@ -104,9 +109,11 @@ class _OnboardingArt extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFEAF4D9), Color(0xFF8CB674)],
+              colors: context.isDark
+                  ? const [Color(0xFF1C2B21), Color(0xFF344E3A)]
+                  : const [Color(0xFFEAF4D9), Color(0xFF8CB674)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -139,7 +146,7 @@ class _OnboardingArt extends StatelessWidget {
                         step == 1
                             ? Icons.eco_outlined
                             : Icons.handshake_outlined,
-                        color: goviDark,
+                        color: context.headingColor,
                         size: 34,
                       ),
                     ),

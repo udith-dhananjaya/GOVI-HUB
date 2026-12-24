@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import 'farmer_dashboard_card.dart';
@@ -15,9 +17,9 @@ AppBar dashboardHeader(
   final l10n = AppLocalizations.of(context)!;
   final textScaler = MediaQuery.textScalerOf(context);
   return AppBar(
-    backgroundColor: const Color(0xFFF7FAF1),
+    backgroundColor: context.tone(const Color(0xFFF7FAF1), context.pageColor),
     surfaceTintColor: Colors.transparent,
-    foregroundColor: farmerDarkGreen,
+    foregroundColor: context.headingColor,
     scrolledUnderElevation: 0,
     toolbarHeight: math.max(64, textScaler.scale(44) + 14),
     titleSpacing: 16,
@@ -33,8 +35,8 @@ AppBar dashboardHeader(
               Text(
                 l10n.appTitle,
                 textScaler: textScaler.clamp(maxScaleFactor: 1.4),
-                style: const TextStyle(
-                  color: farmerDarkGreen,
+                style: TextStyle(
+                  color: context.headingColor,
                   fontWeight: FontWeight.w900,
                   fontSize: 24,
                   height: 1.05,
@@ -43,8 +45,8 @@ AppBar dashboardHeader(
               Text(
                 subtitle,
                 textScaler: textScaler.clamp(maxScaleFactor: 1.6),
-                style: const TextStyle(
-                  color: farmerDarkGreen,
+                style: TextStyle(
+                  color: context.headingColor,
                   fontWeight: FontWeight.w500,
                   fontSize: 13,
                   height: 1.2,
@@ -139,8 +141,8 @@ class DashboardQuickAction extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: farmerText,
+              style: TextStyle(
+                color: context.inkColor,
                 fontWeight: FontWeight.w800,
                 height: 1.2,
                 fontSize: 14,
@@ -172,9 +174,13 @@ class DashboardNavigation extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final routes = [productsRoute, requestsRoute, profileRoute];
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE4EADF))),
+      decoration: BoxDecoration(
+        color: context.panelColor,
+        border: Border(
+          top: BorderSide(
+            color: context.tone(const Color(0xFFE4EADF), context.borderColor),
+          ),
+        ),
         boxShadow: [
           BoxShadow(
             color: Color(0x111B4223),
@@ -184,11 +190,14 @@ class DashboardNavigation extends StatelessWidget {
         ],
       ),
       child: BottomNavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.panelColor,
         elevation: 0,
         type: BottomNavigationBarType.fixed,
-        selectedItemColor: farmerDarkGreen,
-        unselectedItemColor: const Color(0xFF59616A),
+        selectedItemColor: context.headingColor,
+        unselectedItemColor: context.tone(
+          const Color(0xFF59616A),
+          context.mutedColor,
+        ),
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
         selectedFontSize: 12,
         unselectedFontSize: 12,

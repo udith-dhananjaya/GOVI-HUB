@@ -2011,6 +2011,35 @@ abstract class AppLocalizations {
   /// **'Reject request'**
   String get rejectRequest;
 
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @appearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Mode'**
+  String get appearanceLight;
+
+  /// No description provided for @appearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get appearanceDark;
+
+  /// No description provided for @appearanceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get appearanceSystem;
+
+  /// No description provided for @appearanceSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your appearance preference. Please try again.'**
+  String get appearanceSaveFailed;
 }
 
 class _AppLocalizationsDelegate

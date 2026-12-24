@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/market_price_service.dart';
@@ -11,8 +13,6 @@ import '../widgets/app_background.dart';
 import '../widgets/farmer_dashboard_card.dart';
 import '../widgets/farmer_welcome_banner.dart';
 import 'product_widgets.dart';
-
-const _marketBackground = Color(0xFFF5F9F3);
 
 String _unit(AppLocalizations l10n, ProductUnit unit) => switch (unit) {
   ProductUnit.kg => l10n.marketUnitKg,
@@ -103,8 +103,8 @@ AppBar _marketHeader(BuildContext context) {
       56,
       MediaQuery.textScalerOf(context).scale(24) + 16,
     ),
-    backgroundColor: const Color(0xFFF7FAF1),
-    foregroundColor: farmerDarkGreen,
+    backgroundColor: context.tone(const Color(0xFFF7FAF1), context.pageColor),
+    foregroundColor: context.headingColor,
     surfaceTintColor: Colors.transparent,
     scrolledUnderElevation: 0,
     title: Row(
@@ -145,10 +145,14 @@ class MarketProductImage extends StatelessWidget {
     final path = _photos[productId];
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
-        color: farmerLightGreen,
+        color: context.selectedColor,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(Icons.eco_outlined, color: farmerGreen, size: size * .55),
+      child: Icon(
+        Icons.eco_outlined,
+        color: context.accentColor,
+        size: size * .55,
+      ),
     );
     return SizedBox.square(
       dimension: size,
@@ -183,23 +187,26 @@ class PriceChangeBadge extends StatelessWidget {
     final (icon, foreground, background) = switch (change?.sign) {
       1 => (
         Icons.arrow_upward,
-        const Color(0xFF185A2B),
-        const Color(0xFFD8F0D1),
+        context.tone(const Color(0xFF185A2B), context.successColor),
+        context.tone(const Color(0xFFD8F0D1), context.selectedColor),
       ),
       -1 => (
         Icons.arrow_downward,
-        const Color(0xFF9B2118),
-        const Color(0xFFFCE4DF),
+        context.tone(const Color(0xFF9B2118), context.dangerColor),
+        context.tone(
+          const Color(0xFFFCE4DF),
+          Theme.of(context).colorScheme.errorContainer,
+        ),
       ),
       0 => (
         Icons.horizontal_rule,
-        const Color(0xFF424B48),
-        const Color(0xFFF0F2F1),
+        context.tone(const Color(0xFF424B48), context.mutedColor),
+        context.tone(const Color(0xFFF0F2F1), context.selectedColor),
       ),
       _ => (
         Icons.info_outline,
-        const Color(0xFF424B48),
-        const Color(0xFFF0F2F1),
+        context.tone(const Color(0xFF424B48), context.mutedColor),
+        context.tone(const Color(0xFFF0F2F1), context.selectedColor),
       ),
     };
     final money = change == null ? '' : _comparisonMoney(context, change.abs());
@@ -276,10 +283,10 @@ class MarketPriceComparisonCard extends StatelessWidget {
               );
               final title = Text(
                 series.product.name(l10n.localeName),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  color: farmerText,
+                  color: context.inkColor,
                 ),
               );
               final prices = _PriceComparisonColumns(
@@ -319,7 +326,7 @@ class MarketPriceComparisonCard extends StatelessWidget {
           ),
           Text(
             '${series.market} \u00b7 ${_kind(l10n, series.kind)}',
-            style: const TextStyle(fontSize: 14, color: farmerSecondaryText),
+            style: TextStyle(fontSize: 14, color: context.supportingColor),
           ),
           PriceChangeBadge(series),
         ],
@@ -342,18 +349,18 @@ class _PriceComparisonColumns extends StatelessWidget {
       children: [
         Text(
           _date(context, record.date),
-          style: const TextStyle(fontSize: 16, color: farmerSecondaryText),
+          style: TextStyle(fontSize: 16, color: context.supportingColor),
         ),
         Text(
           _amount(context, record),
           style: TextStyle(
             fontSize: latest ? 27 : 23,
             fontWeight: FontWeight.w900,
-            color: farmerText,
+            color: context.inkColor,
             height: 1.12,
           ),
         ),
-        Text(unit, style: const TextStyle(fontSize: 16, color: farmerText)),
+        Text(unit, style: TextStyle(fontSize: 16, color: context.inkColor)),
       ],
     );
 
@@ -377,9 +384,14 @@ class _PriceComparisonColumns extends StatelessWidget {
             Expanded(child: current),
             Expanded(
               child: DecoratedBox(
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: BorderDirectional(
-                    start: BorderSide(color: Color(0xFFD5DED3)),
+                    start: BorderSide(
+                      color: context.tone(
+                        const Color(0xFFD5DED3),
+                        context.borderColor,
+                      ),
+                    ),
                   ),
                 ),
                 child: Padding(
@@ -415,17 +427,25 @@ class _MarketNotice extends StatelessWidget {
         children: [
           if (prices.isDemo)
             Chip(
-              backgroundColor: const Color(0xFFEAF3AC),
-              side: const BorderSide(color: Color(0xFFD6E8D1)),
-              avatar: const Icon(
+              backgroundColor: context.tone(
+                const Color(0xFFEAF3AC),
+                context.selectedColor,
+              ),
+              side: BorderSide(
+                color: context.tone(
+                  const Color(0xFFD6E8D1),
+                  context.borderColor,
+                ),
+              ),
+              avatar: Icon(
                 Icons.history,
                 size: 18,
-                color: farmerDarkGreen,
+                color: context.headingColor,
               ),
               label: Text(
                 l10n.marketDemoData,
-                style: const TextStyle(
-                  color: farmerDarkGreen,
+                style: TextStyle(
+                  color: context.headingColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -520,8 +540,8 @@ class _FarmerMarketPricesState extends State<FarmerMarketPrices> {
               const SizedBox(height: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: farmerLightGreen,
-                  foregroundColor: farmerDarkGreen,
+                  backgroundColor: context.selectedColor,
+                  foregroundColor: context.headingColor,
                   minimumSize: const Size.fromHeight(48),
                   textStyle: const TextStyle(fontWeight: FontWeight.w800),
                   padding: const EdgeInsets.symmetric(
@@ -575,7 +595,7 @@ class _DashboardMarketMessage extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 12,
     children: [
-      const Icon(Icons.insights_outlined, size: 32, color: farmerGreen),
+      Icon(Icons.insights_outlined, size: 32, color: context.accentColor),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,8 +603,8 @@ class _DashboardMarketMessage extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                color: farmerText,
+              style: TextStyle(
+                color: context.inkColor,
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
               ),
@@ -592,9 +612,9 @@ class _DashboardMarketMessage extends StatelessWidget {
             if (detail case final description?)
               Text(
                 description,
-                style: const TextStyle(color: farmerSecondaryText),
+                style: TextStyle(color: context.supportingColor),
               ),
-            if (loading) const LinearProgressIndicator(color: farmerGreen),
+            if (loading) LinearProgressIndicator(color: context.accentColor),
           ],
         ),
       ),
@@ -639,8 +659,8 @@ class _DashboardPriceRow extends StatelessWidget {
                       ),
                       Text(
                         '${_amount(context, series.current)} / ${_unit(l10n, series.unit)}',
-                        style: const TextStyle(
-                          color: farmerDarkGreen,
+                        style: TextStyle(
+                          color: context.headingColor,
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -650,15 +670,15 @@ class _DashboardPriceRow extends StatelessWidget {
                   ),
                   Text(
                     '${series.market} · ${_kind(l10n, series.kind)} · ${_date(context, series.current.date)}',
-                    style: const TextStyle(
-                      color: farmerSecondaryText,
+                    style: TextStyle(
+                      color: context.supportingColor,
                       fontSize: 13,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18, color: farmerDarkGreen),
+            Icon(Icons.chevron_right, size: 18, color: context.headingColor),
           ],
         ),
       ),
@@ -700,11 +720,11 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: _marketBackground,
+      backgroundColor: context.pageColor,
       appBar: _marketHeader(context),
       body: AppBackground(
         child: RefreshIndicator(
-          color: farmerGreen,
+          color: context.accentColor,
           onRefresh: _refresh,
           child: FutureBuilder(
             future: _prices,
@@ -760,10 +780,10 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
                         children: [
                           Text(
                             l10n.dailyMarketPrices,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w900,
-                              color: farmerDarkGreen,
+                              color: context.headingColor,
                             ),
                           ),
                           if (snapshot.hasError) ...[
@@ -775,7 +795,7 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
                               child: Text(l10n.marketRetry),
                             ),
                           ] else if (prices == null)
-                            const LinearProgressIndicator(color: farmerGreen)
+                            LinearProgressIndicator(color: context.accentColor)
                           else ...[
                             if (available.isEmpty) ...[
                               if (prices.isDemo || prices.cached)
@@ -832,9 +852,9 @@ class _MarketPricesScreenState extends State<MarketPricesScreen> {
                                 child: TextField(
                                   decoration: InputDecoration(
                                     hintText: l10n.marketSearch,
-                                    prefixIcon: const Icon(
+                                    prefixIcon: Icon(
                                       Icons.search,
-                                      color: farmerGreen,
+                                      color: context.accentColor,
                                     ),
                                     enabledBorder: InputBorder.none,
                                     border: InputBorder.none,
@@ -924,7 +944,7 @@ class _MarketMenu<T> extends StatelessWidget {
   Widget build(BuildContext context) => FarmerDashboardCard(
     padding: EdgeInsets.zero,
     child: PopupMenuButton<int>(
-      color: Colors.white,
+      color: context.panelColor,
       surfaceTintColor: Colors.transparent,
       tooltip: label,
       initialValue: values.indexOf(value),
@@ -938,18 +958,18 @@ class _MarketMenu<T> extends StatelessWidget {
         child: Row(
           spacing: 8,
           children: [
-            Icon(icon, color: farmerDarkGreen),
+            Icon(icon, color: context.headingColor),
             Expanded(
               child: Text(
                 name(value),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: farmerText,
+                  color: context.inkColor,
                 ),
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down, color: farmerDarkGreen),
+            Icon(Icons.keyboard_arrow_down, color: context.headingColor),
           ],
         ),
       ),
@@ -977,11 +997,11 @@ class _PriceTypeSelector extends StatelessWidget {
                 child: TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: type == option
-                        ? farmerDarkGreen
-                        : Colors.white,
+                        ? context.headingColor
+                        : context.panelColor,
                     foregroundColor: type == option
-                        ? Colors.white
-                        : farmerDarkGreen,
+                        ? context.tone(Colors.white, context.pageColor)
+                        : context.headingColor,
                     minimumSize: const Size(0, 48),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -1038,7 +1058,7 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
     final index = products.indexOf(_series);
     final productName = _series.product.name(l10n.localeName);
     return Scaffold(
-      backgroundColor: _marketBackground,
+      backgroundColor: context.pageColor,
       appBar: _marketHeader(context),
       body: AppBackground(
         child: ListView(
@@ -1046,10 +1066,10 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
           children: [
             Text(
               l10n.dailyMarketPrices,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w900,
-                color: farmerDarkGreen,
+                color: context.headingColor,
               ),
             ),
             const SizedBox(height: 10),
@@ -1057,7 +1077,7 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
             FarmerDashboardCard(
               padding: EdgeInsets.zero,
               child: PopupMenuButton<MarketSeries>(
-                color: Colors.white,
+                color: context.panelColor,
                 surfaceTintColor: Colors.transparent,
                 tooltip: l10n.productName,
                 initialValue: _series,
@@ -1095,25 +1115,25 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
                           children: [
                             Text(
                               productName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w900,
-                                color: farmerText,
+                                color: context.inkColor,
                               ),
                             ),
                             Text(
                               '${_series.market} · ${_kind(l10n, _series.kind)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
-                                color: farmerSecondaryText,
+                                color: context.supportingColor,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down,
-                        color: farmerDarkGreen,
+                        color: context.headingColor,
                       ),
                     ],
                   ),
@@ -1140,9 +1160,9 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
               padding: EdgeInsets.zero,
               child: ExpansionTile(
                 title: Text(l10n.marketSource),
-                collapsedIconColor: farmerDarkGreen,
-                iconColor: farmerDarkGreen,
-                textColor: farmerDarkGreen,
+                collapsedIconColor: context.headingColor,
+                iconColor: context.headingColor,
+                textColor: context.headingColor,
                 shape: const Border(),
                 childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -1171,9 +1191,9 @@ class _MarketPriceDetailsScreenState extends State<MarketPriceDetailsScreen> {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
-        backgroundColor: Colors.white,
-        foregroundColor: farmerDarkGreen,
-        side: const BorderSide(color: farmerDarkGreen),
+        backgroundColor: context.panelColor,
+        foregroundColor: context.headingColor,
+        side: BorderSide(color: context.headingColor),
         textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
       ),
       icon: Icon(icon),
@@ -1200,10 +1220,10 @@ class MarketPriceHistoryList extends StatelessWidget {
         children: [
           Text(
             l10n.marketPriceHistory,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w900,
-              color: farmerText,
+              color: context.inkColor,
             ),
           ),
           LayoutBuilder(
@@ -1230,9 +1250,9 @@ class MarketPriceHistoryList extends StatelessWidget {
                         ),
                       ],
                     );
-              const headings = TextStyle(
+              final headings = TextStyle(
                 fontSize: 16,
-                color: farmerSecondaryText,
+                color: context.supportingColor,
                 fontWeight: FontWeight.w700,
               );
               return Column(
@@ -1254,8 +1274,11 @@ class MarketPriceHistoryList extends StatelessWidget {
                       key: ValueKey(record.date),
                       decoration: BoxDecoration(
                         color: index == 0
-                            ? const Color(0xFFD8F0D1)
-                            : Colors.white,
+                            ? context.tone(
+                                const Color(0xFFD8F0D1),
+                                context.selectedColor,
+                              )
+                            : context.panelColor,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Padding(
@@ -1271,15 +1294,15 @@ class MarketPriceHistoryList extends StatelessWidget {
                               fontWeight: index == 0
                                   ? FontWeight.w800
                                   : FontWeight.w600,
-                              color: farmerText,
+                              color: context.inkColor,
                             ),
                           ),
                           Text(
                             _amount(context, record),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: farmerText,
+                              color: context.inkColor,
                             ),
                           ),
                         ),

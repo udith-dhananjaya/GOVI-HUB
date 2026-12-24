@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/govihub_theme.dart';
+
 import '../l10n/app_localizations.dart';
 import '../widgets/govihub_ui.dart';
 import '../routes/app_routes.dart';
@@ -63,7 +65,7 @@ class _CustomerProductDetailsScreenState
           title: l10n.viewDetails,
           bottom: !widget.ownerView && visible
               ? ColoredBox(
-                  color: Colors.white,
+                  color: context.panelColor,
                   child: SafeArea(
                     top: false,
                     child: Padding(
@@ -96,7 +98,9 @@ class _CustomerProductDetailsScreenState
                   ],
                 )
               : snapshot.connectionState == ConnectionState.waiting
-              ? const Center(child: CircularProgressIndicator(color: goviGreen))
+              ? Center(
+                  child: CircularProgressIndicator(color: context.accentColor),
+                )
               : !visible
               ? GoviHubScroll(
                   center: true,
@@ -130,8 +134,8 @@ class _CustomerProductDetailsScreenState
               GoviHubHeading(product.name, large: true),
               Text(
                 marketplacePrice(l10n, product),
-                style: const TextStyle(
-                  color: goviDark,
+                style: TextStyle(
+                  color: context.headingColor,
                   fontWeight: FontWeight.w900,
                   fontSize: 25,
                 ),
@@ -161,9 +165,9 @@ class _CustomerProductDetailsScreenState
                 GoviHubHeading(l10n.description),
                 Text(
                   product.description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
-                    color: goviMuted,
+                    color: context.mutedColor,
                     height: 1.4,
                   ),
                 ),

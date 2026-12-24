@@ -318,5 +318,10 @@
   "rejected": "ප්‍රතික්ෂේප කළ",
   "completed": "සම්පූර්ණ කළ",
   "acceptRequest": "ඉල්ලීම පිළිගන්න",
-  "rejectRequest": "ඉල්ලීම ප්‍රතික්ෂේප කරන්න"
+  "rejectRequest": "ඉල්ලීම ප්‍රතික්ෂේප කරන්න",
+  "appearance": "පෙනුම",
+  "appearanceLight": "ආලෝක ප්‍රකාරය",
+  "appearanceDark": "අඳුරු ප්‍රකාරය",
+  "appearanceSystem": "පද්ධති පෙරනිමිය",
+  "appearanceSaveFailed": "පෙනුම සඳහා ඔබේ තේරීම සුරැකිය නොහැකි විය. නැවත උත්සාහ කරන්න."
 }
