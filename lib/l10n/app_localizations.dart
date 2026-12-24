@@ -673,6 +673,36 @@ abstract class AppLocalizations {
   /// **'Submit report'**
   String get submitReport;
 
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfileTitle;
+
+  /// No description provided for @savedProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile changes saved.'**
+  String get savedProfile;
+
+  /// No description provided for @discardProfileChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving your changes?'**
+  String get discardProfileChanges;
+
+  /// No description provided for @leavePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leavePage;
+
+  /// No description provided for @confirmLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of GoviHub?'**
+  String get confirmLogout;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:

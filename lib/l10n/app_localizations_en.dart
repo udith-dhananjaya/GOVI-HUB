@@ -317,6 +317,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitReport => 'Submit report';
 
   @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get savedProfile => 'Profile changes saved.';
+
+  @override
+  String get discardProfileChanges => 'Leave without saving your changes?';
+
+  @override
+  String get leavePage => 'Leave';
+
+  @override
+  String get confirmLogout => 'Sign out of GoviHub?';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }

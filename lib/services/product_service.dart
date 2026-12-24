@@ -169,6 +169,10 @@ class ProductService {
   Stream<List<Product>> watchOwn() =>
       _watch(_products.where('ownerUid', isEqualTo: currentUid));
 
+  Stream<List<Product>> watchAvailableByFarmer(String uid) => _watch(
+    _products.where('ownerUid', isEqualTo: uid),
+  ).map((products) => products.where((product) => product.inStock).toList());
+
   Stream<List<Product>> watchMarketplace() =>
       _watch(_products.where('archived', isEqualTo: false));
 

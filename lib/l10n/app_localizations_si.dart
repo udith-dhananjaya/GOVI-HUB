@@ -316,6 +316,21 @@ class AppLocalizationsSi extends AppLocalizations {
   String get submitReport => 'වාර්තාව යවන්න';
 
   @override
+  String get editProfileTitle => 'පැතිකඩ සංස්කරණය';
+
+  @override
+  String get savedProfile => 'පැතිකඩ වෙනස්කම් සුරකින ලදී.';
+
+  @override
+  String get discardProfileChanges => 'වෙනස්කම් සුරැකීමකින් තොරව පිටවන්නද?';
+
+  @override
+  String get leavePage => 'පිටවන්න';
+
+  @override
+  String get confirmLogout => 'GoviHub වෙතින් ඉවත් වන්නද?';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
   }

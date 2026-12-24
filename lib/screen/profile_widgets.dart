@@ -4,103 +4,250 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import '../services/trust_service.dart';
 import '../services/user_profile_service.dart';
+import '../widgets/customer_welcome_banner.dart';
+import '../widgets/farmer_welcome_banner.dart';
 import '../widgets/govihub_ui.dart';
 import 'trust_widgets.dart';
 
+Future<bool> confirmGoviHubAction(
+  BuildContext context,
+  String title,
+  String action,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  return await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: Text(title),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
+
+class ProfileLogout extends StatefulWidget {
+  const ProfileLogout({super.key, required this.onLogout});
+
+  final Future<void> Function() onLogout;
+
+  @override
+  State<ProfileLogout> createState() => _ProfileLogoutState();
+}
+
+class _ProfileLogoutState extends State<ProfileLogout> {
+  bool _busy = false;
+
+  Future<void> _logout() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _busy = true);
+    try {
+      if (await confirmGoviHubAction(
+            context,
+            l10n.confirmLogout,
+            l10n.logout,
+          ) &&
+          mounted) {
+        await widget.onLogout();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.authFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    leading: Icon(Icons.logout, color: goviError),
+    title: Text(
+      AppLocalizations.of(context)!.logout,
+      style: TextStyle(color: goviError),
+    ),
+    onTap: _busy ? null : _logout,
+  );
+}
+
 class OwnProfile extends StatefulWidget {
-  const OwnProfile({super.key, required this.farmer, required this.onLogout});
+  const OwnProfile({
+    super.key,
+    required this.farmer,
+    required this.onLogout,
+    this.profiles,
+    this.reviews,
+  });
 
   final bool farmer;
   final Future<void> Function() onLogout;
+  final Stream<UserProfile?>? profiles;
+  final Stream<List<FarmerReview>>? reviews;
 
   @override
   State<OwnProfile> createState() => _OwnProfileState();
 }
 
 class _OwnProfileState extends State<OwnProfile> {
-  late final _uid = FirebaseAuth.instance.currentUser!.uid;
-  late final _profile = UserProfileService.instance.watch(_uid);
+  late final _profile =
+      widget.profiles ??
+      UserProfileService.instance.watch(FirebaseAuth.instance.currentUser!.uid);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(
-        title: Text(widget.farmer ? l10n.farmerProfile : l10n.profile),
-        actions: [
-          IconButton(
-            tooltip: l10n.settings,
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-        ],
-      ),
+    final farmer = widget.farmer;
+    final role = farmer ? l10n.farmer : l10n.customer;
+    return GoviHubScaffold(
+      title: farmer ? l10n.farmerProfile : l10n.myProfile,
       body: StreamBuilder<UserProfile?>(
         stream: _profile,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return Center(child: Text(l10n.profileLoadFailed));
+            return GoviHubScroll(
+              children: [GoviHubNotice(l10n.profileLoadFailed)],
+            );
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
           final profile = snapshot.data;
-          if (profile == null) return Center(child: Text(l10n.missingProfile));
-          return ListView(
-            padding: const EdgeInsets.all(18),
+          if (profile == null) {
+            return GoviHubScroll(
+              children: [GoviHubNotice(l10n.missingProfile)],
+            );
+          }
+          final name = profile.fullName.trim().isEmpty
+              ? role
+              : profile.fullName;
+          final description = [
+            role,
+            if (profile.district?.isNotEmpty ?? false) profile.district!,
+          ].join(' · ');
+          return GoviHubScroll(
             children: [
-              const CircleAvatar(
-                radius: 42,
-                backgroundColor: Color(0xFFE7F3E8),
-                child: Icon(Icons.person, size: 42),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                profile.fullName,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 12),
-              if (profile.email?.isNotEmpty ?? false)
-                ListTile(
-                  leading: const Icon(Icons.email_outlined),
-                  title: Text(profile.email!),
-                ),
-              if (profile.phone?.isNotEmpty ?? false)
-                ListTile(
-                  leading: const Icon(Icons.phone_outlined),
-                  title: Text(profile.phone!),
-                ),
-              if (profile.district?.isNotEmpty ?? false)
-                ListTile(
-                  leading: const Icon(Icons.location_on_outlined),
-                  title: Text(profile.district!),
-                ),
-              if (widget.farmer)
-                FarmerReviews(farmerUid: _uid, showEntries: false),
-              FilledButton.icon(
+              if (farmer)
+                FarmerWelcomeBanner(greeting: name, description: description)
+              else
+                CustomerWelcomeBanner(greeting: name, description: description),
+              GoviHubButton(
+                label: l10n.editProfileTitle,
+                icon: Icons.edit_outlined,
                 onPressed: () => Navigator.pushNamed(
                   context,
-                  widget.farmer
+                  farmer
                       ? AppRoutes.editFarmerProfile
                       : AppRoutes.editCustomerProfile,
                   arguments: profile,
                 ),
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(l10n.edit),
               ),
-              if (widget.farmer)
-                TextButton(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.ratingsReviews),
-                  child: Text(l10n.ratingsReviews),
+              if ((profile.email?.isNotEmpty ?? false) ||
+                  (profile.phone?.isNotEmpty ?? false))
+                GoviHubCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GoviHubHeading(l10n.contactDetails),
+                      if (profile.email?.isNotEmpty ?? false)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.email_outlined),
+                          title: Text(profile.email!),
+                          subtitle: Text(l10n.email),
+                        ),
+                      if (profile.phone?.isNotEmpty ?? false)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.phone_outlined),
+                          title: Text(profile.phone!),
+                          subtitle: Text(l10n.phoneNumber),
+                        ),
+                    ],
+                  ),
                 ),
-              OutlinedButton.icon(
-                onPressed: widget.onLogout,
-                icon: const Icon(Icons.logout),
-                label: Text(l10n.logout),
+              if (farmer)
+                FarmerReviews(
+                  farmerUid: profile.uid,
+                  reviews: widget.reviews,
+                  showEntries: false,
+                ),
+              GoviHubCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    if (farmer)
+                      _profileLink(
+                        context,
+                        l10n.myProducts,
+                        Icons.inventory_2_outlined,
+                        AppRoutes.myProducts,
+                      ),
+                    _profileLink(
+                      context,
+                      farmer ? l10n.purchaseRequests : l10n.myRequests,
+                      Icons.shopping_bag_outlined,
+                      farmer ? AppRoutes.manageRequests : AppRoutes.myRequests,
+                    ),
+                    if (farmer)
+                      _profileLink(
+                        context,
+                        l10n.ratingsReviews,
+                        Icons.star_outline,
+                        AppRoutes.ratingsReviews,
+                      ),
+                    _profileLink(
+                      context,
+                      l10n.notifications,
+                      Icons.notifications_none,
+                      farmer
+                          ? AppRoutes.farmerNotifications
+                          : AppRoutes.customerNotifications,
+                    ),
+                    if (!farmer)
+                      _profileLink(
+                        context,
+                        l10n.browseProducts,
+                        Icons.store_outlined,
+                        AppRoutes.browseProducts,
+                      ),
+                    if (!farmer)
+                      _profileLink(
+                        context,
+                        l10n.matchProducts,
+                        Icons.search,
+                        AppRoutes.matchProducts,
+                      ),
+                    _profileLink(
+                      context,
+                      l10n.settings,
+                      Icons.settings_outlined,
+                      AppRoutes.settings,
+                    ),
+                    _profileLink(
+                      context,
+                      l10n.helpSupport,
+                      Icons.help_outline,
+                      AppRoutes.helpSupport,
+                    ),
+                  ],
+                ),
+              ),
+              GoviHubCard(
+                padding: EdgeInsets.zero,
+                child: ProfileLogout(onLogout: widget.onLogout),
               ),
             ],
           );
@@ -108,6 +255,18 @@ class _OwnProfileState extends State<OwnProfile> {
       ),
     );
   }
+
+  Widget _profileLink(
+    BuildContext context,
+    String label,
+    IconData icon,
+    String route,
+  ) => ListTile(
+    leading: Icon(icon, color: goviGreen),
+    title: Text(label),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () => Navigator.pushNamed(context, route),
+  );
 }
 
 class EditOwnProfile extends StatefulWidget {
@@ -115,10 +274,12 @@ class EditOwnProfile extends StatefulWidget {
     super.key,
     required this.profile,
     this.description = '',
+    this.service,
   });
 
   final UserProfile profile;
   final String description;
+  final UserProfileService? service;
 
   @override
   State<EditOwnProfile> createState() => _EditOwnProfileState();
@@ -132,6 +293,31 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
   late final _district = TextEditingController(text: widget.profile.district);
   late final _description = TextEditingController(text: widget.description);
   bool _busy = false;
+  bool _confirming = false;
+
+  bool get _dirty =>
+      _name.text != widget.profile.fullName ||
+      _phone.text != (widget.profile.phone ?? '') ||
+      _email.text != (widget.profile.email ?? '') ||
+      _district.text != (widget.profile.district ?? '') ||
+      _description.text != widget.description;
+
+  Future<void> _leave() async {
+    if (_busy || _confirming) return;
+    if (!_dirty) {
+      Navigator.pop(context);
+      return;
+    }
+    _confirming = true;
+    final l10n = AppLocalizations.of(context)!;
+    final leave = await confirmGoviHubAction(
+      context,
+      l10n.discardProfileChanges,
+      l10n.leavePage,
+    );
+    _confirming = false;
+    if (leave && mounted) Navigator.pop(context);
+  }
 
   bool get _farmer => widget.profile.role == UserRole.farmer;
 
@@ -148,7 +334,7 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
-      await UserProfileService.instance.edit(
+      await (widget.service ?? UserProfileService.instance).edit(
         widget.profile,
         fullName: _name.text.trim(),
         phone: _phone.text.trim(),
@@ -156,7 +342,11 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
         district: _district.text.trim(),
         description: _description.text.trim(),
       );
-      if (mounted) Navigator.pop(context);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.savedProfile)));
+        Navigator.pop(context);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -179,6 +369,7 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
     String? Function(String?)? validate,
   }) => TextFormField(
     controller: controller,
+    onChanged: (_) => setState(() {}),
     enabled: !_busy,
     readOnly: readOnly,
     maxLength: maxLength,
@@ -196,9 +387,12 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
       child: GoviHubScaffold(
-        title: l10n.edit,
+        title: l10n.editProfileTitle,
         body: Form(
           key: _form,
           child: GoviHubScroll(
@@ -261,6 +455,10 @@ class _EditOwnProfileState extends State<EditOwnProfile> {
                 ),
               ),
               GoviHubButton(onPressed: _save, busy: _busy, label: l10n.save),
+              TextButton(
+                onPressed: _busy ? null : _leave,
+                child: Text(l10n.cancel),
+              ),
             ],
           ),
         ),

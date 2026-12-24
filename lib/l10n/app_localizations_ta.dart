@@ -324,6 +324,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get submitReport => 'புகாரை அனுப்பு';
 
   @override
+  String get editProfileTitle => 'சுயவிவரத்தைத் திருத்து';
+
+  @override
+  String get savedProfile => 'சுயவிவர மாற்றங்கள் சேமிக்கப்பட்டன.';
+
+  @override
+  String get discardProfileChanges => 'மாற்றங்களைச் சேமிக்காமல் வெளியேறவா?';
+
+  @override
+  String get leavePage => 'வெளியேறு';
+
+  @override
+  String get confirmLogout => 'GoviHub இலிருந்து வெளியேறவா?';
+
+  @override
   String requestCountText(int count) {
     return 'கோரிக்கைகள்: $count';
   }
