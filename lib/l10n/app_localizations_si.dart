@@ -277,6 +277,18 @@ class AppLocalizationsSi extends AppLocalizations {
   String get updatedOn => 'අවසන් යාවත්කාලීනය';
 
   @override
+  String get todayGroup => 'අද';
+
+  @override
+  String get yesterdayGroup => 'ඊයේ';
+
+  @override
+  String get earlierGroup => 'පෙර';
+
+  @override
+  String get noUnread => 'කියවා නැති දැනුම්දීම් නැත.';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
   }

@@ -278,6 +278,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatedOn => 'Last updated';
 
   @override
+  String get todayGroup => 'Today';
+
+  @override
+  String get yesterdayGroup => 'Yesterday';
+
+  @override
+  String get earlierGroup => 'Earlier';
+
+  @override
+  String get noUnread => 'No unread notifications.';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }

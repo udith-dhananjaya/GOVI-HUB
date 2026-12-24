@@ -595,6 +595,30 @@ abstract class AppLocalizations {
   /// **'Last updated'**
   String get updatedOn;
 
+  /// No description provided for @todayGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayGroup;
+
+  /// No description provided for @yesterdayGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterdayGroup;
+
+  /// No description provided for @earlierGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlierGroup;
+
+  /// No description provided for @noUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread notifications.'**
+  String get noUnread;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:

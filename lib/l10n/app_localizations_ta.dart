@@ -284,6 +284,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get updatedOn => 'கடைசிப் புதுப்பிப்பு';
 
   @override
+  String get todayGroup => 'இன்று';
+
+  @override
+  String get yesterdayGroup => 'நேற்று';
+
+  @override
+  String get earlierGroup => 'முன்னர்';
+
+  @override
+  String get noUnread => 'படிக்காத அறிவிப்புகள் இல்லை.';
+
+  @override
   String requestCountText(int count) {
     return 'கோரிக்கைகள்: $count';
   }
