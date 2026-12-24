@@ -426,11 +426,8 @@ class _GoviHubAppState extends State<GoviHubApp> {
           // COMMON SCREENS
           case AppRoutes.settings:
             return MaterialPageRoute(
-              builder: (_) => SettingsScreen(
-                onLogout: _logout,
-                currentLocale: _locale,
-                onLanguageChanged: _changeLanguage,
-              ),
+              builder: (_) =>
+                  SettingsScreen(onLogout: _logout, profile: profile),
             );
 
           case AppRoutes.languageSettings:

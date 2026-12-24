@@ -331,6 +331,15 @@ class AppLocalizationsSi extends AppLocalizations {
   String get confirmLogout => 'GoviHub වෙතින් ඉවත් වන්නද?';
 
   @override
+  String get preferences => 'අභිරුචි';
+
+  @override
+  String get accountSection => 'ගිණුම';
+
+  @override
+  String get sessionSection => 'පිවිසුම';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
   }

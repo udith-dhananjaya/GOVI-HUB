@@ -1,223 +1,160 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import 'language_settings_screen.dart';
+import '../routes/app_routes.dart';
+import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
+import 'profile_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final Locale currentLocale;
-  final Future<void> Function() onLogout;
-  final ValueChanged<Locale> onLanguageChanged;
-
   const SettingsScreen({
     super.key,
-    required this.currentLocale,
     required this.onLogout,
-    required this.onLanguageChanged,
+    this.profile,
+    this.profiles,
   });
+
+  final Future<void> Function() onLogout;
+  final UserProfile? profile;
+  final Stream<UserProfile?>? profiles;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool notificationsEnabled = true;
-  bool darkModeEnabled = false;
+  late final _profiles =
+      widget.profiles ??
+      (widget.profile == null
+          ? null
+          : UserProfileService.instance.watch(widget.profile!.uid));
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final languageName = switch (Localizations.localeOf(context).languageCode) {
+      'si' => l10n.sinhala,
+      'ta' => l10n.tamil,
+      _ => l10n.english,
+    };
+    final role = widget.profile?.role;
+    final farmer = role == UserRole.farmer;
 
-    // Get currently selected language
-    final activeLocale = Localizations.localeOf(context);
-
-    String languageName;
-
-    if (activeLocale.languageCode == 'si') {
-      languageName = l10n.sinhala;
-    } else if (activeLocale.languageCode == 'ta') {
-      languageName = l10n.tamil;
-    } else {
-      languageName = l10n.english;
-    }
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-
-      appBar: AppBar(
-        title: Text(l10n.settings),
-        backgroundColor: Colors.green,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-
+    return GoviHubScaffold(
+      title: l10n.settings,
+      body: GoviHubScroll(
         children: [
-          // SETTINGS TITLE
-          Text(
-            l10n.settings,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 12),
-
-          // GENERAL SETTINGS
-          Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-
-            child: Column(
-              children: [
-                // LANGUAGE
-                ListTile(
-                  leading: const Icon(
-                    Icons.language,
-                    color: Colors.green,
-                    size: 28,
+          if (role != null) ...[
+            GoviHubHeading(l10n.accountSection),
+            GoviHubCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _link(
+                    context,
+                    l10n.myProfile,
+                    Icons.person_outline,
+                    goviGreen,
+                    farmer
+                        ? AppRoutes.farmerProfile
+                        : AppRoutes.customerProfile,
                   ),
-
-                  title: Text(l10n.language),
-
-                  subtitle: Text(languageName),
-
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => LanguageSettingsScreen(
-                          currentLocale: Localizations.localeOf(context),
-                          onLanguageChanged: widget.onLanguageChanged,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-
-                const Divider(height: 1),
-
-                // NOTIFICATIONS
-                SwitchListTile(
-                  secondary: const Icon(
-                    Icons.notifications,
-                    color: Colors.green,
+                  StreamBuilder<UserProfile?>(
+                    stream: _profiles,
+                    builder: (context, snapshot) {
+                      final profile = snapshot.data;
+                      return _link(
+                        context,
+                        l10n.editProfileTitle,
+                        Icons.edit_outlined,
+                        goviGreen,
+                        farmer
+                            ? AppRoutes.editFarmerProfile
+                            : AppRoutes.editCustomerProfile,
+                        arguments: profile,
+                        enabled: profile != null,
+                      );
+                    },
                   ),
-
-                  title: Text(l10n.notifications),
-
-                  value: notificationsEnabled,
-
-                  activeThumbColor: Colors.green,
-
-                  onChanged: (value) {
-                    setState(() {
-                      notificationsEnabled = value;
-                    });
-                  },
-                ),
-
-                const Divider(height: 1),
-
-                // DARK MODE
-                SwitchListTile(
-                  secondary: const Icon(Icons.dark_mode, color: Colors.green),
-
-                  title: Text(l10n.darkMode),
-
-                  value: darkModeEnabled,
-
-                  activeThumbColor: Colors.green,
-
-                  onChanged: (value) {
-                    setState(() {
-                      darkModeEnabled = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 25),
-
-          // HELP AND SUPPORT
-          Text(
-            l10n.helpSupport,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 12),
-
-          Card(
-            elevation: 2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-
-            child: Column(
-              children: [
-                // HELP
-                ListTile(
-                  leading: const Icon(Icons.help_outline, color: Colors.green),
-
-                  title: Text(l10n.helpSupport),
-
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-
-                  onTap: () {
-                    Navigator.pushNamed(context, '/help-support');
-                  },
-                ),
-
-                const Divider(height: 1),
-
-                // ABOUT
-                ListTile(
-                  leading: const Icon(Icons.info_outline, color: Colors.green),
-
-                  title: Text(l10n.about),
-
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-
-                  onTap: () {
-                    Navigator.pushNamed(context, '/about');
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 30),
-
-          // LOGOUT BUTTON
-          SizedBox(
-            height: 52,
-
-            child: ElevatedButton.icon(
-              onPressed: widget.onLogout,
-
-              icon: const Icon(Icons.logout),
-
-              label: Text(l10n.logout),
-
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
-
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                ],
               ),
             ),
+          ],
+          GoviHubHeading(l10n.preferences),
+          GoviHubCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _link(
+                  context,
+                  l10n.language,
+                  Icons.language,
+                  const Color(0xFF245D96),
+                  AppRoutes.languageSettings,
+                  subtitle: languageName,
+                ),
+                if (role != null)
+                  _link(
+                    context,
+                    l10n.notifications,
+                    Icons.notifications_none,
+                    const Color(0xFFA65F00),
+                    farmer
+                        ? AppRoutes.farmerNotifications
+                        : AppRoutes.customerNotifications,
+                  ),
+              ],
+            ),
           ),
-
-          const SizedBox(height: 20),
+          GoviHubHeading(l10n.helpSupport),
+          GoviHubCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _link(
+                  context,
+                  l10n.faq,
+                  Icons.help_outline,
+                  const Color(0xFF166D65),
+                  AppRoutes.helpSupport,
+                ),
+                _link(
+                  context,
+                  l10n.aboutGoviHub,
+                  Icons.info_outline,
+                  goviGreen,
+                  AppRoutes.about,
+                ),
+              ],
+            ),
+          ),
+          GoviHubHeading(l10n.sessionSection),
+          GoviHubCard(
+            padding: EdgeInsets.zero,
+            child: ProfileLogout(onLogout: widget.onLogout),
+          ),
         ],
       ),
     );
   }
+
+  Widget _link(
+    BuildContext context,
+    String title,
+    IconData icon,
+    Color color,
+    String route, {
+    String? subtitle,
+    Object? arguments,
+    bool enabled = true,
+  }) => ListTile(
+    enabled: enabled,
+    leading: Icon(icon, color: enabled ? color : null),
+    title: Text(title),
+    subtitle: subtitle == null ? null : Text(subtitle),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: enabled
+        ? () => Navigator.pushNamed(context, route, arguments: arguments)
+        : null,
+  );
 }

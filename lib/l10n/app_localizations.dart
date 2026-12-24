@@ -703,6 +703,24 @@ abstract class AppLocalizations {
   /// **'Sign out of GoviHub?'**
   String get confirmLogout;
 
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @sessionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Session'**
+  String get sessionSection;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:

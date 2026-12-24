@@ -332,6 +332,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLogout => 'Sign out of GoviHub?';
 
   @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get sessionSection => 'Session';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }
