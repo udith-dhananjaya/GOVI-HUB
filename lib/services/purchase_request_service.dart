@@ -6,6 +6,21 @@ import 'product_service.dart';
 enum RequestStatus { pending, accepted, rejected, cancelled, completed }
 
 class PurchaseRequest {
+  const PurchaseRequest({
+    required this.id,
+    required this.productId,
+    required this.productName,
+    required this.farmerUid,
+    required this.customerUid,
+    required this.unit,
+    required this.quantityMilli,
+    required this.priceCents,
+    required this.message,
+    required this.status,
+    this.createdAt,
+    this.updatedAt,
+  });
+
   PurchaseRequest.fromDocument(DocumentSnapshot<Map<String, dynamic>> snapshot)
     : id = snapshot.id,
       productId = snapshot['productId'] as String,
@@ -212,6 +227,15 @@ class PurchaseRequestService {
 }
 
 class RequestNotification {
+  const RequestNotification({
+    required this.id,
+    required this.requestId,
+    required this.productName,
+    required this.status,
+    required this.read,
+    this.createdAt,
+  });
+
   RequestNotification.fromDocument(
     QueryDocumentSnapshot<Map<String, dynamic>> event,
   ) : id = event.id,

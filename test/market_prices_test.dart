@@ -9,6 +9,7 @@ import 'package:govihub/screen/add_product.dart';
 import 'package:govihub/screen/market_prices_screen.dart';
 import 'package:govihub/services/market_price_service.dart';
 import 'package:govihub/services/product_service.dart';
+import 'package:govihub/widgets/govihub_theme.dart';
 
 Map<String, Object> observation(String date, int low, int high) => {
   'date': date,
@@ -45,7 +46,9 @@ Widget marketApp(
   Map<String, WidgetBuilder> routes = const {},
   Locale locale = const Locale('en'),
   double scale = 1,
+  ThemeData? theme,
 }) => MaterialApp(
+  theme: theme,
   home: home,
   routes: routes,
   locale: locale,
@@ -73,6 +76,59 @@ void main() {
       await rootBundle.loadString('assets/market_products.json'),
     );
   });
+
+  testWidgets(
+    'dark market trend badges keep their direction and text contrast',
+    (tester) async {
+      final tomato = catalog.products['tomato']!;
+      final prices = [
+        series(tomato),
+        series(
+          tomato,
+          history: [
+            observation('2026-12-15', 10000, 10000),
+            observation('2026-12-12', 12000, 12000),
+          ],
+        ),
+      ];
+      await tester.pumpWidget(
+        marketApp(
+          Scaffold(
+            body: Column(
+              children: [
+                for (final price in prices)
+                  PriceChangeBadge(price, compact: true),
+              ],
+            ),
+          ),
+          theme: goviHubDarkTheme,
+        ),
+      );
+      expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
+      for (final badge in find.byType(PriceChangeBadge).evaluate()) {
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byWidget(badge.widget),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        final text = tester.widget<Text>(
+          find.descendant(
+            of: find.byWidget(badge.widget),
+            matching: find.byType(Text),
+          ),
+        );
+        final foreground = text.style!.color!.computeLuminance();
+        final background = (box.decoration as BoxDecoration).color!
+            .computeLuminance();
+        expect(
+          (foreground + .05) / (background + .05),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    },
+  );
 
   test('rejects invalid Base64 and unsupported demo snapshots', () {
     expect(() => MarketPrices.fromDemo('!', catalog), throwsFormatException);

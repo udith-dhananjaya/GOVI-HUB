@@ -4,6 +4,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'purchase_request_service.dart';
 
 class FarmerReview {
+  const FarmerReview({
+    required this.rating,
+    required this.comment,
+    this.createdAt,
+  });
+
   FarmerReview.fromDocument(
     QueryDocumentSnapshot<Map<String, dynamic>> document,
   ) : rating = document['rating'] as int,

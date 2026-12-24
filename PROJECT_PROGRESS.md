@@ -117,3 +117,22 @@ Verify how the app handles two competing purchase requests for the same stock, i
 - Updated the English, Sinhala, and Tamil localization resources. Focused authentication tests passed before continuing marketplace work.
 - Dependency resolution succeeded. The final Flutter analyzer reported zero diagnostics. The standard suite passed 47 tests with three demo-dependent skips. All 50 tests passed with the original GoviHub demo. Coverage includes category and availability filters, quantity and stock validation, archive confirmation, large text in three languages, price-only edits, image preservation, and dashboard regressions.
 - Pending Redmi 14C checks include the sign-in and OTP flow, keyboard layout, live marketplace navigation, camera capture and retake, and product management and purchase request screens. Device and APK verification were deferred for this phase.
+
+### Purchase requests, notifications, trust and profiles redesign
+
+- Purchase request checkpoint. Three focused widget tests passed for status filtering, role-specific routes and actions, confirmation and duplicate submission handling.
+- Notifications checkpoint. Farmer and customer pages use shared status styling, read/unread filtering and local-date grouping. The existing read update remains independent of detail navigation.
+- Ratings, reviews and reports checkpoint. Added real rating summaries, expandable comments, localized rating selections and a scrollable report form. Existing authorization and write services remain in use.
+- Profiles checkpoint. Owner profiles and edits distinguish role-specific information and navigation. Public profiles show public fields and available listings scoped to the farmer. Edit and logout actions ask for confirmation where applicable.
+- Settings checkpoint. Language uses the existing saved preference. FAQs describe supported flows. About links the project purpose to implemented features.
+- Flutter dependency resolution completed. The final analyzer found no issues after 13 brace diagnostics were fixed. The standard test suite passed 67 tests and skipped three demo-only cases. The suite includes 20 new widget tests, with narrow-screen settings layouts checked in English, Sinhala and Tamil at 200% text size.
+- All 70 tests passed with GoviHub_demo.json. The demo tests verified the historical price snapshot, reported dates, price trends and manual selling-price editing. Git diff whitespace verification passed.
+- Android installation and visual testing are pending on the Redmi 14C.
+
+### Phase 6 dark mode
+
+- Recovered the unfinished appearance preference service and dark palette. Connected the preference to the root MaterialApp and added the translated Settings picker.
+- Reused the Paddy Fields image with a dark green overlay. Updated shared surfaces, input fields and semantic indicators, plus the custom colors on the dashboards, market prices and camera controls.
+- All 10 focused appearance tests passed. They cover the saved preference, live switching on the same route, system brightness changes, both dashboards, product cards and login in both themes, and the picker at 200% text size in English, Sinhala and Tamil.
+- Dependency resolution and translation generation succeeded. Flutter analysis reported zero diagnostics. The standard suite passed 78 tests with three demo-only skips, including a check that rising and falling price labels retain at least 4.5:1 text contrast in Dark Mode.
+- The demo-enabled suite passed all 81 tests. Git diff whitespace verification passed. On the Redmi 14C, cold launch, system theme switching, keyboard contrast, camera preview and signed-in navigation still need physical verification.
