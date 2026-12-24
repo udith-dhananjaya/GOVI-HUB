@@ -341,6 +341,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionSection => 'Session';
 
   @override
+  String get appPurpose =>
+      'GoviHub connects Sri Lankan farmers directly with customers, helps farmers reach more buyers, and supports informed pricing decisions.';
+
+  @override
+  String get helpAccountGuide =>
+      'Choose Farmer to register with a Sri Lankan mobile number and verify the SMS code. Choose Customer to register with an email and password.';
+
+  @override
+  String get helpListingGuide =>
+      'Open Add New Product and take a photo with the in-app camera. To update price or stock, open My Products and edit the listing.';
+
+  @override
+  String get helpBrowseGuide =>
+      'Search by product name or apply filters in Browse Products. In Match Products, enter the product name, maximum unit price and quantity in the selected unit.';
+
+  @override
+  String get helpRequestGuide =>
+      'Open an available listing to send a request. Farmers can accept or reject pending requests and mark accepted requests complete. Customers can cancel a pending request.';
+
+  @override
+  String get helpTrustGuide =>
+      'A customer can review a farmer once per completed request. Use Report on a product, public profile, or request details to describe a problem.';
+
+  @override
+  String get helpMarketGuide =>
+      'Open Daily Market Prices from the farmer dashboard. Demo Data shows historical reports for demonstration. Check the displayed reporting date.';
+
+  @override
+  String get helpSettingsGuide =>
+      'Use Settings to change the language. Open your profile to edit your details, or select Logout and confirm to sign out.';
+
+  @override
+  String appVersionText(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }
