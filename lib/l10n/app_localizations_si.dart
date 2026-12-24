@@ -289,8 +289,37 @@ class AppLocalizationsSi extends AppLocalizations {
   String get noUnread => 'කියවා නැති දැනුම්දීම් නැත.';
 
   @override
+  String get ratingPrompt => 'ඇගයීමක් තෝරන්න';
+
+  @override
+  String get ratingVeryPoor => 'ඉතා දුර්වලයි';
+
+  @override
+  String get ratingPoor => 'දුර්වලයි';
+
+  @override
+  String get ratingFair => 'සාමාන්‍යයි';
+
+  @override
+  String get ratingGood => 'හොඳයි';
+
+  @override
+  String get ratingExcellent => 'විශිෂ්ටයි';
+
+  @override
+  String get reviewSaved => 'සමාලෝචනය යවා ඇත.';
+
+  @override
+  String get reviewUnavailable => 'මෙම ඉල්ලීම ඇගයීමට සුදුසු නැත.';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
+  }
+
+  @override
+  String starsLabelText(int count) {
+    return 'තරු 5 න් $count';
   }
 
   @override

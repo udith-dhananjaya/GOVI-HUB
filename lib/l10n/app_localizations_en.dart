@@ -290,8 +290,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noUnread => 'No unread notifications.';
 
   @override
+  String get ratingPrompt => 'Choose a rating';
+
+  @override
+  String get ratingVeryPoor => 'Very poor';
+
+  @override
+  String get ratingPoor => 'Poor';
+
+  @override
+  String get ratingFair => 'Fair';
+
+  @override
+  String get ratingGood => 'Good';
+
+  @override
+  String get ratingExcellent => 'Excellent';
+
+  @override
+  String get reviewSaved => 'Review submitted.';
+
+  @override
+  String get reviewUnavailable => 'This request is not eligible for a review.';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
+  }
+
+  @override
+  String starsLabelText(int count) {
+    return '$count out of 5 stars';
   }
 
   @override

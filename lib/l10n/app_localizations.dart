@@ -619,11 +619,65 @@ abstract class AppLocalizations {
   /// **'No unread notifications.'**
   String get noUnread;
 
+  /// No description provided for @ratingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a rating'**
+  String get ratingPrompt;
+
+  /// No description provided for @ratingVeryPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Very poor'**
+  String get ratingVeryPoor;
+
+  /// No description provided for @ratingPoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get ratingPoor;
+
+  /// No description provided for @ratingFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get ratingFair;
+
+  /// No description provided for @ratingGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get ratingGood;
+
+  /// No description provided for @ratingExcellent.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get ratingExcellent;
+
+  /// No description provided for @reviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Review submitted.'**
+  String get reviewSaved;
+
+  /// No description provided for @reviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This request is not eligible for a review.'**
+  String get reviewUnavailable;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:
   /// **'Requests: {count}'**
   String requestCountText(int count);
+
+  /// No description provided for @starsLabelText.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of 5 stars'**
+  String starsLabelText(int count);
 
   /// No description provided for @appTitle.
   ///

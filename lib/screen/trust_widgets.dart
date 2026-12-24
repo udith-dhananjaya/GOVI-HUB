@@ -2,23 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/trust_service.dart';
+import '../widgets/govihub_ui.dart';
 
 class FarmerReviews extends StatefulWidget {
   const FarmerReviews({
     super.key,
     required this.farmerUid,
     this.showEntries = true,
+    this.reviews,
   });
 
   final String farmerUid;
   final bool showEntries;
+  final Stream<List<FarmerReview>>? reviews;
 
   @override
   State<FarmerReviews> createState() => _FarmerReviewsState();
 }
 
 class _FarmerReviewsState extends State<FarmerReviews> {
-  late final _reviews = TrustService.instance.watchReviews(widget.farmerUid);
+  late final _reviews =
+      widget.reviews ?? TrustService.instance.watchReviews(widget.farmerUid);
 
   @override
   Widget build(BuildContext context) {
@@ -26,30 +30,93 @@ class _FarmerReviewsState extends State<FarmerReviews> {
     return StreamBuilder<List<FarmerReview>>(
       stream: _reviews,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Text(l10n.authFailed);
+        if (snapshot.hasError) {
+          return GoviHubNotice(l10n.authFailed, icon: Icons.error_outline);
+        }
         final reviews = snapshot.data;
         if (reviews == null) return const LinearProgressIndicator();
-        if (reviews.isEmpty) return Text(l10n.noReviews);
+        if (reviews.isEmpty) {
+          return GoviHubNotice(l10n.noReviews, icon: Icons.star_border);
+        }
         final average =
             reviews.fold<int>(0, (sum, review) => sum + review.rating) /
             reviews.length;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
           children: [
-            ListTile(
-              leading: const Icon(Icons.star, color: Colors.amber),
-              title: Text('${average.toStringAsFixed(1)} / 5'),
-              subtitle: Text('${l10n.reviews} (${reviews.length})'),
+            GoviHubCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  GoviHubHeading('${average.toStringAsFixed(1)} / 5'),
+                  ExcludeSemantics(
+                    child: Wrap(
+                      children: [
+                        for (var value = 1; value <= 5; value++)
+                          Icon(
+                            average >= value
+                                ? Icons.star
+                                : average >= value - .5
+                                ? Icons.star_half
+                                : Icons.star_outline,
+                            color: const Color(0xFFA65F00),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Text('${l10n.reviews} (${reviews.length})'),
+                  if (widget.showEntries)
+                    for (var value = 5; value >= 1; value--)
+                      Builder(
+                        builder: (context) {
+                          final count = reviews
+                              .where((review) => review.rating == value)
+                              .length;
+                          return Row(
+                            spacing: 8,
+                            children: [
+                              Flexible(child: Text(l10n.starsLabelText(value))),
+                              Expanded(
+                                child: LinearProgressIndicator(
+                                  value: count / reviews.length,
+                                ),
+                              ),
+                              Text('$count'),
+                            ],
+                          );
+                        },
+                      ),
+                ],
+              ),
             ),
             if (widget.showEntries)
               for (final review in reviews)
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.star_outline),
-                    title: Text('${review.rating} / 5'),
-                    subtitle: review.comment.isEmpty
+                GoviHubCard(
+                  padding: EdgeInsets.zero,
+                  child: ExpansionTile(
+                    enabled: review.comment.trim().isNotEmpty,
+                    leading: CircleAvatar(
+                      backgroundColor: goviLight,
+                      child: Icon(Icons.person_outline, color: goviGreen),
+                    ),
+                    title: Text(l10n.starsLabelText(review.rating)),
+                    subtitle: review.createdAt == null
                         ? null
-                        : Text(review.comment),
+                        : Text(
+                            MaterialLocalizations.of(context)
+                                .formatMediumDate(review.createdAt!.toLocal()),
+                          ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(review.comment),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
           ],

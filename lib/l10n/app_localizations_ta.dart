@@ -296,8 +296,38 @@ class AppLocalizationsTa extends AppLocalizations {
   String get noUnread => 'படிக்காத அறிவிப்புகள் இல்லை.';
 
   @override
+  String get ratingPrompt => 'மதிப்பீட்டைத் தேர்ந்தெடுங்கள்';
+
+  @override
+  String get ratingVeryPoor => 'மிகவும் மோசம்';
+
+  @override
+  String get ratingPoor => 'மோசம்';
+
+  @override
+  String get ratingFair => 'பரவாயில்லை';
+
+  @override
+  String get ratingGood => 'நன்று';
+
+  @override
+  String get ratingExcellent => 'மிகச் சிறப்பு';
+
+  @override
+  String get reviewSaved => 'மதிப்புரை அனுப்பப்பட்டது.';
+
+  @override
+  String get reviewUnavailable =>
+      'இந்தக் கோரிக்கைக்கு மதிப்புரை அளிக்க இயலாது.';
+
+  @override
   String requestCountText(int count) {
     return 'கோரிக்கைகள்: $count';
+  }
+
+  @override
+  String starsLabelText(int count) {
+    return '5 நட்சத்திரங்களில் $count';
   }
 
   @override

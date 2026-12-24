@@ -3,11 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../services/purchase_request_service.dart';
 import '../services/trust_service.dart';
+import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
+import 'product_widgets.dart';
+import 'request_widgets.dart';
 
 class RateFarmerScreen extends StatefulWidget {
-  const RateFarmerScreen({super.key, required this.request});
+  const RateFarmerScreen({
+    super.key,
+    required this.request,
+    this.service,
+    this.profiles,
+  });
 
   final PurchaseRequest request;
+  final TrustService? service;
+  final Stream<FarmerPublicProfile?>? profiles;
 
   @override
   State<RateFarmerScreen> createState() => _RateFarmerScreenState();
@@ -15,8 +26,14 @@ class RateFarmerScreen extends StatefulWidget {
 
 class _RateFarmerScreenState extends State<RateFarmerScreen> {
   final _comment = TextEditingController();
+  late final _service = widget.service ?? TrustService.instance;
   int _rating = 0;
   bool _busy = false;
+
+  bool get _eligible =>
+      widget.request.status == RequestStatus.completed &&
+      widget.request.customerUid != widget.request.farmerUid &&
+      _service.currentUid == widget.request.customerUid;
 
   @override
   void dispose() {
@@ -25,18 +42,18 @@ class _RateFarmerScreenState extends State<RateFarmerScreen> {
   }
 
   Future<void> _submit() async {
-    if (_busy || _rating == 0) return;
+    if (_busy || _rating == 0 || !_eligible) return;
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
-      final created = await TrustService.instance.review(
+      final created = await _service.review(
         widget.request,
         _rating,
         _comment.text,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(created ? l10n.save : l10n.reviewExists)),
+        SnackBar(content: Text(created ? l10n.reviewSaved : l10n.reviewExists)),
       );
       Navigator.pop(context);
     } catch (_) {
@@ -52,44 +69,76 @@ class _RateFarmerScreenState extends State<RateFarmerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final labels = [
+      l10n.ratingVeryPoor,
+      l10n.ratingPoor,
+      l10n.ratingFair,
+      l10n.ratingGood,
+      l10n.ratingExcellent,
+    ];
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF5F8F3),
-        appBar: AppBar(title: Text(l10n.rateFarmer)),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
+      child: GoviHubScaffold(
+        title: l10n.rateFarmer,
+        body: GoviHubScroll(
           children: [
-            Text(
-              widget.request.productName,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            Wrap(
-              children: [
-                for (var value = 1; value <= 5; value++)
-                  IconButton(
-                    tooltip: '$value / 5',
-                    onPressed: _busy
-                        ? null
-                        : () => setState(() => _rating = value),
-                    icon: Icon(
-                      value <= _rating ? Icons.star : Icons.star_border,
-                      color: Colors.amber,
+            if (!_eligible)
+              GoviHubNotice(l10n.reviewUnavailable, icon: Icons.star_border)
+            else ...[
+              GoviHubCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 10,
+                  children: [
+                    GoviHubHeading(widget.request.productName),
+                    ProductFarmerName(
+                      farmerUid: widget.request.farmerUid,
+                      showDistrict: true,
+                      profiles: widget.profiles,
                     ),
-                  ),
-              ],
-            ),
-            TextField(
-              controller: _comment,
-              enabled: !_busy,
-              maxLength: 500,
-              maxLines: 4,
-              decoration: InputDecoration(labelText: l10n.writeReview),
-            ),
-            FilledButton(
-              onPressed: _busy || _rating == 0 ? null : _submit,
-              child: Text(l10n.submit),
-            ),
+                    const RequestStatusBadge(RequestStatus.completed),
+                    Text(l10n.ratingPrompt),
+                    Wrap(
+                      children: [
+                        for (var value = 1; value <= 5; value++)
+                          Semantics(
+                            selected: _rating == value,
+                            child: IconButton(
+                              tooltip: labels[value - 1],
+                              onPressed: _busy
+                                  ? null
+                                  : () => setState(() => _rating = value),
+                              icon: Icon(
+                                value <= _rating
+                                    ? Icons.star
+                                    : Icons.star_border,
+                                color: const Color(0xFFA65F00),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (_rating > 0) Text(labels[_rating - 1]),
+                    TextField(
+                      controller: _comment,
+                      enabled: !_busy,
+                      maxLength: 500,
+                      maxLines: 4,
+                      decoration: goviField(
+                        l10n.writeReview,
+                        icon: Icons.edit_note,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GoviHubButton(
+                label: l10n.submit,
+                icon: Icons.star_outline,
+                busy: _busy,
+                onPressed: _rating == 0 ? null : _submit,
+              ),
+            ],
           ],
         ),
       ),
