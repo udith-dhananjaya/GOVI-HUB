@@ -110,6 +110,7 @@
   "ratingExcellent": "විශිෂ්ටයි",
   "reviewSaved": "සමාලෝචනය යවා ඇත.",
   "reviewUnavailable": "මෙම ඉල්ලීම ඇගයීමට සුදුසු නැත.",
+  "submitReport": "වාර්තාව යවන්න",
   "requestCountText": "ඉල්ලීම්: {count}",
   "starsLabelText": "තරු 5 න් {count}",
   "appTitle": "GoviHub",

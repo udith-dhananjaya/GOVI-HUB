@@ -321,6 +321,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்தக் கோரிக்கைக்கு மதிப்புரை அளிக்க இயலாது.';
 
   @override
+  String get submitReport => 'புகாரை அனுப்பு';
+
+  @override
   String requestCountText(int count) {
     return 'கோரிக்கைகள்: $count';
   }

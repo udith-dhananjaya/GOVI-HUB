@@ -313,6 +313,9 @@ class AppLocalizationsSi extends AppLocalizations {
   String get reviewUnavailable => 'මෙම ඉල්ලීම ඇගයීමට සුදුසු නැත.';
 
   @override
+  String get submitReport => 'වාර්තාව යවන්න';
+
+  @override
   String requestCountText(int count) {
     return 'ඉල්ලීම්: $count';
   }

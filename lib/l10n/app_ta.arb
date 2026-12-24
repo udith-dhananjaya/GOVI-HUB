@@ -110,6 +110,7 @@
   "ratingExcellent": "மிகச் சிறப்பு",
   "reviewSaved": "மதிப்புரை அனுப்பப்பட்டது.",
   "reviewUnavailable": "இந்தக் கோரிக்கைக்கு மதிப்புரை அளிக்க இயலாது.",
+  "submitReport": "புகாரை அனுப்பு",
   "requestCountText": "கோரிக்கைகள்: {count}",
   "starsLabelText": "5 நட்சத்திரங்களில் {count}",
   "appTitle": "GoviHub",

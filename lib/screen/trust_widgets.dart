@@ -208,6 +208,7 @@ class _ReportDialogState extends State<_ReportDialog> {
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
+        scrollable: true,
         title: Text(
           widget.targetType == 'product' ? l10n.reportProduct : l10n.reportUser,
         ),
@@ -217,10 +218,10 @@ class _ReportDialogState extends State<_ReportDialog> {
           maxLength: 500,
           maxLines: 4,
           onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: l10n.reportReason,
-            errorText: _failed ? l10n.authFailed : null,
-          ),
+          decoration: goviField(
+            l10n.reportReason,
+            icon: Icons.flag_outlined,
+          ).copyWith(errorText: _failed ? l10n.authFailed : null),
         ),
         actions: [
           TextButton(
@@ -229,7 +230,12 @@ class _ReportDialogState extends State<_ReportDialog> {
           ),
           FilledButton(
             onPressed: _busy || _reason.text.trim().isEmpty ? null : _send,
-            child: Text(l10n.submit),
+            child: _busy
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.submitReport),
           ),
         ],
       ),

@@ -667,6 +667,12 @@ abstract class AppLocalizations {
   /// **'This request is not eligible for a review.'**
   String get reviewUnavailable;
 
+  /// No description provided for @submitReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get submitReport;
+
   /// No description provided for @requestCountText.
   ///
   /// In en, this message translates to:

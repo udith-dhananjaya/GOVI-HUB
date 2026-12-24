@@ -101,6 +101,7 @@
   "ratingExcellent": "Excellent",
   "reviewSaved": "Review submitted.",
   "reviewUnavailable": "This request is not eligible for a review.",
+  "submitReport": "Submit report",
   "requestCountText": "Requests: {count}",
   "@requestCountText": {"placeholders":{"count":{"type":"int"}}},
   "starsLabelText": "{count} out of 5 stars",

@@ -314,6 +314,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewUnavailable => 'This request is not eligible for a review.';
 
   @override
+  String get submitReport => 'Submit report';
+
+  @override
   String requestCountText(int count) {
     return 'Requests: $count';
   }
