@@ -559,6 +559,30 @@ abstract class AppLocalizations {
   /// **'Any district'**
   String get chooseDistrict;
 
+  /// No description provided for @manageRequestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage requests'**
+  String get manageRequestTitle;
+
+  /// No description provided for @allItems.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allItems;
+
+  /// No description provided for @noFilteredRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match this status.'**
+  String get noFilteredRequests;
+
+  /// No description provided for @requestCountText.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests: {count}'**
+  String requestCountText(int count);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -1782,6 +1806,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reject request'**
   String get rejectRequest;
+
 }
 
 class _AppLocalizationsDelegate

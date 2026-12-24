@@ -1,9 +1,13 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../routes/app_routes.dart';
 import '../services/product_service.dart';
 import '../services/purchase_request_service.dart';
+import '../services/user_profile_service.dart';
+import '../widgets/govihub_ui.dart';
+import 'marketplace_widgets.dart';
 import 'product_widgets.dart';
 import 'trust_widgets.dart';
 
@@ -16,57 +20,200 @@ String requestStatusLabel(AppLocalizations l10n, RequestStatus status) =>
       RequestStatus.completed => l10n.completed,
     };
 
+(IconData, Color) requestStatusStyle(
+  BuildContext context,
+  RequestStatus status,
+) => switch (status) {
+  RequestStatus.pending => (Icons.schedule, const Color(0xFF995208)),
+  RequestStatus.accepted => (
+    Icons.check_circle_outline,
+    const Color(0xFF2E7D32),
+  ),
+  RequestStatus.rejected => (Icons.cancel_outlined, goviError),
+  RequestStatus.completed => (Icons.task_alt, const Color(0xFF1565C0)),
+  RequestStatus.cancelled => (Icons.remove_circle_outline, goviMuted),
+};
+
+String requestDetailsRoute(bool farmer) =>
+    farmer ? AppRoutes.farmerRequestDetails : AppRoutes.requestDetails;
+
+class RequestStatusBadge extends StatelessWidget {
+  const RequestStatusBadge(this.status, {super.key});
+  final RequestStatus status;
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = requestStatusStyle(context, status);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .11),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Icon(icon, color: color, size: 18),
+              Flexible(
+                child: Text(
+                  requestStatusLabel(AppLocalizations.of(context)!, status),
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class RequestList extends StatefulWidget {
-  const RequestList({super.key, required this.farmer});
-
+  const RequestList({
+    super.key,
+    required this.farmer,
+    this.service,
+    this.products,
+    this.publicProfiles,
+  });
   final bool farmer;
-
+  final PurchaseRequestService? service;
+  final ProductService? products;
+  final UserProfileService? publicProfiles;
   @override
   State<RequestList> createState() => _RequestListState();
 }
 
 class _RequestListState extends State<RequestList> {
-  late final _requests = PurchaseRequestService.instance.watchMine(
-    farmer: widget.farmer,
-  );
+  late final _service = widget.service ?? PurchaseRequestService.instance;
+  late final _requests = _service.watchMine(farmer: widget.farmer);
+  RequestStatus? _filter;
+  // Multiple requests can reference the same farmer.
+  final _publicProfiles = <String, Future<FarmerPublicProfile?>>{};
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F3),
-      appBar: AppBar(
-        title: Text(widget.farmer ? l10n.purchaseRequests : l10n.myRequests),
-        foregroundColor: const Color(0xFF247A3D),
-      ),
+    return GoviHubScaffold(
+      title: widget.farmer ? l10n.manageRequestTitle : l10n.myRequests,
       body: StreamBuilder<List<PurchaseRequest>>(
         stream: _requests,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return Center(child: Text(l10n.authFailed));
+          if (snapshot.hasError) {
+            return GoviHubScroll(children: [GoviHubNotice(l10n.authFailed)]);
+          }
           final requests = snapshot.data;
           if (requests == null) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: CircularProgressIndicator(color: goviGreen));
           }
-          if (requests.isEmpty) return Center(child: Text(l10n.noRequests));
+          final visible = requests
+              .where((r) => _filter == null || r.status == _filter)
+              .toList();
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: requests.length,
+            itemCount: 1 + (visible.isEmpty ? 1 : visible.length),
             itemBuilder: (context, index) {
-              final request = requests[index];
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.shopping_basket_outlined),
-                  title: Text(request.productName),
-                  subtitle: Text(
-                    '${decimalText(request.quantityMilli, 3)} ${request.unit.name} · ${requestStatusLabel(l10n, request.status)}',
+              if (index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      GoviHubHeading(l10n.requestCountText(requests.length)),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            for (final status in [
+                              null,
+                              ...RequestStatus.values,
+                            ])
+                              ChoiceChip(
+                                label: Text(
+                                  status == null
+                                      ? l10n.allItems
+                                      : requestStatusLabel(l10n, status),
+                                ),
+                                selected: status == _filter,
+                                selectedColor: goviLight,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.padded,
+                                onSelected: (_) =>
+                                    setState(() => _filter = status),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.pushNamed(
-                    context,
-                    widget.farmer
-                        ? AppRoutes.farmerRequestDetails
-                        : AppRoutes.requestDetails,
-                    arguments: request.id,
+                );
+              }
+              if (visible.isEmpty) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    GoviHubNotice(
+                      requests.isEmpty
+                          ? l10n.noRequests
+                          : l10n.noFilteredRequests,
+                      icon: Icons.shopping_basket_outlined,
+                    ),
+                    if (requests.isEmpty && !widget.farmer)
+                      GoviHubButton(
+                        label: l10n.browseProducts,
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.browseProducts,
+                        ),
+                      ),
+                  ],
+                );
+              }
+              final request = visible[index - 1];
+              return Padding(
+                key: ValueKey(request.id),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: GoviHubCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
+                    children: [
+                      _RequestSummary(
+                        request: request,
+                        products: widget.products,
+                        compact: true,
+                        farmerProfile: widget.farmer
+                            ? null
+                            : _publicProfiles.putIfAbsent(
+                                request.farmerUid,
+                                () =>
+                                    (widget.publicProfiles ??
+                                            UserProfileService.instance)
+                                        .watchFarmer(request.farmerUid)
+                                        .first,
+                              ),
+                      ),
+                      GoviHubButton(
+                        label: l10n.viewDetails,
+                        secondary: true,
+                        icon: Icons.chevron_right,
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          requestDetailsRoute(widget.farmer),
+                          arguments: request.id,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -75,6 +222,84 @@ class _RequestListState extends State<RequestList> {
         },
       ),
     );
+  }
+}
+
+class _RequestSummary extends StatelessWidget {
+  const _RequestSummary({
+    required this.request,
+    this.products,
+    this.compact = false,
+    this.farmerProfile,
+  });
+  final PurchaseRequest request;
+  final ProductService? products;
+  final bool compact;
+  final Future<FarmerPublicProfile?>? farmerProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final photo = LinkedProductImage(
+      key: ValueKey(request.productId),
+      productId: request.productId,
+      height: compact ? 72 : 180,
+      service: products,
+      showCaptureInfo: !compact,
+      showCategory: !compact,
+    );
+    final amount = NumberFormat(
+      '#,##0.###',
+      l10n.localeName,
+    ).format(request.quantityMilli / 1000);
+    final unit = marketplaceUnit(l10n, request.unit);
+    final information = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 5,
+      children: [
+        GoviHubHeading(request.productName),
+        if (farmerProfile != null)
+          FutureBuilder<FarmerPublicProfile?>(
+            future: farmerProfile,
+            builder: (context, snapshot) {
+              final name = snapshot.data?.name.trim();
+              return name == null || name.isEmpty
+                  ? const SizedBox.shrink()
+                  : Text(name);
+            },
+          ),
+        RequestStatusBadge(request.status),
+        Text('${l10n.quantity}: $amount $unit'),
+        Text('${marketplaceMoney(l10n, request.priceCents)} / $unit'),
+        Text(
+          '${l10n.estimatedTotal}: ${marketplaceMoney(l10n, request.totalCents)}',
+          style: TextStyle(
+            color: goviDark,
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        if (request.createdAt case final date?)
+          Text(
+            '${l10n.requestDate}: ${DateFormat.yMMMd(l10n.localeName).format(date.toLocal())}',
+            style: TextStyle(color: goviMuted, fontSize: 15),
+          ),
+      ],
+    );
+    return compact
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              SizedBox(width: 72, child: photo),
+              Expanded(child: information),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [photo, information],
+          );
   }
 }
 

@@ -260,6 +260,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseDistrict => 'Any district';
 
   @override
+  String get manageRequestTitle => 'Manage requests';
+
+  @override
+  String get allItems => 'All';
+
+  @override
+  String get noFilteredRequests => 'No requests match this status.';
+
+  @override
+  String requestCountText(int count) {
+    return 'Requests: $count';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

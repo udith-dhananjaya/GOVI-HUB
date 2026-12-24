@@ -259,6 +259,20 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chooseDistrict => 'ඕනෑම දිස්ත්‍රික්කයක්';
 
   @override
+  String get manageRequestTitle => 'ඉල්ලීම් කළමනාකරණය';
+
+  @override
+  String get allItems => 'සියල්ල';
+
+  @override
+  String get noFilteredRequests => 'මෙම තත්ත්වයට ගැළපෙන ඉල්ලීම් නැත.';
+
+  @override
+  String requestCountText(int count) {
+    return 'ඉල්ලීම්: $count';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override

@@ -186,27 +186,44 @@ class LinkedProductImage extends StatefulWidget {
     required this.productId,
     required this.height,
     this.showCaptureInfo = false,
+    this.showCategory = false,
+    this.service,
   });
 
   final String productId;
   final double height;
   final bool showCaptureInfo;
+  final bool showCategory;
+  final ProductService? service;
 
   @override
   State<LinkedProductImage> createState() => _LinkedProductImageState();
 }
 
 class _LinkedProductImageState extends State<LinkedProductImage> {
-  late final _product = ProductService.instance.watchProduct(widget.productId);
+  late final _product = (widget.service ?? ProductService.instance)
+      .watchProduct(widget.productId);
 
   @override
   Widget build(BuildContext context) => StreamBuilder<Product?>(
     stream: _product,
-    builder: (_, snapshot) => ProductImage(
-      product: snapshot.data,
-      height: widget.height,
-      showCaptureInfo: widget.showCaptureInfo,
-    ),
+    builder: (context, snapshot) {
+      final product = snapshot.data;
+      final photo = ProductImage(
+        product: product,
+        height: widget.height,
+        showCaptureInfo: widget.showCaptureInfo,
+      );
+      if (!widget.showCategory || product == null) return photo;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          photo,
+          Text(categoryLabel(AppLocalizations.of(context)!, product.category)),
+        ],
+      );
+    },
   );
 }
 

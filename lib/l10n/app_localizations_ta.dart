@@ -264,6 +264,21 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chooseDistrict => 'எந்த மாவட்டமும்';
 
   @override
+  String get manageRequestTitle => 'கோரிக்கைகளை நிர்வகி';
+
+  @override
+  String get allItems => 'அனைத்தும்';
+
+  @override
+  String get noFilteredRequests =>
+      'இந்த நிலைக்குப் பொருந்தும் கோரிக்கைகள் இல்லை.';
+
+  @override
+  String requestCountText(int count) {
+    return 'கோரிக்கைகள்: $count';
+  }
+
+  @override
   String get appTitle => 'GoviHub';
 
   @override
